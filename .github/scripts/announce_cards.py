@@ -1,0 +1,115 @@
+"""Publish only newly committed, explicitly requested Discord announcements."""
+import json
+import mimetypes
+import os
+import pathlib
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+REQUEST = re.compile(r"announcements/discord/[A-Za-z0-9_-]+\.json")
+SHA = re.compile(r"[0-9a-f]{40}")
+ID = re.compile(r"[1-9][0-9]{0,9}")
+
+def changed_requests(before, after):
+    if not SHA.fullmatch(before) or not SHA.fullmatch(after) or before == "0" * 40:
+        raise ValueError("Invalid push comparison; no messages posted")
+    paths = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "--diff-filter=A", "-z",
+         before, after, "--", "announcements/discord"], cwd=ROOT
+    ).decode().split("\0")
+    return [ROOT / p for p in paths if REQUEST.fullmatch(p)]
+
+def read_request(path, root=ROOT):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if set(data) != {"card_id", "text"}:
+        raise ValueError("Expected card_id and text")
+    card_id = str(data["card_id"])
+    if not ID.fullmatch(card_id):
+        raise ValueError("Invalid card ID")
+    text = data["text"]
+    if not isinstance(text, str) or not text.strip() or len(text) > 4096:
+        raise ValueError("Announcement text must contain 1–4096 characters")
+    database = root / "Realm Of Kings.cdb"
+    with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        row = db.execute("SELECT texts.name FROM texts JOIN datas USING(id) WHERE id=? AND (ot & 32) != 0", (int(card_id),)).fetchone()
+    if not row:
+        raise ValueError("Card not found in the custom database")
+    matches = [root / "pics" / (card_id + ext) for ext in (".png", ".jpg", ".jpeg", ".webp")]
+    image = next((p for p in matches if p.is_file()), None)
+    if image is None or image.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("Missing or oversized card image")
+    payload = {"allowed_mentions": {"parse": []}}
+    if len(text) <= 2000:
+        payload["content"] = text
+    else:
+        payload["embeds"] = [{"description": text}]
+    return card_id, row[0], image, payload
+
+def multipart(image, payload):
+    boundary = uuid.uuid4().hex
+    def field(name, value, filename=None, content_type=None):
+        header = f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\""
+        if filename:
+            header += f'; filename="{filename}"'
+        header += "\r\n"
+        if content_type:
+            header += f"Content-Type: {content_type}\r\n"
+        return header.encode() + b"\r\n" + value + b"\r\n"
+    data = field("payload_json", json.dumps(payload, ensure_ascii=False).encode(), content_type="application/json")
+    data += field("files[0]", image.read_bytes(), image.name, mimetypes.guess_type(image)[0] or "application/octet-stream")
+    data += f"--{boundary}--\r\n".encode()
+    return data, f"multipart/form-data; boundary={boundary}"
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def send(item, webhook):
+    card_id, name, image, payload = item
+    u = urllib.parse.urlsplit(webhook)
+    if (u.scheme != "https" or u.netloc != "discord.com" or
+        not re.fullmatch(r"/api(?:/v[0-9]+)?/webhooks/[0-9]+/[A-Za-z0-9_.-]+", u.path)):
+        raise ValueError("Repository secret is not a valid Discord webhook URL")
+    url = urllib.parse.urlunsplit((u.scheme, u.netloc, u.path, "wait=true", ""))
+    data, content_type = multipart(image, payload)
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": content_type, "User-Agent": "Realm-of-Kings-card-updates/1.0"}, method="POST")
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
+            result = json.load(response)
+        if not result.get("id"):
+            raise RuntimeError("Discord did not confirm a message ID")
+        print(f"Announced card {card_id}; Discord message ID {result['id']}")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Discord returned HTTP {e.code} for card {card_id}") from None
+    except (urllib.error.URLError, TimeoutError):
+        raise RuntimeError(f"Delivery uncertain for card {card_id}; check Discord before retrying") from None
+
+def main():
+    paths = changed_requests(os.environ["BEFORE"], os.environ["AFTER"])
+    if not paths:
+        print("No new announcement requests; nothing posted")
+        return
+    items = [read_request(p) for p in paths]  # validate all before sending anything
+    webhook = os.environ.get("DISCORD_WEBHOOK", "").strip()
+    if not webhook:
+        raise ValueError("DISCORD_WEBHOOK repository secret is missing")
+    for i, item in enumerate(items):
+        if i:
+            time.sleep(2)
+        send(item, webhook)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        # Never print a URL, request or response body that could contain credentials.
+        print(f"Announcement failed: {exc}" if isinstance(exc, (ValueError, RuntimeError)) else "Announcement failed; check configuration")
+        sys.exit(1)
