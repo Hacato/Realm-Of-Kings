@@ -18,7 +18,7 @@ function c99920040.initial_effect(c)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
   e2:SetCode(EVENT_SPSUMMON_SUCCESS)
   e2:SetRange(LOCATION_MZONE)
-  e2:SetCountLimit(1)
+  e2:SetProperty(EFFECT_FLAG_DELAY)
   e2:SetCondition(c99920040.atkcon)
   e2:SetTarget(c99920040.atktg)
   e2:SetOperation(c99920040.atkop)
@@ -69,8 +69,8 @@ end
 --(2) Gain ATK/DEF
 function c99920040.atkcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  local rc=re:GetHandler()
-  return c:GetSummonType()==SUMMON_TYPE_SPECIAL+1 or (re and rc:IsSetCard(0x992) and rc~=c)
+  local rc=re and re:GetHandler()
+  return c:GetSummonType()==SUMMON_TYPE_SPECIAL+1 or (rc and rc:IsSetCard(0x992))
 end
 function c99920040.atktg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -82,7 +82,7 @@ function c99920040.atkop(e,tp,eg,ep,ev,re,r,rp)
   local e1=Effect.CreateEffect(c)
   e1:SetType(EFFECT_TYPE_SINGLE)
   e1:SetCode(EFFECT_UPDATE_ATTACK)
-  e1:SetReset(RESET_EVENT+0x1fe0000)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
   e1:SetValue(Duel.GetLP(tp))
   c:RegisterEffect(e1)
   local e2=e1:Clone()
@@ -114,25 +114,25 @@ function c99920040.reccon1(e,tp,eg,ep,ev,re,r,rp)
 end
 function c99920040.recop1(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_CARD,0,99920040)
-  Duel.Recover(tp,ev,REASON_EFFECT)
+  Duel.Recover(tp,math.ceil(ev/2),REASON_EFFECT)
 end
 --(5) Gain LP 2
 function c99920040.ainzfiler(c,seq,p)
   return c:IsFaceup() and c:IsCode(99920010) and c:IsColumn(seq,p,LOCATION_MZONE)
 end
+function c99920040.colfilter(c,tp,g)
+  return c:IsControler(1-tp) and c:GetSummonPlayer()~=tp
+    and (g:IsContains(c) or Duel.IsExistingMatchingCard(c99920040.ainzfiler,tp,LOCATION_MZONE,0,1,nil,c:GetSequence(),1-tp))
+end
 function c99920040.reccon2(e,tp,eg,ep,ev,re,r,rp)
-  local tc=eg:GetFirst()
-  local tp=e:GetHandlerPlayer()
-  local g=e:GetHandler():GetColumnGroup()
-  return tc:GetSummonPlayer()~=tp and (g:IsContains(tc) 
-  or Duel.IsExistingMatchingCard(c99920040.ainzfiler,tp,LOCATION_MZONE,0,1,nil,tc:GetSequence(),1-tp))
+  return eg:IsExists(c99920040.colfilter,1,nil,tp,e:GetHandler():GetColumnGroup())
 end
 function c99920040.rectg2(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return true end
+  local n=eg:FilterCount(c99920040.colfilter,nil,tp,e:GetHandler():GetColumnGroup())
+  if chk==0 then return n>0 end
   Duel.SetTargetPlayer(tp)
-  Duel.SetTargetParam(1000)
-  Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,1000)
+  Duel.SetTargetParam(n*1000)
+  Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,n*1000)
 end
 function c99920040.recop2(e,tp,eg,ep,ev,re,r,rp)
   local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)

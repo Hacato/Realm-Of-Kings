@@ -57,11 +57,12 @@ function c99920020.tgindcon(e)
 end
 --(2) Negate
 function c99920020.tdfilter(c)
-  return c:IsSetCard(0x992) and  c:IsSetCard(0xB92) and c:IsType(TYPE_MONSTER) and c:IsAbleToDeckAsCost()
+  return c:IsSetCard(0x992) and  c:IsSetCard(0xB92) and c:IsFaceup() and c:IsType(TYPE_MONSTER) and c:IsAbleToDeckAsCost()
 end
 function c99920020.negcon(e,tp,eg,ep,ev,re,r,rp)
-  return re:GetHandler()~=e:GetHandler() and not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) and rp~=tp
-  and (re:IsActiveType(TYPE_MONSTER) or re:IsHasType(EFFECT_TYPE_ACTIVATE)) and Duel.IsChainNegatable(ev)
+  return re and re:GetHandler()~=e:GetHandler() and rp==1-tp
+    and not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED)
+    and (Duel.IsChainNegatable(ev) or Duel.IsChainDisablable(ev))
 end
 function c99920020.negcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99920020.tdfilter,tp,LOCATION_MZONE,0,1,nil) and e:GetHandler():GetFlagEffect(99920020)==0 end
@@ -79,15 +80,18 @@ end
 function c99920020.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
+  Duel.SetOperationInfo(0,CATEGORY_NEGATE,re:GetHandler(),1,0,0)
   if re:GetHandler():IsRelateToEffect(re) then
-    Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
+    Duel.SetOperationInfo(0,CATEGORY_DESTROY,re:GetHandler(),1,0,0)
   end
 end
 function c99920020.negop(e,tp,eg,ep,ev,re,r,rp)
   if not e:GetHandler():IsRelateToEffect(e) then return end
-  if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
-    Duel.Destroy(eg,REASON_EFFECT)
+  local success
+  if Duel.IsChainNegatable(ev) then success=Duel.NegateActivation(ev)
+  elseif Duel.IsChainDisablable(ev) then success=Duel.NegateEffect(ev) end
+  if success and re:GetHandler():IsRelateToEffect(re) then
+    Duel.Destroy(re:GetHandler(),REASON_EFFECT)
   end
 end
 function c99920020.recfilter(c,e,tp)
@@ -99,7 +103,7 @@ function c99920020.rectg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   local g=eg:Filter(c99920020.recfilter,nil,e,tp)
   local rec=0
   for tc in aux.Next(g) do
-    rec=rec+math.floor(tc:GetBaseAttack()/2)
+    rec=rec+math.max(0,math.floor(tc:GetBaseAttack()/2))
   end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetTargetPlayer(tp)
@@ -112,5 +116,5 @@ end
 function c99920020.recop(e,tp,eg,ep,ev,re,r,rp)
   if not e:GetHandler():IsRelateToEffect(e) then return end
   local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)
-  Duel.Recover(p,d,REASON_EFFECT)
+  if d>0 then Duel.Recover(p,d,REASON_EFFECT) end
 end

@@ -39,7 +39,7 @@ function c99920010.initial_effect(c)
   --(4) Activate "Ruler of Death"
   local e4=Effect.CreateEffect(c)
   e4:SetDescription(aux.Stringid(99920010,2))
-  e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+  e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
   e4:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DELAY)
   e4:SetCode(EVENT_SPSUMMON_SUCCESS)
   e4:SetCondition(c99920010.acfcon)
@@ -73,19 +73,20 @@ function c99920010.initial_effect(c)
   e7:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e7:SetType(EFFECT_TYPE_IGNITION)
   e7:SetRange(LOCATION_GRAVE)
+  e7:SetCountLimit(1)
   e7:SetTarget(c99920010.sptg)
   e7:SetOperation(c99920010.spop)
   c:RegisterEffect(e7)
   --(8) Gain ATK/DEF
   local e8=Effect.CreateEffect(c)
   e8:SetType(EFFECT_TYPE_SINGLE)
-  e8:SetCode(EFFECT_UPDATE_ATTACK)
+  e8:SetCode(EFFECT_SET_ATTACK_FINAL)
   e8:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
   e8:SetRange(LOCATION_MZONE)
   e8:SetValue(c99920010.atkval)
   c:RegisterEffect(e8)
   local e9=e8:Clone()
-  e9:SetCode(EFFECT_UPDATE_DEFENSE)
+  e9:SetCode(EFFECT_SET_DEFENSE_FINAL)
   e9:SetValue(c99920010.defval)
   c:RegisterEffect(e9)
 end
@@ -119,35 +120,23 @@ function c99920010.hspcon2(e,c)
 end
 --(3) Unaffected 
 function c99920010.unfilter(e,re)
-  return e:GetOwnerPlayer()~=re:GetOwnerPlayer()
+  return e:GetHandlerPlayer()~=re:GetOwnerPlayer()
 end
 --(4) Activate "Ruler of Death"
 function c99920010.acfcon(e,tp,eg,ep,ev,re,r,rp)
-  return Duel.GetFieldCard(tp,LOCATION_FZONE,5)==nil
+  return Duel.GetFieldCard(tp,LOCATION_FZONE,0)==nil
 end
 function c99920010.acffilter(c,tp)
-  return c:IsCode(99920020) and c:GetActivateEffect():IsActivatable(tp)
+  return c:IsCode(99920020) and c:GetActivateEffect() and c:GetActivateEffect():IsActivatable(tp,true,true)
 end
 function c99920010.acftg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.IsExistingMatchingCard(c99920010.acffilter,tp,LOCATION_DECK,0,1,nil,tp) end
+  if chk==0 then return not Duel.GetFieldCard(tp,LOCATION_FZONE,0) and Duel.IsExistingMatchingCard(c99920010.acffilter,tp,LOCATION_DECK,0,1,nil,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99920010.acfop(e,tp,eg,ep,ev,re,r,rp)
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
+  if Duel.GetFieldCard(tp,LOCATION_FZONE,0) then return end
   local tc=Duel.GetFirstMatchingCard(c99920010.acffilter,tp,LOCATION_DECK,0,nil,tp)
-  if tc then
-    local fc=Duel.GetFieldCard(tp,LOCATION_FZONE,5)
-    if fc then
-      Duel.SendtoGrave(fc,REASON_RULE)
-      Duel.BreakEffect()
-    end
-    Duel.MoveToField(tc,tp,tp,LOCATION_FZONE,POS_FACEUP,true)
-    local te=tc:GetActivateEffect()
-    local tep=tc:GetControler()
-    local cost=te:GetCost()
-    if cost then cost(te,tep,eg,ep,ev,re,r,rp,1) end
-    Duel.RaiseEvent(tc,4179255,te,0,tp,tp,Duel.GetCurrentChain())
-  end
+  if tc then Duel.ActivateFieldSpell(tc,e,tp,eg,ep,ev,re,r,rp) end
 end
 --(5) Search
 function c99920010.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -155,7 +144,7 @@ function c99920010.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.PayLPCost(tp,1000)
 end
 function c99920010.thfilter(c)
-  return c:IsSetCard(0xA92) and c:IsAbleToHand()
+  return c:IsSetCard(0xA92) and c:IsType(TYPE_MONSTER) and c:IsAbleToHand()
 end
 function c99920010.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99920010.thfilter,tp,LOCATION_DECK,0,1,nil) end
@@ -175,16 +164,17 @@ function c99920010.swfilter(c)
   return c:IsFaceup() and c:IsSetCard(0x992) and c:GetSequence()<5
 end
 function c99920010.swtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if chk==0 then return Duel.IsExistingTarget(c99920010.swfilter,tp,LOCATION_MZONE,0,1,e:GetHandler()) 
+  if chk==0 then return Duel.IsExistingMatchingCard(c99920010.swfilter,tp,LOCATION_MZONE,0,1,e:GetHandler()) 
   and e:GetHandler():GetSequence()<5 end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99920010.swop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
+  if not c:IsRelateToEffect(e) or not c:IsFaceup() or not c:IsLocation(LOCATION_MZONE) or c:GetSequence()>4 then return end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
   local g=Duel.SelectMatchingCard(tp,c99920010.swfilter,tp,LOCATION_MZONE,0,1,1,c)
   local tc=g:GetFirst()
-  if not (tc or c) then return end
+  if not tc or not c:IsRelateToEffect(e) or not c:IsFaceup() or not c:IsLocation(LOCATION_MZONE) or c:GetSequence()>4 then return end
   Duel.HintSelection(g)
   Duel.SwapSequence(tc,c) 
 end
@@ -193,18 +183,20 @@ function c99920010.spfilter(c)
   return c:IsSetCard(0x992)
 end
 function c99920010.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-  and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,true,true) 
-  and Duel.IsExistingMatchingCard(c99920010.spfilter,tp,LOCATION_MZONE,0,1,nil) end
   local g=Duel.GetMatchingGroup(c99920010.spfilter,tp,LOCATION_MZONE,0,nil)
-  Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  Duel.SetOperationInfo(0,CATEGORY_TODECK,g,g:GetCount(),0,0)
+  if chk==0 then return #g>0 and not g:IsExists(function(c) return not c:IsAbleToDeck() end,1,nil)
+    and Duel.GetMZoneCount(tp,g)>0 and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,true,true) end
+  Duel.SetOperationInfo(0,CATEGORY_TODECK,g,#g,0,0)
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)
 end
 function c99920010.spop(e,tp,eg,ep,ev,re,r,rp)
+  local c=e:GetHandler()
+  if not c:IsRelateToEffect(e) then return end
   local g=Duel.GetMatchingGroup(c99920010.spfilter,tp,LOCATION_MZONE,0,nil)
-  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoDeck(g,nil,2,REASON_EFFECT)~=0 then
-    Duel.SpecialSummon(e:GetHandler(),0,tp,tp,true,true,POS_FACEUP)
+  if #g==0 or g:IsExists(function(tc) return not tc:IsAbleToDeck() end,1,nil) then return end
+  local ct=#g
+  if Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)==ct and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 then
+    Duel.SpecialSummon(c,0,tp,tp,true,true,POS_FACEUP)
   end
 end
 --(8) Gain ATK/DEF
@@ -212,9 +204,9 @@ function c99920010.atkfilter(c)
   return c:IsFaceup() and c:IsSetCard(0x992) and c:GetAttack()>0
 end
 function c99920010.atkval(e,c)
-  local g=Duel.GetMatchingGroup(c99920010.atkfilter,c:GetControler(),LOCATION_MZONE,0,nil)  
+  local g=Duel.GetMatchingGroup(c99920010.atkfilter,c:GetControler(),LOCATION_MZONE,0,c)  
   local atk=0 
-  for tc in aux.Next(g) do
+  for tc in g:Iter() do
     atk=atk+tc:GetAttack()
   end
   return math.ceil(atk/2)
@@ -223,9 +215,9 @@ function c99920010.deffilter(c)
   return c:IsFaceup() and c:IsSetCard(0x992) and c:GetDefense()>0 
 end
 function c99920010.defval(e,c)
-  local g=Duel.GetMatchingGroup(c99920010.deffilter,c:GetControler(),LOCATION_MZONE,0,nil)
+  local g=Duel.GetMatchingGroup(c99920010.deffilter,c:GetControler(),LOCATION_MZONE,0,c)
   local def=0 
-  for tc in aux.Next(g) do
+  for tc in g:Iter() do
     def=def+tc:GetDefense()
   end
   return math.ceil(def/2)

@@ -18,7 +18,7 @@ function c99920030.initial_effect(c)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
   e2:SetCode(EVENT_SPSUMMON_SUCCESS)
   e2:SetRange(LOCATION_MZONE)
-  e2:SetCountLimit(1)
+  e2:SetProperty(EFFECT_FLAG_DELAY)
   e2:SetCondition(c99920030.atkcon)
   e2:SetTarget(c99920030.atktg)
   e2:SetOperation(c99920030.atkop)
@@ -70,8 +70,8 @@ end
 --(2) Gain ATK/DEF
 function c99920030.atkcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  local rc=re:GetHandler()
-  return c:GetSummonType()==SUMMON_TYPE_SPECIAL+1 or (re and rc:IsSetCard(0x992) and rc~=c)
+  local rc=re and re:GetHandler()
+  return c:GetSummonType()==SUMMON_TYPE_SPECIAL+1 or (rc and rc:IsSetCard(0x992))
 end
 function c99920030.atktg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -83,7 +83,7 @@ function c99920030.atkop(e,tp,eg,ep,ev,re,r,rp)
   local e1=Effect.CreateEffect(c)
   e1:SetType(EFFECT_TYPE_SINGLE)
   e1:SetCode(EFFECT_UPDATE_ATTACK)
-  e1:SetReset(RESET_EVENT+0x1fe0000)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
   e1:SetValue(Duel.GetLP(tp))
   c:RegisterEffect(e1)
   local e2=e1:Clone()
@@ -118,7 +118,7 @@ function c99920030.ainzfiler(c,seq,p)
   return c:IsFaceup() and c:IsCode(99920010) and c:IsColumn(seq,p,LOCATION_MZONE)
 end
 function c99920030.posfilter(c,tp,g)
-  return c:GetSummonPlayer()~=tp and not c:IsPosition(POS_FACEUP_DEFENSE) and c:IsCanChangePosition() and (g:IsContains(c) 
+  return c:IsControler(1-tp) and c:GetSummonPlayer()~=tp and c:IsLocation(LOCATION_MZONE) and not c:IsPosition(POS_FACEUP_DEFENSE) and c:IsCanChangePosition() and (g:IsContains(c) 
   or Duel.IsExistingMatchingCard(c99920030.ainzfiler,tp,LOCATION_MZONE,0,1,nil,c:GetSequence(),1-tp))
 end
 function c99920030.postg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -129,7 +129,8 @@ function c99920030.postg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_POSITION,g,g:GetCount(),0,0)
 end
 function c99920030.posop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(c99920030.posfilter,nil,tp,e:GetHandler():GetColumnGroup())
+  if not e:GetHandler():IsRelateToEffect(e) then return end
+  local g=Duel.GetTargetCards(e):Filter(c99920030.posfilter,nil,tp,e:GetHandler():GetColumnGroup())
   if g:GetCount()>0 then
     Duel.ChangePosition(g,POS_FACEUP_DEFENSE)
   end

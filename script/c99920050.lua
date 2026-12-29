@@ -18,7 +18,7 @@ function c99920050.initial_effect(c)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
   e2:SetCode(EVENT_SPSUMMON_SUCCESS)
   e2:SetRange(LOCATION_MZONE)
-  e2:SetCountLimit(1)
+  e2:SetProperty(EFFECT_FLAG_DELAY)
   e2:SetCondition(c99920050.atkcon)
   e2:SetTarget(c99920050.atktg)
   e2:SetOperation(c99920050.atkop)
@@ -65,8 +65,8 @@ end
 --(2) Gain ATK/DEF
 function c99920050.atkcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  local rc=re:GetHandler()
-  return c:GetSummonType()==SUMMON_TYPE_SPECIAL+1 or (re and rc:IsSetCard(0x992) and rc~=c)
+  local rc=re and re:GetHandler()
+  return c:GetSummonType()==SUMMON_TYPE_SPECIAL+1 or (rc and rc:IsSetCard(0x992))
 end
 function c99920050.atktg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -78,7 +78,7 @@ function c99920050.atkop(e,tp,eg,ep,ev,re,r,rp)
   local e1=Effect.CreateEffect(c)
   e1:SetType(EFFECT_TYPE_SINGLE)
   e1:SetCode(EFFECT_UPDATE_ATTACK)
-  e1:SetReset(RESET_EVENT+0x1fe0000)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
   e1:SetValue(Duel.GetLP(tp))
   c:RegisterEffect(e1)
   local e2=e1:Clone()
@@ -106,7 +106,7 @@ function c99920050.spop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(4) Gain ATK
 function c99920050.atkfilter1(c,tp)
-  return c:GetOwner()==1-tp and (c:IsType(TYPE_SPELL) or c:IsType(TYPE_TRAP))
+  return c:IsControler(1-tp) and c:IsType(TYPE_SPELL|TYPE_TRAP)
 end
 function c99920050.atktg1(e,tp,eg,ep,ev,re,r,rp,chk)
   local d1=eg:FilterCount(c99920050.atkfilter1,nil,tp)
@@ -117,8 +117,8 @@ function c99920050.atkop1(e,tp,eg,ep,ev,re,r,rp)
   local e1=Effect.CreateEffect(e:GetHandler())
   e1:SetType(EFFECT_TYPE_SINGLE)
   e1:SetCode(EFFECT_UPDATE_ATTACK)
-  e1:SetReset(RESET_EVENT+0x1fe0000)
-  e1:SetValue(500)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
+  e1:SetValue(500*eg:FilterCount(c99920050.atkfilter1,nil,tp))
   e:GetHandler():RegisterEffect(e1)
 end
 --(5) Lose ATK
@@ -128,6 +128,6 @@ end
 function c99920050.atktg2(e,c)
   local tp=e:GetHandlerPlayer()
   local g=e:GetHandler():GetColumnGroup()
-  return e:GetHandler():GetColumnGroup():IsContains(c) 
-  or Duel.IsExistingMatchingCard(c99920050.ainzfiler,tp,LOCATION_MZONE,0,1,nil,c:GetSequence(),1-tp)
+  return c:GetSequence()<5 and (e:GetHandler():GetColumnGroup():IsContains(c)
+  or Duel.IsExistingMatchingCard(c99920050.ainzfiler,tp,LOCATION_MZONE,0,1,nil,c:GetSequence(),1-tp))
 end

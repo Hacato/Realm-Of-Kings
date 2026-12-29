@@ -48,7 +48,7 @@ function c99920080.reccost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.RegisterFlagEffect(tp,99920080,RESET_PHASE+PHASE_END,0,1)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
   local g=Duel.SelectMatchingCard(tp,c99920080.reccostfilter,tp,LOCATION_MZONE,0,1,1,nil)
-  e:SetLabel(g:GetFirst():GetAttack()/2)
+  e:SetLabel(math.ceil(g:GetFirst():GetAttack()/2))
   Duel.SendtoGrave(g,REASON_COST)
 end
 function c99920080.spfilter(c,e,tp)

@@ -18,7 +18,7 @@ function c99920090.initial_effect(c)
   e2:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
   e2:SetType(EFFECT_TYPE_IGNITION)
   e2:SetRange(LOCATION_GRAVE)
-  e2:SetCountLimit(1,99920091)
+  e2:SetCountLimit(1,{99920090,1})
   e2:SetCost(aux.bfgcost)
   e2:SetTarget(c99920090.thtg)
   e2:SetOperation(c99920090.thop)
@@ -33,6 +33,7 @@ function c99920090.desfilter2(c,g)
   return g:IsContains(c)
 end
 function c99920090.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+  if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and c99920090.desfilter1(chkc,tp) end
   if chk==0 then return Duel.IsExistingTarget(c99920090.desfilter1,tp,LOCATION_MZONE,0,1,nil,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
@@ -41,14 +42,15 @@ end
 function c99920090.desop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   local tc=Duel.GetFirstTarget()
+  if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() then return end
   local lg=tc:GetColumnGroup()
   local g=Duel.GetMatchingGroup(c99920090.desfilter2,tp,0,LOCATION_ONFIELD,nil,lg)
   if g:GetCount()==0 then return end
   if tc:IsRelateToEffect(e) and tc:IsFaceup() and g:GetCount()>0
-  and Duel.Destroy(g,REASON_EFFECT)~=0 and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.SelectYesNo(tp,aux.Stringid(99920090,2)) then
+  and Duel.Destroy(g,REASON_EFFECT)~=0 and tc:IsFaceup() and tc:IsLocation(LOCATION_MZONE) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.SelectYesNo(tp,aux.Stringid(99920090,2)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99920090,3))
     Duel.Hint(HINT_SELECTMSG,tp,571)
-    local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,nil)
+    local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0x60)
     local nseq=math.log(s,2)
     Duel.MoveSequence(tc,nseq)
   end

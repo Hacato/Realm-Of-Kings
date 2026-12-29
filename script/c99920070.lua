@@ -7,7 +7,7 @@ function c99920070.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99920070+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99920070,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99920070.spcon)
   e1:SetCost(c99920070.spcost)
   e1:SetTarget(c99920070.sptg)
@@ -28,7 +28,7 @@ function c99920070.initial_effect(c)
 end
 --(1) Special Summon
 function c99920070.spcon(e,tp,eg,ep,ev,re,r,rp)
-  return not Duel.IsExistingMatchingCard(Card.IsFaceup,tp,LOCATION_MZONE,0,1,nil)
+  return Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)==0
 end
 function c99920070.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -53,20 +53,17 @@ function c99920070.spop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Shuffle
 function c99920070.tdfilter(c)
-  return c:IsSetCard(0x992) and c:IsType(TYPE_MONSTER)
+  return c:IsSetCard(0x992) and c:IsType(TYPE_MONSTER) and c:IsAbleToDeck()
 end
 function c99920070.tdtg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE) and c99920070.tdfilter(chkc) end
-  if chk==0 then return Duel.IsExistingTarget(c99920070.tdfilter,tp,LOCATION_GRAVE,0,1,nil) end
-  Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-  local g=Duel.SelectTarget(tp,c99920070.tdfilter,tp,LOCATION_GRAVE,0,1,1,nil)
-  Duel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)
+  if chk==0 then return Duel.IsExistingMatchingCard(c99920070.tdfilter,tp,LOCATION_GRAVE,0,1,nil) end
+  Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_GRAVE)
   Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,1000)
 end
 function c99920070.tdop(e,tp,eg,ep,ev,re,r,rp)
-  local tc=Duel.GetFirstTarget()
-  if tc:IsRelateToEffect(e) and Duel.SendtoDeck(tc,nil,2,REASON_EFFECT)~=0 then
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
+  local tc=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99920070.tdfilter),tp,LOCATION_GRAVE,0,1,1,nil):GetFirst()
+  if tc and Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)~=0 then
     Duel.Recover(tp,1000,REASON_EFFECT)
   end
 end
