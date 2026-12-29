@@ -41,7 +41,7 @@ end
 
 --Special Summon condition from hand
 function s.hspfilter(c)
-	return c:IsSetCard(0x816) and c:IsRace(RACE_SPELLCASTER)
+	return c:IsFaceup() and c:IsSetCard(0x816) and c:IsRace(RACE_SPELLCASTER)
 end
 function s.hspcon(e,c)
 	if c==nil then return true end

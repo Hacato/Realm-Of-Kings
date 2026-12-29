@@ -28,6 +28,7 @@ function s.initial_effect(c)
 	e2:SetCode(EVENT_FREE_CHAIN)
 	e2:SetRange(LOCATION_MZONE)
 	e2:SetCountLimit(1,{id,1})
+	e2:SetCost(s.spcost)
 	e2:SetTarget(s.sptg)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
@@ -40,7 +41,7 @@ end
 
 --Hand Special Summon condition
 function s.hspfilter(c)
-	return c:IsSetCard(0x816) and c:IsLevel(3)
+	return c:IsFaceup() and c:IsSetCard(0x816) and c:IsLevel(3)
 end
 function s.hspcon(e,c)
 	if c==nil then return true end
@@ -55,25 +56,22 @@ function s.spfilter(c,e,tp)
 		and not c:IsCode(id)
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
+function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
+ local c=e:GetHandler()
+ if chk==0 then return c:IsAbleToHandAsCost() end
+ Duel.SendtoHand(c,nil,REASON_COST)
+end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	if chk==0 then
-		return c:IsAbleToHand()
-			and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+		return Duel.GetMZoneCount(tp,c)>0
 			and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,nil,e,tp)
 	end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,c,1,0,0)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_GRAVE)
 end
 
 --Quick Effect operation
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) then return end
-
-	--Return this card to the hand
-	if Duel.SendtoHand(c,nil,REASON_EFFECT)==0 then return end
-
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

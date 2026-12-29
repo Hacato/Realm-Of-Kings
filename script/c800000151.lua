@@ -16,6 +16,7 @@ function s.initial_effect(c)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetCountLimit(1,id)
+	e1:SetCost(s.spcost)
 	e1:SetTarget(s.sptg)
 	e1:SetOperation(s.spop)
 	c:RegisterEffect(e1)
@@ -38,31 +39,28 @@ function s.splimit(e,c)
 end
 --Deck summon filter (MATCHES PRINTED NAME)
 function s.spfilter(c,code,e,tp)
-	return c:IsCode(code)
+	return c:GetOriginalCode()==code
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 --GY banish filter - ONLY monsters that have a copy in Deck
 function s.rmspfilter(c,e,tp)
-	return c:IsSetCard(0x816) and c:IsMonster() and c:IsAbleToRemove()
+	return c:IsSetCard(0x816) and c:IsMonster() and c:IsAbleToRemoveAsCost()
 		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK,0,1,nil,c:GetOriginalCode(),e,tp)
 end
+function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.IsExistingMatchingCard(s.rmspfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+ local rc=Duel.SelectMatchingCard(tp,s.rmspfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp):GetFirst()
+ e:SetLabel(rc:GetOriginalCode())
+ Duel.Remove(rc,POS_FACEUP,REASON_COST)
+end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then
-		return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-			and Duel.IsExistingMatchingCard(s.rmspfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp)
-	end
-	Duel.SetOperationInfo(0,CATEGORY_REMOVE,nil,1,tp,LOCATION_GRAVE)
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
+ if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 end
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local g=Duel.SelectMatchingCard(tp,s.rmspfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
-	local rc=g:GetFirst()
-	if not rc then return end
-	local code=rc:GetOriginalCode()
-	--Banish as EFFECT (critical)
-	if Duel.Remove(rc,POS_FACEUP,REASON_EFFECT)==0 then return end
+ if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+ local code=e:GetLabel()
 	--Now summon the monster with the SAME PRINTED NAME
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	local sg=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_DECK,0,1,1,nil,code,e,tp)
@@ -74,9 +72,8 @@ end
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local rc=c:GetReasonCard()
-	return c:IsLocation(LOCATION_GRAVE)
-		and rc and rc:IsRace(RACE_WARRIOR)
-		and r & REASON_FUSION+REASON_SYNCHRO+REASON_XYZ+REASON_LINK ~= 0
+	return rc and rc:IsRace(RACE_WARRIOR)
+		and ((r|c:GetReason()) & (REASON_RITUAL|REASON_FUSION|REASON_SYNCHRO|REASON_XYZ|REASON_LINK)) ~= 0
 end
 function s.thfilter(c)
 	return c:IsSetCard(0x816) and c:IsLevel(3) and c:IsAbleToHand()

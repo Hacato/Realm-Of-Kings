@@ -2,15 +2,6 @@
 local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	--Ritual Summon with "The Sacred Stone of Renais"
-	local e0=Effect.CreateEffect(c)
-	e0:SetType(EFFECT_TYPE_SINGLE)
-	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e0:SetCode(EFFECT_LIMIT_SUMMON_PROC)
-	e0:SetCondition(s.ritcon)
-	e0:SetOperation(s.ritop)
-	e0:SetValue(SUMMON_TYPE_RITUAL)
-	c:RegisterEffect(e0)
 	--Cannot Special Summon except "Pursuer of Justice" monsters (cannot be negated)
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD)
@@ -41,7 +32,7 @@ function s.initial_effect(c)
 	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e3:SetCode(EVENT_SPSUMMON_SUCCESS)
 	e3:SetProperty(EFFECT_FLAG_DELAY)
-	e3:SetCountLimit(1,id+100)
+	e3:SetCountLimit(1,{id,1})
 	e3:SetCondition(s.xyzcon)
 	e3:SetTarget(s.xyztg)
 	e3:SetOperation(s.xyzop)
@@ -52,7 +43,7 @@ function s.initial_effect(c)
 	e4:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
 	e4:SetType(EFFECT_TYPE_IGNITION)
 	e4:SetRange(LOCATION_MZONE)
-	e4:SetCountLimit(1,id+200)
+	e4:SetCountLimit(1,{id,2})
 	e4:SetTarget(s.thtg)
 	e4:SetOperation(s.thop)
 	c:RegisterEffect(e4)
@@ -107,7 +98,7 @@ end
 --Negate operation
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
-		Duel.Destroy(eg,REASON_EFFECT)
+		Duel.Destroy(re:GetHandler(),REASON_EFFECT)
 	end
 end
 
@@ -148,8 +139,7 @@ function s.xyzop(e,tp,eg,ep,ev,re,r,rp)
 	if #mg>0 then
 		tc:SetMaterial(mg)
 		Duel.Overlay(tc,mg)
-		Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-		tc:CompleteProcedure()
+		if Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)>0 then tc:CompleteProcedure() end
 	end
 end
 

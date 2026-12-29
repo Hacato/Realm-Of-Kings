@@ -65,7 +65,7 @@ function s.efffilter(c,tp)
 		and c:IsPreviousSetCard(0x816) and c:IsMonster()
 end
 function s.effcon1(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.efffilter,1,nil,tp)
+	return eg:IsExists(function(c) return c:IsFaceup() and c:IsOwner(tp) and c:IsSetCard(0x816) and c:IsMonster() end,1,nil)
 end
 function s.effcon2(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(s.efffilter,1,nil,tp) and not eg:IsContains(e:GetHandler())
@@ -141,7 +141,7 @@ function s.extracheckfilter(c)
 	return c:IsFaceup() and c:IsSetCard(0x816) and c:IsType(TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK)
 end
 function s.tgcon(e)
-	return Duel.IsExistingMatchingCard(s.extracheckfilter,e:GetHandlerPlayer(),LOCATION_MZONE,0,1,nil)
+	return Duel.IsTurnPlayer(1-e:GetHandlerPlayer()) and Duel.IsExistingMatchingCard(s.extracheckfilter,e:GetHandlerPlayer(),LOCATION_MZONE,0,1,nil)
 end
 function s.tgtg(e,c)
 	local tp=e:GetHandlerPlayer()
@@ -151,7 +151,7 @@ function s.tgtg(e,c)
 	local highest_level=0
 	local highest_rank=0
 	for tc in aux.Next(g) do
-		if tc:IsSetCard(0x816) then
+		if tc:IsMonster() then
 			if tc:IsType(TYPE_XYZ) then
 				if tc:GetRank()>highest_rank then
 					highest_rank=tc:GetRank()
@@ -164,8 +164,8 @@ function s.tgtg(e,c)
 		end
 	end
 	if c:IsType(TYPE_XYZ) then
-		return c:GetRank()==highest_rank
+		return c:GetRank()<highest_rank
 	else
-		return c:GetLevel()==highest_level
+		return not c:HasLevel() or c:GetLevel()<highest_level
 	end
 end

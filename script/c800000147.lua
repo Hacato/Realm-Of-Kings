@@ -48,7 +48,7 @@ function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	local rc=c:GetReasonCard()
 	return c:IsLocation(LOCATION_GRAVE) 
 		and rc and rc:IsSetCard(0x816)
-		and r & REASON_FUSION+REASON_SYNCHRO+REASON_XYZ+REASON_LINK ~= 0
+		and ((r|c:GetReason()) & (REASON_RITUAL|REASON_FUSION|REASON_SYNCHRO|REASON_XYZ|REASON_LINK)) ~= 0
 end
 function s.thfilter(c)
 	return c:IsSetCard(0x5510) and c:IsAbleToHand()

@@ -41,7 +41,7 @@ end
 
 --Check for Level 6 "Pursuer of Justice" monster
 function s.lv6filter(c)
-	return c:IsSetCard(0x816) and c:IsLevel(6)
+	return c:IsFaceup() and c:IsSetCard(0x816) and c:IsLevel(6)
 end
 function s.spcon(e,c)
 	if c==nil then return true end
