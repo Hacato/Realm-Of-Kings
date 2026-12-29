@@ -7,7 +7,7 @@ function c99940050.initial_effect(c)
   e1:SetCategory(CATEGORY_COIN+CATEGORY_DECKDES)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99940050+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99940050,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99940050.tgcon)
   e1:SetTarget(c99940050.tgtg)
   e1:SetOperation(c99940050.tgop)
@@ -43,9 +43,9 @@ end
 function c99940050.tgop(e,tp,eg,ep,ev,re,r,rp)
   local res=Duel.TossCoin(tp,1)
   if res==1 then 
-    Duel.DiscardDeck(1-tp,e:GetLabel(),REASON_EFFECT)
+    Duel.DiscardDeck(1-tp,math.min(e:GetLabel(),Duel.GetFieldGroupCount(1-tp,LOCATION_DECK,0)),REASON_EFFECT)
   else  
-    Duel.DiscardDeck(tp,e:GetLabel(),REASON_EFFECT)
+    Duel.DiscardDeck(tp,math.min(e:GetLabel(),Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)),REASON_EFFECT)
   end
 end
 --(2) Return to hand
@@ -59,8 +59,7 @@ function c99940050.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,tp,LOCATION_GRAVE)
 end
 function c99940050.rthop(e,tp,eg,ep,ev,re,r,rp)
-  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 
-  and Duel.ConfirmCards(1-tp,e:GetHandler())~=0 then
-    Duel.RaiseEvent(e:GetHandler(),EVENT_CUSTOM+99940060,e,0,tp,0,0)
+  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 then
+    Duel.ConfirmCards(1-tp,e:GetHandler())
   end
 end

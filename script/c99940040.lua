@@ -17,9 +17,9 @@ function s.initial_effect(c)
 	local e2 = Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id, 0))
 	e2:SetCategory(CATEGORY_TOHAND+CATEGORY_TOGRAVE)
-	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e2:SetType(EFFECT_TYPE_QUICK_O)
 	e2:SetCode(EVENT_CHAINING)
-	e2:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DELAY)
+	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetRange(LOCATION_PZONE)
 	e2:SetCondition(s.thcon)
 	e2:SetTarget(s.thtg)
@@ -46,7 +46,7 @@ s.listed_series = {0x994}
 -- Check if card was just placed in Pendulum Zone
 function s.sccon(e, tp, eg, ep, ev, re, r, rp)
 	local c = e:GetHandler()
-	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED) 
+	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED+LOCATION_MZONE) 
 		and c:IsLocation(LOCATION_PZONE)
 end
 
@@ -56,19 +56,19 @@ function s.scop(e, tp, eg, ep, ev, re, r, rp)
 	local ct = Duel.GetFieldGroupCount(tp, LOCATION_HAND, 0)
 	local e1 = Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_UPDATE_LSCALE)
+	e1:SetCode(EFFECT_CHANGE_LSCALE)
 	e1:SetValue(ct)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
+	e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 	c:RegisterEffect(e1)
 	local e2 = e1:Clone()
-	e2:SetCode(EFFECT_UPDATE_RSCALE)
+	e2:SetCode(EFFECT_CHANGE_RSCALE)
 	c:RegisterEffect(e2)
 end
 
 -- Add Spell/Trap when NGNL monster effect activates
 function s.thcon(e, tp, eg, ep, ev, re, r, rp)
 	local rc = re:GetHandler()
-	return rp == tp and rc:IsSetCard(0x994) and rc:IsType(TYPE_MONSTER)
+	return rp == tp and rc:IsSetCard(0x994) and re:IsActiveType(TYPE_MONSTER)
 end
 
 function s.thfilter(c)

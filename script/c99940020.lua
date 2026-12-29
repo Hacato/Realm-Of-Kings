@@ -34,6 +34,7 @@ function s.initial_effect(c)
 	e3:SetRange(LOCATION_MZONE)
 	e3:SetCountLimit(1)
 	e3:SetCondition(s.discon)
+	e3:SetCost(s.discost)
 	e3:SetTarget(s.distg)
 	e3:SetOperation(s.disop)
 	c:RegisterEffect(e3)
@@ -45,7 +46,7 @@ s.roll_dice = true
 -- Check if card was just placed in Pendulum Zone
 function s.sccon(e, tp, eg, ep, ev, re, r, rp)
 	local c = e:GetHandler()
-	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED) 
+	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED+LOCATION_MZONE) 
 		and c:IsLocation(LOCATION_PZONE)
 end
 
@@ -55,12 +56,12 @@ function s.scop(e, tp, eg, ep, ev, re, r, rp)
 	local ct = Duel.GetFieldGroupCount(tp, LOCATION_HAND, 0)
 	local e1 = Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_UPDATE_LSCALE)
+	e1:SetCode(EFFECT_CHANGE_LSCALE)
 	e1:SetValue(ct)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
+	e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 	c:RegisterEffect(e1)
 	local e2 = e1:Clone()
-	e2:SetCode(EFFECT_UPDATE_RSCALE)
+	e2:SetCode(EFFECT_CHANGE_RSCALE)
 	c:RegisterEffect(e2)
 end
 
@@ -100,26 +101,32 @@ function s.discon(e, tp, eg, ep, ev, re, r, rp)
 	return Duel.GetTurnPlayer() ~= 1-tp or ph ~= PHASE_DRAW
 end
 
-function s.distg(e, tp, eg, ep, ev, re, r, rp, chk)
-	if chk == 0 then return Duel.IsPlayerCanDiscardDeck(tp, 1) end
-	Duel.SetOperationInfo(0, CATEGORY_TOGRAVE, nil, 1, tp, LOCATION_DECK)
-	Duel.SetOperationInfo(0, CATEGORY_HANDES, nil, 0, 1-tp, 1)
+function s.discost(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.IsPlayerCanDiscardDeckAsCost(tp,1) end
+ Duel.DiscardDeck(tp,1,REASON_COST)
 end
-
-function s.disop(e, tp, eg, ep, ev, re, r, rp)
-	if Duel.DiscardDeck(tp, 1, REASON_EFFECT) > 0 then
-		-- Check if both Pendulum Zones have NGNL cards
-		local lp = Duel.GetFieldCard(tp, LOCATION_PZONE, 0)
-		local rp = Duel.GetFieldCard(tp, LOCATION_PZONE, 1)
-		local discard_count = 1
-		if lp and rp and lp:IsSetCard(0x994) and rp:IsSetCard(0x994) then
-			discard_count = 2
-		end
-		
-		local g = Duel.GetFieldGroup(tp, 0, LOCATION_HAND)
-		if #g > 0 then
-			local sg = g:RandomSelect(1-tp, math.min(discard_count, #g))
-			Duel.SendtoGrave(sg, REASON_EFFECT+REASON_DISCARD)
-		end
-	end
+function s.disfilter(c,p)
+ return c:IsControler(p) and c:IsLocation(LOCATION_HAND) and c:IsDiscardable()
+end
+function s.distg(e,tp,eg,ep,ev,re,r,rp,chk)
+ local lp,rp=Duel.GetFieldCard(tp,LOCATION_PZONE,0),Duel.GetFieldCard(tp,LOCATION_PZONE,1)
+ local both=lp and rp and lp:IsSetCard(0x994) and rp:IsSetCard(0x994)
+ if chk==0 then return eg:IsExists(s.disfilter,1,nil,1-tp) or (both and Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,0,LOCATION_HAND,2,nil)) end
+ Duel.SetOperationInfo(0,CATEGORY_HANDES,nil,0,1-tp,1)
+end
+function s.disop(e,tp,eg,ep,ev,re,r,rp)
+ local lp,rp=Duel.GetFieldCard(tp,LOCATION_PZONE,0),Duel.GetFieldCard(tp,LOCATION_PZONE,1)
+ if lp and rp and lp:IsSetCard(0x994) and rp:IsSetCard(0x994) then
+  local g=Duel.GetMatchingGroup(Card.IsDiscardable,tp,0,LOCATION_HAND,nil)
+  if #g>=2 and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
+   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
+   Duel.SendtoGrave(g:Select(tp,2,2,nil),REASON_EFFECT|REASON_DISCARD)
+   return
+  end
+ end
+ local g=eg:Filter(s.disfilter,nil,1-tp)
+ if #g>0 then
+  Duel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_DISCARD)
+  Duel.SendtoGrave(g:Select(1-tp,1,1,nil),REASON_EFFECT|REASON_DISCARD)
+ end
 end

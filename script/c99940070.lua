@@ -31,29 +31,20 @@ function s.gamestart(tp)
 	
 	if ct_p==0 or ct_op==0 then return false end
 	
-	--Shuffle both players' hands into Deck
-	local g_p=Duel.GetFieldGroup(tp,LOCATION_HAND,0)
-	local g_op=Duel.GetFieldGroup(1-tp,LOCATION_HAND,0)
-	
-	Duel.SendtoDeck(g_p,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
-	Duel.SendtoDeck(g_op,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
-	Duel.ShuffleDeck(tp)
-	Duel.ShuffleDeck(1-tp)
-	
-	--Determine the number of cards to draw (minimum of both players' hand counts)
-	local draw_count=math.min(ct_p,ct_op)
-	
-	--Both players draw
-	Duel.Draw(tp,draw_count,REASON_EFFECT)
-	Duel.Draw(1-tp,draw_count,REASON_EFFECT)
-	
-	--Send top card of each Deck to GY
-	local dg=Duel.GetDecktopGroup(tp,1)
-	dg:Merge(Duel.GetDecktopGroup(1-tp,1))
-	if #dg>0 then
-		Duel.SendtoGrave(dg,REASON_EFFECT)
-	end
-	
+ local g_p=Duel.GetFieldGroup(tp,LOCATION_HAND,0)
+ local g_op=Duel.GetFieldGroup(1-tp,LOCATION_HAND,0)
+ local ct1=Duel.SendtoDeck(g_p,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
+ local ct2=Duel.SendtoDeck(g_op,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
+ if ct1==0 or ct2==0 then return false end
+ Duel.BreakEffect()
+ local d1=Duel.Draw(tp,ct1,REASON_EFFECT)
+ local d2=Duel.Draw(1-tp,ct2,REASON_EFFECT)
+ if d1~=ct1 or d2~=ct2 then return false end
+ Duel.BreakEffect()
+ local dg=Duel.GetDecktopGroup(tp,1)
+ dg:Merge(Duel.GetDecktopGroup(1-tp,1))
+ if #dg>0 then Duel.SendtoGrave(dg,REASON_EFFECT) end
+
 	return true
 end
 

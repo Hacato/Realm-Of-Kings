@@ -7,7 +7,7 @@ function c99940130.initial_effect(c)
   e1:SetCategory(CATEGORY_DECKDES+CATEGORY_TOHAND+CATEGORY_SEARCH)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99940130+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99940130,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99940130.rpscon)
   e1:SetTarget(c99940130.rpstg)
   e1:SetOperation(c99940130.rpsop)
@@ -30,7 +30,7 @@ function c99940130.rpscon(e)
   return Duel.IsExistingMatchingCard(Card.IsSetCard,e:GetHandlerPlayer(),LOCATION_PZONE,0,2,nil,0x994)
 end
 function c99940130.rpstg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.IsPlayerCanDiscardDeckAsCost(tp,3) and Duel.IsPlayerCanDiscardDeckAsCost(1-tp,3) end
+  if chk==0 then return Duel.IsPlayerCanDiscardDeck(tp,3) and Duel.IsPlayerCanDiscardDeck(1-tp,3) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_DECKDES,nil,0,tp,3)
   Duel.SetOperationInfo(0,CATEGORY_DECKDES,nil,0,1-tp,3)
@@ -41,10 +41,8 @@ end
 
 function c99940130.rpsop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  -- SET FLAG so Disboard World can detect RPS was used
-  c:RegisterFlagEffect(999500, RESET_CHAIN, 0, 1)
-  
   local res=Duel.RockPaperScissors()
+  Duel.RaiseEvent(c,EVENT_CUSTOM+99940060,e,REASON_EFFECT,tp,tp,0)
   if res==tp then
     Duel.DiscardDeck(1-tp,3,REASON_EFFECT)
     if Duel.IsExistingMatchingCard(c99940130.thfilter,tp,LOCATION_EXTRA+LOCATION_DECK,0,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(99940130,1)) then
@@ -81,8 +79,8 @@ function c99940130.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,tp,LOCATION_GRAVE)
 end
 function c99940130.rthop(e,tp,eg,ep,ev,re,r,rp)
-  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 
-  and Duel.ConfirmCards(1-tp,e:GetHandler())~=0 then
-    Duel.RaiseEvent(e:GetHandler(),EVENT_CUSTOM+99940060,e,0,tp,0,0)
+  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 then
+    Duel.ConfirmCards(1-tp,e:GetHandler())
   end
 end
+

@@ -7,7 +7,7 @@ function c99940090.initial_effect(c)
   e1:SetCategory(CATEGORY_DRAW+CATEGORY_RECOVER)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN) 
-  e1:SetCountLimit(1,99940090+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99940090,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99940090.drcon)
   e1:SetTarget(c99940090.drtg)
   e1:SetOperation(c99940090.drop)
@@ -75,8 +75,7 @@ function c99940090.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,tp,LOCATION_GRAVE)
 end
 function c99940090.rthop(e,tp,eg,ep,ev,re,r,rp)
-  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 
-  and Duel.ConfirmCards(1-tp,e:GetHandler())~=0 then
-    Duel.RaiseEvent(e:GetHandler(),EVENT_CUSTOM+99940060,e,0,tp,0,0)
+  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 then
+    Duel.ConfirmCards(1-tp,e:GetHandler())
   end
 end

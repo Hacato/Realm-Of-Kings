@@ -46,14 +46,13 @@ function c99940100.nscon1(e,tp,eg,ep,ev,re,r,rp)
 end
 function c99940100.spfilter(c,e,tp)
   return c:IsSetCard(0x994) and c:IsType(TYPE_PENDULUM) and (c:IsLocation(LOCATION_DECK) or c:IsFaceup())
-    and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+    and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and ((c:IsLocation(LOCATION_DECK) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0) or (c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0))
 end
 function c99940100.setfilter(c)
   return c:IsCode(99940100) and c:IsSSetable()
 end
 function c99940100.nstg1(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-  and Duel.IsExistingMatchingCard(c99940100.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,nil,e,tp) end
+  if chk==0 then return Duel.IsExistingMatchingCard(c99940100.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,nil,e,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_DISABLE_SUMMON,eg,eg:GetCount(),0,0)
   Duel.SetOperationInfo(0,CATEGORY_REMOVE,eg,eg:GetCount(),0,0)
@@ -62,7 +61,6 @@ end
 function c99940100.nsop1(e,tp,eg,ep,ev,re,r,rp)
   Duel.NegateSummon(eg)
   if Duel.Remove(eg,POS_FACEDOWN,REASON_EFFECT)~=0 then
-    if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
     Duel.BreakEffect()
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local g1=Duel.SelectMatchingCard(tp,c99940100.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,1,nil,e,tp)
@@ -81,12 +79,11 @@ end
 --(1) Negate Summon (Effect)
 function c99940100.nscon2(e,tp,eg,ep,ev,re,r,rp)
   if not Duel.IsChainNegatable(ev) then return false end
-  if not re:IsActiveType(TYPE_MONSTER) and not re:IsHasType(EFFECT_TYPE_ACTIVATE) then return false end
-  return re:IsHasCategory(CATEGORY_SPECIAL_SUMMON) and ep~=tp
+  if not re:IsActiveType(TYPE_MONSTER|TYPE_SPELL|TYPE_TRAP) then return false end
+  return re:IsHasCategory(CATEGORY_SPECIAL_SUMMON) and rp~=tp
 end
 function c99940100.nstg2(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-  and Duel.IsExistingMatchingCard(c99940100.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,nil,e,tp)  end
+  if chk==0 then return Duel.IsExistingMatchingCard(c99940100.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,nil,e,tp)  end
   Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
   if re:GetHandler():IsAbleToRemove() and re:GetHandler():IsRelateToEffect(re) then
     Duel.SetOperationInfo(0,CATEGORY_REMOVE,eg,1,0,0)
@@ -95,8 +92,7 @@ function c99940100.nstg2(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK+LOCATION_EXTRA)
 end
 function c99940100.nsop2(e,tp,eg,ep,ev,re,r,rp)
-  if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) and Duel.Remove(eg,POS_FACEDOWN,REASON_EFFECT)~=0 then
-    if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+  if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) and Duel.Remove(re:GetHandler(),POS_FACEDOWN,REASON_EFFECT)~=0 then
     Duel.BreakEffect()
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local g1=Duel.SelectMatchingCard(tp,c99940100.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,1,nil,e,tp)
@@ -131,8 +127,7 @@ function c99940100.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,tp,LOCATION_GRAVE)
 end
 function c99940100.rthop(e,tp,eg,ep,ev,re,r,rp)
-  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 
-  and Duel.ConfirmCards(1-tp,e:GetHandler())~=0 then
-    Duel.RaiseEvent(e:GetHandler(),EVENT_CUSTOM+99940060,e,0,tp,0,0)
+  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 then
+    Duel.ConfirmCards(1-tp,e:GetHandler())
   end
 end

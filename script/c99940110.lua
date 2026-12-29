@@ -4,10 +4,10 @@ function c99940110.initial_effect(c)
   --(1) To deck
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(99940110,0))
-  e1:SetCategory(CATEGORY_COIN+CATEGORY_TODECK+CATEGORY_DRAW)
+  e1:SetCategory(CATEGORY_DICE+CATEGORY_TODECK+CATEGORY_DRAW)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99940110+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99940110,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99940110.tdtg)
   e1:SetOperation(c99940110.tdop)
   c:RegisterEffect(e1)
@@ -39,9 +39,10 @@ function c99940110.tdop(e,tp,eg,ep,ev,re,r,rp)
   local dc=Duel.TossDice(tp,1)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
   local sg=g:Select(tp,1,dc,nil)
-  Duel.SendtoDeck(sg,nil,0,REASON_EFFECT)
+  Duel.SendtoDeck(sg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
   local og=Duel.GetOperatedGroup()
   if og:IsExists(Card.IsLocation,1,nil,LOCATION_DECK) then Duel.ShuffleDeck(tp) end
+  if #og==0 then return end
   Duel.BreakEffect()
   Duel.Draw(tp,1,REASON_EFFECT)
   if dc==6 and c:IsRelateToEffect(e) and e:IsHasType(EFFECT_TYPE_ACTIVATE) and Duel.SelectYesNo(tp,aux.Stringid(99940110,2)) then
@@ -61,8 +62,7 @@ function c99940110.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,tp,LOCATION_GRAVE)
 end
 function c99940110.rthop(e,tp,eg,ep,ev,re,r,rp)
-  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 
-  and Duel.ConfirmCards(1-tp,e:GetHandler())~=0 then
-    Duel.RaiseEvent(e:GetHandler(),EVENT_CUSTOM+99940060,e,0,tp,0,0)
+  if e:GetHandler():IsRelateToEffect(e) and Duel.SendtoHand(e:GetHandler(),nil,REASON_EFFECT)~=0 then
+    Duel.ConfirmCards(1-tp,e:GetHandler())
   end
 end

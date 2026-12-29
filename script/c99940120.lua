@@ -1,7 +1,7 @@
 --NGNL Hatsuse Izuna
 --Scripted by Raivost
 function c99940120.initial_effect(c)
-  aux.EnablePendulumAttribute(c)
+  Pendulum.AddProcedure(c)
   --Pendulum Effects
   --(1) Scale change
   local e1=Effect.CreateEffect(c)
@@ -61,7 +61,7 @@ function c99940120.initial_effect(c)
   e8:SetType(EFFECT_TYPE_QUICK_O)
   e8:SetCode(EVENT_FREE_CHAIN)
   e8:SetRange(LOCATION_MZONE)
-  e8:SetCountLimit(1)
+  e8:SetCountLimit(1,0,EFFECT_COUNT_CODE_SINGLE)
   e8:SetCondition(c99940120.tdcon1)
   e8:SetTarget(c99940120.tdtg1)
   e8:SetOperation(c99940120.tdop1)
@@ -73,7 +73,7 @@ function c99940120.initial_effect(c)
   e9:SetType(EFFECT_TYPE_QUICK_O)
   e9:SetCode(EVENT_FREE_CHAIN)
   e9:SetRange(LOCATION_MZONE)
-  e9:SetCountLimit(1)
+  e9:SetCountLimit(1,0,EFFECT_COUNT_CODE_SINGLE)
   e9:SetCondition(c99940120.tdcon2)
   e9:SetTarget(c99940120.tdtg2)
   e9:SetOperation(c99940120.tdop2)
@@ -92,7 +92,7 @@ function c99940120.sccon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c99940120.sctg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
-  op=Duel.SelectOption(tp,aux.Stringid(99940120,0),aux.Stringid(99940120,1))
+  local op=Duel.SelectOption(tp,aux.Stringid(99940120,0),aux.Stringid(99940120,1))
   e:SetLabel(op)
   if op==0 then
     Duel.SetOperationInfo(0,CATEGORY_DICE,nil,0,tp,1)
@@ -109,7 +109,7 @@ function c99940120.scop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_CHANGE_LSCALE)
     e1:SetValue(dc)
-    e1:SetReset(RESET_EVENT+0x1ff0000)
+    e1:SetReset(RESET_EVENT|RESETS_STANDARD)
     c:RegisterEffect(e1)
     local e2=e1:Clone()
     e2:SetCode(EFFECT_CHANGE_RSCALE)
@@ -120,7 +120,7 @@ function c99940120.scop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_CHANGE_LSCALE)
     e1:SetValue(d1+d2)
-    e1:SetReset(RESET_EVENT+0x1ff0000)
+    e1:SetReset(RESET_EVENT|RESETS_STANDARD)
     c:RegisterEffect(e1)
     local e2=e1:Clone()
     e2:SetCode(EFFECT_CHANGE_RSCALE)
@@ -129,11 +129,11 @@ function c99940120.scop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Cannot set
 function c99940120.csetlimit(e,c,sump,sumtype,sumpos,targetp)
-	return bit.band(sumpos,POS_FACEDOWN)>0
+	return (sumpos&POS_FACEDOWN)~=0
 end
 --(3) Special Summon
 function c99940120.spcon(e,tp,eg,ep,ev,re,r,rp)
-  return ep~=tp and Duel.GetCurrentPhase()~=PHASE_DRAW
+  return ep~=tp and not (Duel.GetTurnPlayer()==ep and Duel.GetCurrentPhase()==PHASE_DRAW)
 end
 function c99940120.spfilter(c,e,tp)
 	return c:IsSetCard(0x994) and c:IsType(TYPE_MONSTER) and (c:IsLocation(LOCATION_HAND) or (c:IsFaceup() and c:IsType(TYPE_PENDULUM))) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
@@ -206,9 +206,8 @@ function c99940120.tdop2(e,tp,eg,ep,ev,re,r,rp)
     local sg=g:Select(tp,1,2,nil)
     Duel.HintSelection(sg)
     if c:IsRelateToEffect(e) and sg then
-   	Duel.SendtoDeck(sg,nil,2,REASON_EFFECT,true)
-  	Duel.SendtoDeck(c,nil,2,REASON_EFFECT,true)
-  	Duel.RDComplete()
+   	sg:AddCard(c)
+    Duel.SendtoDeck(sg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
   	end
   end
 end

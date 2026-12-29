@@ -48,7 +48,7 @@ s.listed_series = {0x994}
 -- Check if card was just placed in Pendulum Zone
 function s.sccon(e, tp, eg, ep, ev, re, r, rp)
 	local c = e:GetHandler()
-	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED) 
+	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED+LOCATION_MZONE) 
 		and c:IsLocation(LOCATION_PZONE)
 end
 
@@ -58,12 +58,12 @@ function s.scop(e, tp, eg, ep, ev, re, r, rp)
 	local ct = Duel.GetFieldGroupCount(tp, LOCATION_HAND, 0)
 	local e1 = Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_UPDATE_LSCALE)
+	e1:SetCode(EFFECT_CHANGE_LSCALE)
 	e1:SetValue(ct)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
+	e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 	c:RegisterEffect(e1)
 	local e2 = e1:Clone()
-	e2:SetCode(EFFECT_UPDATE_RSCALE)
+	e2:SetCode(EFFECT_CHANGE_RSCALE)
 	c:RegisterEffect(e2)
 end
 
@@ -83,7 +83,7 @@ function s.negtg(e, tp, eg, ep, ev, re, r, rp, chk)
 end
 
 function s.penfilter(c)
-	return c:IsSetCard(0x994) and c:IsType(TYPE_PENDULUM) and not c:IsForbidden()
+	return c:IsSetCard(0x994) and c:IsType(TYPE_PENDULUM) and c:IsFaceup() and not c:IsForbidden()
 end
 
 function s.negop(e, tp, eg, ep, ev, re, r, rp)
@@ -120,50 +120,33 @@ function s.spfilter(c, e, tp, code)
 		and c:IsCanBeSpecialSummoned(e, 0, tp, false, false)
 end
 
-function s.sptg(e, tp, eg, ep, ev, re, r, rp, chk)
-	if chk == 0 then
-		local lp = Duel.GetFieldCard(tp, LOCATION_PZONE, 0)
-		local rp = Duel.GetFieldCard(tp, LOCATION_PZONE, 1)
-		local both_ngnl = lp and rp and lp:IsSetCard(0x994) and rp:IsSetCard(0x994)
-		
-		if both_ngnl then
-			return Duel.IsExistingMatchingCard(s.tdpfilter, tp, LOCATION_PZONE, 0, 1, nil)
-				and Duel.GetLocationCount(tp, LOCATION_MZONE) > 0
-				and Duel.IsExistingMatchingCard(s.spfilter, tp, LOCATION_HAND+LOCATION_DECK, 0, 1, nil, e, tp, 0)
-		else
-			return Duel.IsExistingMatchingCard(s.tdfilter, tp, LOCATION_MZONE, 0, 1, nil)
-				and Duel.GetLocationCount(tp, LOCATION_MZONE) > 0
-				and Duel.IsExistingMatchingCard(s.spfilter, tp, LOCATION_HAND+LOCATION_DECK, 0, 1, nil, e, tp, 0)
-		end
-	end
-	Duel.SetOperationInfo(0, CATEGORY_TODECK, nil, 1, tp, LOCATION_MZONE+LOCATION_PZONE)
-	Duel.SetOperationInfo(0, CATEGORY_SPECIAL_SUMMON, nil, 1, tp, LOCATION_HAND+LOCATION_DECK)
+function s.matfilter(c,e,tp)
+ if not c:IsSetCard(0x994) or not c:IsAbleToDeck() or not c:IsFaceup() then return false end
+ if c:IsLocation(LOCATION_MZONE) then
+  if Duel.GetMZoneCount(tp,c)<=0 then return false end
+ elseif not c:IsLocation(LOCATION_PZONE) or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return false end
+ return Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_HAND|LOCATION_DECK,0,1,nil,e,tp,c:GetCode())
 end
-
-function s.spop(e, tp, eg, ep, ev, re, r, rp)
-	local lp = Duel.GetFieldCard(tp, LOCATION_PZONE, 0)
-	local rp = Duel.GetFieldCard(tp, LOCATION_PZONE, 1)
-	local both_ngnl = lp and rp and lp:IsSetCard(0x994) and rp:IsSetCard(0x994)
-	
-	local g = nil
-	if both_ngnl then
-		Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_TODECK)
-		g = Duel.SelectMatchingCard(tp, s.tdpfilter, tp, LOCATION_PZONE, 0, 1, 1, nil)
-	else
-		Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_TODECK)
-		g = Duel.SelectMatchingCard(tp, s.tdfilter, tp, LOCATION_MZONE, 0, 1, 1, nil)
-	end
-	
-	if #g > 0 then
-		local tc = g:GetFirst()
-		if Duel.SendtoDeck(tc, nil, SEQ_DECKSHUFFLE, REASON_EFFECT) > 0 
-			and tc:IsLocation(LOCATION_DECK+LOCATION_EXTRA)
-			and Duel.GetLocationCount(tp, LOCATION_MZONE) > 0 then
-			Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_SPSUMMON)
-			local sg = Duel.SelectMatchingCard(tp, s.spfilter, tp, LOCATION_HAND+LOCATION_DECK, 0, 1, 1, nil, e, tp, tc:GetCode())
-			if #sg > 0 then
-				Duel.SpecialSummon(sg, 0, tp, tp, false, false, POS_FACEUP)
-			end
-		end
-	end
+function s.matgroup(e,tp)
+ local lp,rp=Duel.GetFieldCard(tp,LOCATION_PZONE,0),Duel.GetFieldCard(tp,LOCATION_PZONE,1)
+ local loc=LOCATION_MZONE
+ if lp and rp and lp:IsSetCard(0x994) and rp:IsSetCard(0x994) then loc=loc|LOCATION_PZONE end
+ return Duel.GetMatchingGroup(s.matfilter,tp,loc,0,nil,e,tp)
+end
+function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return #s.matgroup(e,tp)>0 end
+ Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_MZONE|LOCATION_PZONE)
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND|LOCATION_DECK)
+end
+function s.spop(e,tp,eg,ep,ev,re,r,rp)
+ local g=s.matgroup(e,tp)
+ if #g==0 then return end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
+ local tc=g:Select(tp,1,1,nil):GetFirst()
+ if Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)>0 and tc:IsLocation(LOCATION_DECK|LOCATION_EXTRA)
+ and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 then
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+  local sg=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_HAND|LOCATION_DECK,0,1,1,nil,e,tp,tc:GetCode())
+  if #sg>0 then Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP) end
+ end
 end

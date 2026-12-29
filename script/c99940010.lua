@@ -45,7 +45,7 @@ s.toss_coin = true
 -- Check if card was just placed in Pendulum Zone
 function s.sccon(e, tp, eg, ep, ev, re, r, rp)
 	local c = e:GetHandler()
-	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED) 
+	return c:IsPreviousLocation(LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE+LOCATION_EXTRA+LOCATION_REMOVED+LOCATION_MZONE) 
 		and c:IsLocation(LOCATION_PZONE)
 end
 
@@ -55,12 +55,12 @@ function s.scop(e, tp, eg, ep, ev, re, r, rp)
 	local ct = Duel.GetFieldGroupCount(tp, LOCATION_HAND, 0)
 	local e1 = Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_UPDATE_LSCALE)
+	e1:SetCode(EFFECT_CHANGE_LSCALE)
 	e1:SetValue(ct)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
+	e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 	c:RegisterEffect(e1)
 	local e2 = e1:Clone()
-	e2:SetCode(EFFECT_UPDATE_RSCALE)
+	e2:SetCode(EFFECT_CHANGE_RSCALE)
 	c:RegisterEffect(e2)
 end
 
