@@ -29,8 +29,10 @@ def changed_requests(before, after):
 
 def read_request(path, root=ROOT):
     data = json.loads(path.read_text(encoding="utf-8"))
-    if set(data) not in ({"card_id", "text"}, {"card_id", "text", "database"}):
-        raise ValueError("Expected card_id and text, with optional database")
+    if set(data) - {"card_id", "text", "database", "text_only"} or not {"card_id", "text"}.issubset(data):
+        raise ValueError("Expected card_id and text, with optional database or text_only")
+    if "text_only" in data and data["text_only"] is not True:
+        raise ValueError("text_only must be explicitly true")
     database_name = data.get("database", "Realm Of Kings.cdb")
     if database_name not in ("Realm Of Kings.cdb", "Best Packs.cdb"):
         raise ValueError("Unsupported announcement database")
@@ -45,10 +47,12 @@ def read_request(path, root=ROOT):
         row = db.execute("SELECT texts.name FROM texts JOIN datas USING(id) WHERE id=? AND (ot & 32) != 0", (int(card_id),)).fetchone()
     if not row:
         raise ValueError("Card not found in the custom database")
-    matches = [root / "pics" / (card_id + ext) for ext in (".png", ".jpg", ".jpeg", ".webp")]
+    matches = [root / "pics" / (card_id + ext) for ext in (".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG", ".JPEG", ".WEBP")]
     image = next((p for p in matches if p.is_file()), None)
-    if image is None or image.stat().st_size > 10 * 1024 * 1024:
-        raise ValueError("Missing or oversized card image")
+    if image is None and data.get("text_only") is not True:
+        raise ValueError("Missing card image")
+    if image is not None and image.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("Oversized card image")
     payload = {"allowed_mentions": {"parse": []}}
     if len(text) <= 2000:
         payload["content"] = text
@@ -82,7 +86,10 @@ def send(item, webhook):
         not re.fullmatch(r"/api(?:/v[0-9]+)?/webhooks/[0-9]+/[A-Za-z0-9_.-]+", u.path)):
         raise ValueError("Repository secret is not a valid Discord webhook URL")
     url = urllib.parse.urlunsplit((u.scheme, u.netloc, u.path, "wait=true", ""))
-    data, content_type = multipart(image, payload)
+    if image is None:
+        data, content_type = json.dumps(payload, ensure_ascii=False).encode(), "application/json"
+    else:
+        data, content_type = multipart(image, payload)
     req = urllib.request.Request(url, data=data, headers={"Content-Type": content_type, "User-Agent": "Realm-of-Kings-card-updates/1.0"}, method="POST")
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
@@ -116,3 +123,4 @@ if __name__ == "__main__":
         # Never print a URL, request or response body that could contain credentials.
         print(f"Announcement failed: {exc}" if isinstance(exc, (ValueError, RuntimeError)) else "Announcement failed; check configuration")
         sys.exit(1)
+
