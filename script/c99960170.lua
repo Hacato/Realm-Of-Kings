@@ -78,11 +78,9 @@ function c99960170.atkcon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c99960170.atkcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.CheckLPCost(tp,100) end
-  local lp=Duel.GetLP(tp)
-  local ct=math.floor(math.min(lp,1000)/100)
   local t={}
-  for i=1,ct do
-    t[i]=i*100
+  for i=1,10 do
+    if Duel.CheckLPCost(tp,i*100) then t[#t+1]=i*100 end
   end
   local cost=Duel.AnnounceNumber(tp,table.unpack(t))
   Duel.PayLPCost(tp,cost)
@@ -114,7 +112,7 @@ end
 function c99960170.cacost(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
   if chk==0 then return Duel.IsExistingMatchingCard(c99960170.cafilter,tp,LOCATION_GRAVE,0,1,nil)
-  and (c99960170[tp]==0 or c:GetEquipTarget():GetFlagEffect(99960170)~=0) end
+  and (c99960170[tp]==1 and c:GetEquipTarget():GetFlagEffect(99960170)~=0) end
   local e1=Effect.CreateEffect(c)
   e1:SetType(EFFECT_TYPE_FIELD)
   e1:SetCode(EFFECT_CANNOT_ATTACK)
@@ -150,7 +148,7 @@ end
 --(3) Equip
 function c99960170.eqcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960170.eqfilter(c)

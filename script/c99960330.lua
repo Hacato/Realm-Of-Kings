@@ -5,7 +5,7 @@ function c99960330.initial_effect(c)
   local e1=Effect.CreateEffect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99960330+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99960330,EFFECT_COUNT_CODE_OATH)
   e1:SetCost(c99960330.ddcost)
   e1:SetOperation(c99960330.ddop)
   c:RegisterEffect(e1)
@@ -41,7 +41,7 @@ function c99960330.ddcon(e,tp,eg,ep,ev,re,r,rp)
   return rp==tp
 end
 function c99960330.ddval(e,re,dam,r,rp,rc)
-  if bit.band(r,REASON_EFFECT)~=0 and re:GetHandler():IsSetCard(0x996) then
+  if re and r&REASON_EFFECT~=0 and re:GetHandler():IsSetCard(0x996) then
     return dam*2
   else 
     return dam 
@@ -50,7 +50,7 @@ end
 --(2) Unaffected
 function c99960330.unfcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996)
 end
 function c99960330.unffilter(c)

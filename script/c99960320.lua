@@ -7,7 +7,7 @@ function c99960320.initial_effect(c)
   e1:SetCategory(CATEGORY_DECKDES+CATEGORY_DAMAGE+CATEGORY_ATKCHANGE)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99960320+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99960320,EFFECT_COUNT_CODE_OATH)
   e1:SetCost(c99960320.excacost)
   e1:SetCondition(c99960320.excacon)
   e1:SetTarget(c99960320.excatg)
@@ -27,11 +27,10 @@ function c99960320.initial_effect(c)
 end
 function c99960320.excacost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.CheckLPCost(tp,100) and Duel.IsPlayerCanDiscardDeck(1-tp,1) end
-  local max=math.min(Duel.GetLP(tp),Duel.GetFieldGroupCount(tp,0,LOCATION_DECK))
-  local ct=math.floor(math.min(max*100,1000)/100)
+  local ct=math.min(10,Duel.GetFieldGroupCount(tp,0,LOCATION_DECK))
   local t={}
   for i=1,ct do
-    t[i]=i*100
+    if Duel.CheckLPCost(tp,i*100) then t[#t+1]=i*100 end
   end
   local cost=Duel.AnnounceNumber(tp,table.unpack(t))
   Duel.PayLPCost(tp,cost)
@@ -58,12 +57,8 @@ function c99960320.excaop(e,tp,eg,ep,ev,re,r,rp)
   Duel.ConfirmDecktop(1-tp,ct)
   local g1=Duel.GetDecktopGroup(1-tp,ct):Filter(c99960320.tgtg,nil,e,tp)
   if g1:GetCount()>0 then
-    local dam=0
-    for tc1 in aux.Next(g1) do
-      if Duel.SendtoGrave(tc1,REASON_EFFECT)~=0 then
-      dam=dam+1
-      end
-    end
+    Duel.SendtoGrave(g1,REASON_EFFECT)
+    local dam=g1:FilterCount(Card.IsLocation,nil,LOCATION_GRAVE)
     if dam>0 then
       local dam2=Duel.Damage(1-tp,dam*200,REASON_EFFECT)
     end
@@ -72,7 +67,7 @@ end
 --(2) Destroy 1
 function c99960320.descon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960320.desfilter(c)

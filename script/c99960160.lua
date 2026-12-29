@@ -21,7 +21,7 @@ function c99960160.initial_effect(c)
   e3:SetType(EFFECT_TYPE_FIELD)
   e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
   e3:SetRange(LOCATION_SZONE)
-  e3:SetProperty(EFFECT_FLAG_IGNORE_RANGE+EFFECT_FLAG_SET_AVAILABLE)
+  e3:SetTargetRange(LOCATION_FZONE,0)
   e3:SetTarget(c99960160.indfilter)
   e3:SetValue(1)
   c:RegisterEffect(e3)
@@ -44,7 +44,7 @@ function c99960160.stzfilter(c,tp)
 end
 function c99960160.stztg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>-1
-  and Duel.IsExistingMatchingCard(c99960160.stzfilter,tp,LOCATION_DECK,0,1,nil,tp) end
+  and Duel.IsExistingMatchingCard(c99960160.stzfilter,tp,LOCATION_HAND|LOCATION_DECK,0,1,nil,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99960160.stzop(e,tp,eg,ep,ev,re,r,rp)
@@ -52,7 +52,7 @@ function c99960160.stzop(e,tp,eg,ep,ev,re,r,rp)
   local ft=Duel.GetLocationCount(tp,LOCATION_SZONE)
   if ft>2 then ft=2 end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
-  local g=Duel.SelectMatchingCard(tp,c99960160.stzfilter,tp,LOCATION_DECK,0,1,ft,nil)
+  local g=Duel.SelectMatchingCard(tp,c99960160.stzfilter,tp,LOCATION_HAND|LOCATION_DECK,0,1,ft,nil)
   for tc in aux.Next(g) do
     Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
   end

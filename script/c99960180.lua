@@ -5,7 +5,6 @@ function c99960180.initial_effect(c)
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(99960180,0))
   e1:SetCategory(CATEGORY_DESTROY)
-  e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_ATTACK_ANNOUNCE)
   e1:SetCondition(c99960180.negcon1)
@@ -64,19 +63,18 @@ function c99960180.negtg2(e,tp,eg,ep,ev,re,r,rp,chk)
   end
 end
 function c99960180.negop2(e,tp,eg,ep,ev,re,r,rp)
-  Duel.NegateActivation(ev)
-  if re:GetHandler():IsRelateToEffect(re) then
-    Duel.Destroy(eg,REASON_EFFECT)
+  if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
+    Duel.Destroy(re:GetHandler(),REASON_EFFECT)
   end
 end
 --(3) Set
 function c99960180.setcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960180.settg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return true end
+  if chk==0 then return e:GetHandler():IsSSetable() end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,e:GetHandler(),1,0,0)
 end

@@ -7,7 +7,7 @@ function c99960350.initial_effect(c)
   e1:SetCategory(CATEGORY_TOGRAVE+CATEGORY_SPECIAL_SUMMON+CATEGORY_DRAW)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99960350+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99960350,EFFECT_COUNT_CODE_OATH)
   e1:SetCost(c99960350.tgcost)
   e1:SetTarget(c99960350.tgtg)
   e1:SetOperation(c99960350.tgop)
@@ -65,7 +65,7 @@ end
 --(2) Return to Deck
 function c99960350.tdcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960350.tdcost(e,tp,eg,ep,ev,re,r,rp,chk)

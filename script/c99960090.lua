@@ -3,9 +3,9 @@
 function c99960090.initial_effect(c)
   c:EnableReviveLimit()
   --Fusion material
-  aux.AddFusionProcMix(c,true,true,99960010,99960060)
+  Fusion.AddProcMix(c,false,true,99960010,99960060)
   --Contact fusion
-  aux.AddContactFusion(c,c99960090.contactfil,c99960090.contactop,c99960090.splimit,aux.TRUE,1)
+  Fusion.AddContactProc(c,c99960090.contactfil,c99960090.contactop,c99960090.splimit,nil,SUMMON_TYPE_SPECIAL+1)
   --(1) Gain ATK
   local e2=Effect.CreateEffect(c)
   e2:SetDescription(aux.Stringid(99960090,0))
@@ -49,7 +49,7 @@ end
 c99960090.material_setcode={0x996}
 --Contact fusion
 function c99960090.contactfil(tp)
-  return Duel.GetMatchingGroup(Card.IsAbleToDeckOrExtraAsCost,tp,LOCATION_ONFIELD,0,nil)
+  return Duel.GetMatchingGroup(Card.IsAbleToDeckOrExtraAsCost,tp,LOCATION_MZONE,0,nil)
 end
 function c99960090.contactop(g,tp)
   local rg=Group.CreateGroup()
@@ -114,7 +114,7 @@ function c99960090.moveop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,571)
   local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0)
   local nseq=math.log(s,2)
-  if Duel.MoveSequence(c,nseq)~=0 and Duel.GetLocationCountFromEx(tp)>0
+  if Duel.MoveSequence(c,nseq) and Duel.GetLocationCountFromEx(tp)>0
   and Duel.IsExistingMatchingCard(c99960090.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) 
   and Duel.SelectYesNo(tp,aux.Stringid(99960090,2)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99960090,3))
@@ -145,12 +145,12 @@ function c99960090.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)
 end
 function c99960090.desfilter(c,val)
-  return c:IsType(TYPE_MONSTER) and c:GetAttack()<val
+  return c:IsFaceup() and c:GetAttack()<val
 end
 function c99960090.desop(e,tp,eg,ep,ev,re,r,rp)
   local tc=Duel.GetFirstTarget()
-  local sg=Duel.GetMatchingGroup(c99960090.desfilter,tp,0,LOCATION_MZONE,nil,tc:GetBaseAttack())
-  if tc:IsRelateToEffect(e) and Duel.Destroy(tc,REASON_EFFECT)~0 and sg:GetCount()>0 then 
+  local sg=Duel.GetMatchingGroup(c99960090.desfilter,tp,0,LOCATION_MZONE,tc,tc:GetBaseAttack())
+  if tc:IsRelateToEffect(e) and Duel.Destroy(tc,REASON_EFFECT)~=0 and sg:GetCount()>0 then 
     Duel.Destroy(sg,REASON_EFFECT)
   end
 end

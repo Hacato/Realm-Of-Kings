@@ -51,7 +51,7 @@ function c99960400.hsptg(e,tp,eg,ep,ev,re,r,rp,chk)
     local g=Group.CreateGroup()
     local mg=Duel.GetMatchingGroup(c99960400.hspfilter,tp,LOCATION_MZONE,0,nil)
     for tc in aux.Next(mg) do
-      g:Merge(tc:GetOverlayGroup())
+      g:Merge(tc:GetOverlayGroup():Filter(function(c) return c:IsAbleToHand() and c:GetOwner()==tp and not c:IsType(TYPE_EXTRA) end,nil))
     end
     if g:GetCount()==0 then return false end
     return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -64,12 +64,12 @@ function c99960400.hspop(e,tp,eg,ep,ev,re,r,rp)
   local g=Group.CreateGroup()
   local mg=Duel.GetMatchingGroup(c99960400.hspfilter,tp,LOCATION_MZONE,0,nil)
   for tc in aux.Next(mg) do
-    g:Merge(tc:GetOverlayGroup())
+    g:Merge(tc:GetOverlayGroup():Filter(function(c) return c:IsAbleToHand() and c:GetOwner()==tp and not c:IsType(TYPE_EXTRA) end,nil))
   end
   if g:GetCount()==0 then return end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
   local sg=g:Select(tp,1,1,nil)
-  Duel.SendtoHand(sg,nil,REASON_EFFECT)
+  if Duel.SendtoHand(sg,tp,REASON_EFFECT)==0 or not sg:GetFirst():IsLocation(LOCATION_HAND) then return end
   local c=e:GetHandler()
   if not c:IsRelateToEffect(e) then return end
   Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)

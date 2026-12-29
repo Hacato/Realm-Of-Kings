@@ -41,7 +41,7 @@ function c99960150.initial_effect(c)
 end
 --(1) Gain LP
 function c99960150.reccon(e,tp,eg,ep,ev,re,r,rp)
-  return ep~=tp and r&REASON_BATTLE==0 and re and re:IsActiveType(TYPE_MONSTER) and re:GetHandler():IsSetCard(0x996)
+  return ep~=tp and rp==tp and r&REASON_EFFECT~=0 and re and re:IsActiveType(TYPE_MONSTER) and re:GetHandler():IsSetCard(0x996)
 end
 function c99960150.recop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_CARD,0,99960150)
@@ -73,7 +73,7 @@ function c99960150.stzop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(3) Gain effects
 function c99960150.geconfilter(c)
-  return c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996)
+  return c:IsFaceup() and c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996)
 end
 function c99960150.gecon(e,tp,eg,ep,ev,re,r,rp)
   local g=Duel.GetMatchingGroup(c99960150.geconfilter,e:GetHandler():GetControler(),LOCATION_SZONE,0,nil)
@@ -81,10 +81,10 @@ function c99960150.gecon(e,tp,eg,ep,ev,re,r,rp)
   return ct>4
 end
 function c99960150.gecostfilter(c)
-  return c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996) and c:IsAbleToGraveAsCost()
+  return c:IsFaceup() and c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996) and c:IsAbleToGraveAsCost()
 end
 function c99960150.gecost(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.IsExistingMatchingCard(c99960150.gecostfilter,tp,LOCATION_SZONE,0,1,nil) end
+  if chk==0 then return Duel.GetMatchingGroup(c99960150.gecostfilter,tp,LOCATION_SZONE,0,nil):GetClassCount(Card.GetCode)>=5 end
   local g=Duel.GetMatchingGroup(c99960150.gecostfilter,tp,LOCATION_SZONE,0,nil)
   Duel.SendtoGrave(g,REASON_COST)
 end
@@ -134,7 +134,7 @@ function c99960150.geop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2.2) Add to hand
 function c99960150.thcfilter(c)
-  return c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996) and c:IsAbleToRemoveAsCost() and aux.SpElimFilter(c,true)
+  return c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996) and c:IsAbleToRemoveAsCost()
 end
 function c99960150.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99960150.thcfilter,tp,LOCATION_GRAVE,0,1,nil) end
@@ -154,15 +154,17 @@ end
 function c99960150.thop(e,tp,eg,ep,ev,re,r,rp)
   if not e:GetHandler():IsRelateToEffect(e) then return end
   local tc=Duel.GetFirstTarget()
-  if tc:GetOverlayCount()==0 then return end
+  if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() or tc:GetOverlayCount()==0 then return end
   local ct=tc:GetOverlayGroup()
-  if Duel.SendtoHand(ct,nil,REASON_EFFECT)~=0 then
-    Duel.Damage(1-tp,ct:GetCount()*500,REASON_EFFECT)
+  Duel.SendtoHand(ct,nil,REASON_EFFECT)
+  local count=ct:FilterCount(Card.IsLocation,nil,LOCATION_HAND)
+  if count>0 then
+    Duel.Damage(1-tp,count*500,REASON_EFFECT)
   end
 end
 --(2.3) Destroy replace
 function c99960150.drepcfilter(c)
-  return c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996) and c:IsAbleToRemoveAsCost() and aux.SpElimFilter(c,true)
+  return c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsSetCard(0x1996) and c:IsAbleToRemoveAsCost()
 end
 function c99960150.drepfilter(c,tp)
   return c:IsFaceup() and c:IsControler(tp) and c:IsLocation(LOCATION_MZONE) 

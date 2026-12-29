@@ -53,9 +53,9 @@ function c99960240.spop(e,tp,eg,ep,ev,re,r,rp)
     if dg1:GetCount()>0 and Duel.SelectYesNo(tp,aux.Stringid(99960240,1)) then
       Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99960240,2))
       Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-      local dg2=Duel.SelectTarget(tp,c99960240.desfilter,tp,0,LOCATION_MZONE,1,1,nil,tc:GetAttack())
+      local dg2=Duel.SelectMatchingCard(tp,c99960240.desfilter,tp,0,LOCATION_MZONE,1,1,nil,tc:GetAttack())
       local tc=dg2:GetFirst()
-      if tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then
+      if tc and tc:IsFaceup() then
         Duel.HintSelection(dg2)
         Duel.Destroy(tc,REASON_EFFECT)
       end
@@ -65,14 +65,14 @@ end
 --(2) Destroy 1
 function c99960240.descon1(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960240.desfilter1(c)
   return c:IsFaceup() and c:IsSetCard(0x996) and c:IsType(TYPE_MONSTER)
 end
 function c99960240.destg1(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if chk==0 then return true end
+  if chk==0 then return Duel.IsExistingTarget(c99960240.desfilter1,tp,LOCATION_MZONE,0,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
   Duel.SelectTarget(tp,c99960240.desfilter1,tp,LOCATION_MZONE,0,1,1,nil)
@@ -83,8 +83,8 @@ function c99960240.desop1(e,tp,eg,ep,ev,re,r,rp)
   --(2.1) Destroy 2
   local e1=Effect.CreateEffect(e:GetHandler())
   e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-  e1:SetRange(LOCATION_MZONE)
-  e1:SetCode(EVENT_PHASE+PHASE_END)
+    e1:SetCode(EVENT_PHASE+PHASE_END)
+  e1:SetReset(RESET_PHASE+PHASE_END)
   e1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
   e1:SetCountLimit(1)
   e1:SetCondition(c99960240.descon2)

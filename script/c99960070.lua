@@ -3,7 +3,7 @@
 function c99960070.initial_effect(c)
   c:EnableReviveLimit()
   --Xyz Summon 
-  aux.AddXyzProcedure(c,c99960070.xyzfilter,nil,99,c99960070.ovfilter,aux.Stringid(99960070,0),nil,c99960070.xyzop)
+  Xyz.AddProcedure(c,aux.FALSE,5,2,c99960070.ovfilter,aux.Stringid(99960070,0),nil,c99960070.xyzop)
   --Special Summon condition
   local e0=Effect.CreateEffect(c)
   e0:SetType(EFFECT_TYPE_SINGLE)
@@ -47,7 +47,7 @@ function c99960070.initial_effect(c)
   e4:SetCost(c99960070.descost)
   e4:SetTarget(c99960070.destg)
   e4:SetOperation(c99960070.desop)
-  c:RegisterEffect(e4,false,1)
+  c:RegisterEffect(e4,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --Xyz Summon
 function c99960070.xyzfilter(c,xyz,sumtype,tp)
@@ -97,7 +97,7 @@ function c99960070.moveop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,571)
   local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0)
   local nseq=math.log(s,2)
-  if Duel.MoveSequence(c,nseq)~=0 and Duel.GetLocationCountFromEx(tp)>0
+  if Duel.MoveSequence(c,nseq) and Duel.GetLocationCountFromEx(tp)>0
   and Duel.IsExistingMatchingCard(c99960070.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) 
   and Duel.SelectYesNo(tp,aux.Stringid(99960070,2)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99960070,3))

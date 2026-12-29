@@ -8,7 +8,7 @@ function c99960210.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
   e1:SetHintTiming(TIMING_DAMAGE_STEP)
-  e1:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DAMAGE_STEP)
+  e1:SetProperty(EFFECT_FLAG_CARD_TARGET|EFFECT_FLAG_DAMAGE_STEP)
   e1:SetTarget(c99960210.redtg)
   e1:SetOperation(c99960210.redop)
   c:RegisterEffect(e1)
@@ -52,8 +52,7 @@ function c99960210.redop(e,tp,eg,ep,ev,re,r,rp)
   if tc:IsRelateToEffect(e) and Duel.SendtoDeck(tc,nil,2,REASON_EFFECT)~=0 and tc:IsLocation(LOCATION_EXTRA) then
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99960210.spfilter),tp,loc,0,1,1,nil,e,tp)
-    if g:GetCount()>0 then
-      Duel.SpecialSummon(g,0,tp,tp,true,false,POS_FACEUP_ATTACK)
+    if #g>0 and Duel.SpecialSummon(g,0,tp,tp,true,false,POS_FACEUP_ATTACK)>0 then
       local tc2=g:GetFirst()
       local e1=Effect.CreateEffect(e:GetHandler())
       e1:SetType(EFFECT_TYPE_SINGLE)
@@ -67,7 +66,7 @@ end
 --(2) Reveal
 function c99960210.revcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
   and Duel.GetFieldGroupCount(tp,0,LOCATION_DECK)>0
 end

@@ -33,7 +33,8 @@ end
 function c99960110.drcost(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
   if chk==0 then return not c:IsPublic() and c:IsAbleToDeck() end
-  Duel.SendtoDeck(c,nil,2,REASON_COST)
+  Duel.ConfirmCards(1-tp,c)
+  Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_COST)
 end
 function c99960110.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end

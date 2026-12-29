@@ -7,7 +7,7 @@ function c99960190.initial_effect(c)
   e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99960190+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99960190,EFFECT_COUNT_CODE_OATH)
   e1:SetCost(c99960190.thcost)
   e1:SetTarget(c99960190.thtg)
   e1:SetOperation(c99960190.thop)
@@ -64,7 +64,7 @@ end
 --(2) Gain ATK
 function c99960190.atkcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996)
 end
 function c99960190.atkfilter(c)
@@ -79,6 +79,7 @@ function c99960190.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function c99960190.atkop(e,tp,eg,ep,ev,re,r,rp)
   local tc1=Duel.GetFirstTarget()
+  if not tc1 or not tc1:IsRelateToEffect(e) or not tc1:IsFaceup() then return end
   local atk=0
   local g=Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,0,tc1)
   if g:GetCount()>0 then

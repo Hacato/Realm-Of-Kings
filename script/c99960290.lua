@@ -42,8 +42,8 @@ end
 function c99960290.tgop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
   local g1=Duel.SelectMatchingCard(tp,c99960290.tgfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,nil,e,tp)
-  if Duel.GetLocationCountFromEx(tp,tp,g1:GetFirst())<=0 then return end
-  if g1:GetCount()>0 and Duel.SendtoGrave(g1,REASON_EFFECT) then
+  if #g1==0 or Duel.GetLocationCountFromEx(tp,tp,g1:GetFirst())<=0 then return end
+  if #g1>0 and Duel.SendtoGrave(g1,REASON_EFFECT)>0 and g1:GetFirst():IsLocation(LOCATION_GRAVE) then
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local g2=Duel.SelectMatchingCard(tp,c99960290.spfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp)
     if g2:GetCount()>0 then
@@ -54,7 +54,7 @@ end
 --(2) Untargetable
 function c99960290.untcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996)
 end
 function c99960290.untfilter(c)

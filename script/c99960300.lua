@@ -8,7 +8,7 @@ function c99960300.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99960300+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99960300,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99960300.attchtg)
   e1:SetOperation(c99960300.attachop)
   c:RegisterEffect(e1)
@@ -39,10 +39,13 @@ function c99960300.attchtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function c99960300.attachop(e,tp,eg,ep,ev,re,r,rp) 
   local tc1=Duel.GetFirstTarget()
-  if tc1:IsRelateToEffect(e) and not tc1:IsImmuneToEffect(e) then
+  if not tc1 or not tc1:IsRelateToEffect(e) or not tc1:IsFaceup() or tc1:IsImmuneToEffect(e) then return end
+  do
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
-    local g=Duel.SelectTarget(tp,aux.NecroValleyFilter(c99960300.attchfilter2),tp,LOCATION_GRAVE,LOCATION_GRAVE,1,1,nil)
-    if g:GetCount()>0 and Duel.Overlay(tc1,g)~=0 then
+    local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99960300.attchfilter2),tp,LOCATION_GRAVE,LOCATION_GRAVE,1,1,nil)
+    if #g==0 then return end
+    Duel.Overlay(tc1,g)
+    if g:GetFirst():GetOverlayTarget()==tc1 then
       local tc2=g:GetFirst()
       local atk=0
       if tc2:IsType(TYPE_XYZ) then
@@ -60,7 +63,7 @@ function c99960300.attachop(e,tp,eg,ep,ev,re,r,rp)
         e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
         tc1:RegisterEffect(e1)
       end
-    end
+    else return end
   end
   Duel.BreakEffect()
   --(1.1) Special Summon
@@ -91,7 +94,7 @@ function c99960300.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   local loc=0
   if Duel.GetLocationCount(tp,LOCATION_MZONE)>0 then loc=loc+LOCATION_DECK+LOCATION_GRAVE end
   if Duel.GetLocationCountFromEx(tp)>0 then loc=loc+LOCATION_EXTRA end
-  if chk==0 then return loc>0 and Duel.IsExistingTarget(c99960300.spfilter,tp,loc,0,1,nil,e,tp) end
+  if chk==0 then return loc>0 and Duel.IsExistingMatchingCard(c99960300.spfilter,tp,loc,0,1,nil,e,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,loc)
 end
@@ -109,7 +112,7 @@ end
 --(2) Gain ATK
 function c99960300.atkcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960300.atkfilter1(c)
@@ -119,7 +122,7 @@ function c99960300.atkfilter2(c)
   return c:IsFaceup() and c:IsSetCard(0x996)
 end
 function c99960300.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if chk==0 then return true end
+  if chk==0 then return Duel.IsExistingTarget(c99960300.atkfilter1,tp,LOCATION_MZONE,0,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
   Duel.SelectTarget(tp,c99960300.atkfilter1,tp,LOCATION_MZONE,0,1,1,nil)

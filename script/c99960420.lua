@@ -4,7 +4,7 @@ local s,id=GetID()
 function s.initial_effect(c)
   c:EnableReviveLimit()
   --Link Summon
-  aux.AddLinkProcedure(c,nil,2,nil,s.matcheck)
+  Link.AddProcedure(c,nil,2,nil,s.matcheck)
   --(1) Search
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(id,0))
@@ -36,7 +36,7 @@ function s.initial_effect(c)
   local e4=Effect.CreateEffect(c)
   e4:SetDescription(aux.Stringid(id,2))
   e4:SetType(EFFECT_TYPE_IGNITION)
-  e4:SetCountLimit(1)
+  e4:SetCountLimit(1,{id,2})
   e4:SetRange(LOCATION_MZONE)
   e4:SetCost(s.aecost)
   e4:SetTarget(s.aetg)
@@ -45,7 +45,7 @@ function s.initial_effect(c)
 end
 --Link Summon
 function s.matcheck(g,lc,tp)
-  return g:IsExists(Card.IsLinkSetCard,1,nil,0x996)
+  return g:IsExists(Card.IsSetCard,1,nil,0x996,lc,SUMMON_TYPE_LINK,tp)
 end
 --(1) Search
 function s.thfilter(c)
@@ -76,7 +76,7 @@ function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SendtoGrave(g,REASON_COST)
 end
 function s.spfilter(c,e,tp,zone)
-  return c:IsSetCard(0x996) and c:GetRank()==4 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false)
+  return c:IsSetCard(0x996) and c:GetRank()==4 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false,POS_FACEUP,tp,zone)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then
@@ -88,13 +88,12 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
   local zone=e:GetHandler():GetLinkedZone(tp)
-  if zone==0 then return end
+  if zone==0 or Duel.GetLocationCount(tp,LOCATION_MZONE,tp,LOCATION_REASON_TOFIELD,zone)<=0 then return end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
   local g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,zone)
   local tc=g:GetFirst()
   if tc then
-    Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-    tc:CompleteProcedure()
+    if Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP,zone)>0 then tc:CompleteProcedure() end
   end
 end
 --(3) Banish

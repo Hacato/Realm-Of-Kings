@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99960020.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,nil,4,2)
+  Xyz.AddProcedure(c,nil,4,2)
   c:EnableReviveLimit()
  --(1) Attach
   local e1=Effect.CreateEffect(c)
@@ -41,7 +41,7 @@ function c99960020.initial_effect(c)
   e4:SetCost(c99960020.spcost)
   e4:SetTarget(c99960020.sptg)
   e4:SetOperation(c99960020.spop)
-  c:RegisterEffect(e4,false,1)
+  c:RegisterEffect(e4,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Attach
 function c99960020.attachcon(e,tp,eg,ep,ev,re,r,rp)
@@ -83,7 +83,7 @@ function c99960020.moveop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,571)
   local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0)
   local nseq=math.log(s,2)
-  if Duel.MoveSequence(c,nseq)~=0 and Duel.GetLocationCountFromEx(tp)>0
+  if Duel.MoveSequence(c,nseq) and Duel.GetLocationCountFromEx(tp)>0
   and Duel.IsExistingMatchingCard(c99960020.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) 
   and Duel.SelectYesNo(tp,aux.Stringid(99960020,2)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99960020,3))
@@ -113,20 +113,21 @@ function c99960020.spfilter2(c,e,tp)
 end
 function c99960020.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-  and Duel.IsExistingMatchingCard(c99960020.spfilter2,tp,LOCATION_GRAVE,0,1,nil,e,tp) end
+  and Duel.IsExistingMatchingCard(c99960020.spfilter2,tp,LOCATION_GRAVE,LOCATION_GRAVE,1,nil,e,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
 end
 function c99960020.spop(e,tp,eg,ep,ev,re,r,rp)
   local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
+  if Duel.IsPlayerAffectedByEffect(tp,CARD_BLUEEYES_SPIRIT) then ft=math.min(ft,1) end
   if ft<=0 then return end
   local c=e:GetHandler()
   if ft>2 then ft=2 end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-  local g=Duel.SelectMatchingCard(tp,c99960020.spfilter2,tp,LOCATION_GRAVE,0,1,ft,nil,e,tp)
+  local g=Duel.SelectMatchingCard(tp,c99960020.spfilter2,tp,LOCATION_GRAVE,LOCATION_GRAVE,1,ft,nil,e,tp)
   if g:GetCount()>0 then
     for tc in aux.Next(g) do
-      Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP)
+      if Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP) then
       local e1=Effect.CreateEffect(c)
       e1:SetType(EFFECT_TYPE_SINGLE)
       e1:SetCode(EFFECT_DISABLE)
@@ -137,6 +138,7 @@ function c99960020.spop(e,tp,eg,ep,ev,re,r,rp)
       e2:SetCode(EFFECT_DISABLE_EFFECT)
       e2:SetReset(RESET_EVENT+0x1fe0000)
       tc:RegisterEffect(e2)
+      end
     end
     Duel.SpecialSummonComplete()
   end

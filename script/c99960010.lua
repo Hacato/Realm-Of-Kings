@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99960010.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,nil,4,2)
+  Xyz.AddProcedure(c,nil,4,2)
   c:EnableReviveLimit()
  --(1) Attach
   local e1=Effect.CreateEffect(c)
@@ -42,7 +42,7 @@ function c99960010.initial_effect(c)
   e4:SetCost(c99960010.descost)
   e4:SetTarget(c99960010.destg)
   e4:SetOperation(c99960010.desop)
-  c:RegisterEffect(e4,false,1)
+  c:RegisterEffect(e4,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Attach
 function c99960010.attachcon(e,tp,eg,ep,ev,re,r,rp)
@@ -84,7 +84,7 @@ function c99960010.moveop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,571)
   local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0)
   local nseq=math.log(s,2)
-  if Duel.MoveSequence(c,nseq)~=0 and Duel.GetLocationCountFromEx(tp)>0
+  if Duel.MoveSequence(c,nseq) and Duel.GetLocationCountFromEx(tp)>0
   and Duel.IsExistingMatchingCard(c99960010.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) 
   and Duel.SelectYesNo(tp,aux.Stringid(99960010,2)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99960010,3))

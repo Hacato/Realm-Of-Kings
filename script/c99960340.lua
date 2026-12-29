@@ -60,7 +60,7 @@ function c99960340.xyzop(e,tp,eg,ep,ev,re,r,rp)
     end
     sc:SetMaterial(Group.FromCards(tc))
     Duel.Overlay(sc,Group.FromCards(tc))
-    Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,true,false,POS_FACEUP)
+    if Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,true,false,POS_FACEUP)==0 then return end
   --(1.1) Untargetable
     local e1=Effect.CreateEffect(c)
     e1:SetDescription(aux.Stringid(99960340,1))
@@ -119,7 +119,7 @@ function c99960340.damcon1(e,tp,eg,ep,ev,re,r,rp)
   return e:GetHandler():IsRelateToBattle()
 end
 function c99960340.damcon2(e,tp,eg,ep,ev,re,r,rp)
-  return bit.band(r,REASON_EFFECT)~=0 and re:GetHandler()==e:GetHandler()
+  return re and r&REASON_EFFECT~=0 and re:GetHandler()==e:GetHandler()
 end
 function c99960340.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -148,7 +148,7 @@ function c99960340.rthcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99960340.rthcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996) 
 end
 function c99960340.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)

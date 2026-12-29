@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99960030.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,nil,4,2)
+  Xyz.AddProcedure(c,nil,4,2)
   c:EnableReviveLimit()
  --(1) Attach
   local e1=Effect.CreateEffect(c)
@@ -41,7 +41,7 @@ function c99960030.initial_effect(c)
   e4:SetCost(c99960030.spcost)
   e4:SetTarget(c99960030.sptg)
   e4:SetOperation(c99960030.spop)
-  c:RegisterEffect(e4,false,1)
+  c:RegisterEffect(e4,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Attach
 function c99960030.attachcon(e,tp,eg,ep,ev,re,r,rp)
@@ -83,7 +83,7 @@ function c99960030.moveop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,571)
   local s=Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0)
   local nseq=math.log(s,2)
-  if Duel.MoveSequence(c,nseq)~=0 and Duel.GetLocationCountFromEx(tp)>0
+  if Duel.MoveSequence(c,nseq) and Duel.GetLocationCountFromEx(tp)>0
   and Duel.IsExistingMatchingCard(c99960030.spfilter1,tp,LOCATION_EXTRA,0,1,nil,e,tp) 
   and Duel.SelectYesNo(tp,aux.Stringid(99960030,2)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99960030,3))
@@ -106,7 +106,7 @@ function c99960030.spfilter2(c,e,tp,atk)
 end
 function c99960030.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return e:GetHandler():GetAttackAnnouncedCount()==0 and e:GetHandler():CheckRemoveOverlayCard(tp,1,REASON_COST) 
-  and Duel.CheckReleaseGroupCost(tp,c99960030.spcostfilter,1,false,nil,e:GetHandler(),e,tp) end
+  and Duel.CheckReleaseGroupCost(tp,c99960030.spcostfilter,1,false,aux.ReleaseCheckMMZ,e:GetHandler(),e,tp) end
   local e1=Effect.CreateEffect(e:GetHandler())
   e1:SetType(EFFECT_TYPE_SINGLE)
   e1:SetCode(EFFECT_CANNOT_ATTACK)
@@ -114,7 +114,7 @@ function c99960030.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
   e:GetHandler():RegisterEffect(e1)
   e:GetHandler():RemoveOverlayCard(tp,1,1,REASON_COST)
-  local rg=Duel.SelectReleaseGroupCost(tp,c99960030.spcostfilter,1,1,false,nil,e:GetHandler(),e,tp)
+  local rg=Duel.SelectReleaseGroupCost(tp,c99960030.spcostfilter,1,1,false,aux.ReleaseCheckMMZ,e:GetHandler(),e,tp)
   e:SetLabel(rg:GetFirst():GetBaseAttack())
   Duel.Release(rg,REASON_COST)
 end

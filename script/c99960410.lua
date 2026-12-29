@@ -3,7 +3,7 @@
 function c99960410.initial_effect(c)
   c:EnableReviveLimit()
   --Link Summon
-  aux.AddLinkProcedure(c,nil,2,nil,c99960410.matcheck)
+  Link.AddProcedure(c,nil,2,nil,c99960410.matcheck)
   --(1) Search
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(99960410,0))
@@ -45,7 +45,7 @@ function c99960410.initial_effect(c)
 end
 --Link Summon
 function c99960410.matcheck(g,lc,tp)
-  return g:IsExists(Card.IsLinkSetCard,1,nil,0x996)
+  return g:IsExists(Card.IsSetCard,1,nil,0x996,lc,SUMMON_TYPE_LINK,tp)
 end
 --(1) Search
 function c99960410.thfilter(c)
@@ -76,7 +76,7 @@ function c99960410.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SendtoGrave(g,REASON_COST)
 end
 function c99960410.spfilter(c,e,tp,zone)
-  return c:IsSetCard(0x996) and c:GetRank()==4 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false)
+  return c:IsSetCard(0x996) and c:GetRank()==4 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false,POS_FACEUP,tp,zone)
 end
 function c99960410.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then
@@ -88,13 +88,12 @@ function c99960410.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99960410.spop(e,tp,eg,ep,ev,re,r,rp)
   local zone=e:GetHandler():GetLinkedZone(tp)
-  if zone==0 then return end
+  if zone==0 or Duel.GetLocationCount(tp,LOCATION_MZONE,tp,LOCATION_REASON_TOFIELD,zone)<=0 then return end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
   local g=Duel.SelectMatchingCard(tp,c99960410.spfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,zone)
   local tc=g:GetFirst()
   if tc then
-    Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-    tc:CompleteProcedure()
+    if Duel.SpecialSummon(tc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP,zone)>0 then tc:CompleteProcedure() end
   end
 end
 --(4) Cannot Special Summon
@@ -113,7 +112,7 @@ function c99960410.csstg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATTRIBUTE)
-  local rc=Duel.AnnounceAttribute(tp,1,0xffff)
+  local rc=Duel.AnnounceAttribute(tp,1,ATTRIBUTE_ALL or 0x7f)
   e:SetLabel(rc)
 end
 function c99960410.cssop(e,tp,eg,ep,ev,re,r,rp)

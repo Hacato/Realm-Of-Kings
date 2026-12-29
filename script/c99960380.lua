@@ -7,7 +7,6 @@ function c99960380.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCountLimit(1,99960380)
   e1:SetCost(c99960380.spcost1)
   e1:SetTarget(c99960380.sptg1)
@@ -56,7 +55,7 @@ end
 --(2) Special Summon 2
 function c99960380.spcon2(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return re and c:IsReason(REASON_COST) and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x996)
 end
 function c99960380.spfilter2(c,e,tp)
@@ -72,12 +71,13 @@ end
 function c99960380.spop2(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   local tc=Duel.GetFirstTarget()
-  if tc:IsRelateToEffect(e) and Duel.SpecialSummonStep(tc,0,tp,tp,true,true,POS_FACEUP)~=0 then
+  if tc:IsRelateToEffect(e) and Duel.SpecialSummonStep(tc,0,tp,tp,true,true,POS_FACEUP) then
     local fid=c:GetFieldID()
     tc:RegisterFlagEffect(99960380,RESET_EVENT+0x1fe0000,0,1,fid)
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
     e1:SetCode(EVENT_PHASE+PHASE_END)
+    e1:SetReset(RESET_PHASE+PHASE_END)
     e1:SetCountLimit(1)
     e1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
     e1:SetLabel(fid)
