@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970550.initial_effect(c)
   --Link Summon
-  aux.AddLinkProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),2)
+  Link.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),2)
   c:EnableReviveLimit()
   --(1) To hand
   local e1=Effect.CreateEffect(c)
@@ -45,6 +45,7 @@ function c99970550.initial_effect(c)
   e5:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
   e5:SetCode(EVENT_DESTROYED)
+  e5:SetProperty(e5:GetProperty()|EFFECT_FLAG_DELAY)
   e5:SetCondition(c99970550.spcon)
   e5:SetTarget(c99970550.sptg)
   e5:SetOperation(c99970550.spop)
@@ -66,12 +67,11 @@ end
 function c99970550.thop(e,tp,eg,ep,ev,re,r,rp)
   local lg=e:GetHandler():GetLinkedGroup():Filter(Card.IsAbleToHand,nil)
   local rec=0
-  if lg:GetCount()>0 then
-    for tc in aux.Next(lg) do
-      if Duel.SendtoHand(tc,nil,REASON_EFFECT)~=0 then
-        rec=rec+tc:GetAttack()/2
-      end
-    end
+  local atk={}
+  for tc in aux.Next(lg) do atk[tc]=tc:IsFaceup() and tc:GetAttack() or 0 end
+  if #lg>0 and Duel.SendtoHand(lg,nil,REASON_EFFECT)>0 then
+    local returned=Duel.GetOperatedGroup():Filter(Card.IsLocation,nil,LOCATION_HAND|LOCATION_EXTRA)
+    for tc in aux.Next(returned) do rec=rec+(atk[tc] or 0)/2 end
   end
   if Duel.Recover(tp,rec,REASON_EFFECT)~=0 and Duel.IsExistingMatchingCard(c99970550.thfilter2,tp,LOCATION_DECK,0,1,nil) 
   and Duel.SelectYesNo(tp,aux.Stringid(99970550,1)) then

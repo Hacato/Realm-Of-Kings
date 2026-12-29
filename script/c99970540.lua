@@ -65,7 +65,7 @@ function c99970540.spop1(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Special Summon 2
 function c99970540.spfilter2(c,e,tp)
-  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x997) and not c:IsSetCard(0x2A97) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x997) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c99970540.sptg2(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0

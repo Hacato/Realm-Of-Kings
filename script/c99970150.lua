@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970150.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,c99970150.mfilter,3,3,c99970150.ovfilter,aux.Stringid(99970150,0))
+  Xyz.AddProcedure(c,c99970150.mfilter,3,3,c99970150.ovfilter,aux.Stringid(99970150,0))
   c:EnableReviveLimit()
   --(1) Destroy
   local e1=Effect.CreateEffect(c)
@@ -14,7 +14,7 @@ function c99970150.initial_effect(c)
   e1:SetCost(c99970150.descost)
   e1:SetTarget(c99970150.destg)
   e1:SetOperation(c99970150.desop)
-  c:RegisterEffect(e1,false,1)
+  c:RegisterEffect(e1,false,REGISTER_FLAG_DETACH_XMAT)
   --(2) Special Summon
   local e2=Effect.CreateEffect(c)
   e2:SetDescription(aux.Stringid(99970150,2))
@@ -42,17 +42,17 @@ function c99970150.descost(e,tp,eg,ep,ev,re,r,rp,chk)
   e1:SetType(EFFECT_TYPE_SINGLE)
   e1:SetCode(EFFECT_CANNOT_ATTACK)
   e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-  e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+  e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
   e:GetHandler():RegisterEffect(e1)
 end
 function c99970150.desfilter(c)
   return c:IsFaceup() and c:IsSetCard(0xA97) 
 end
 function c99970150.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if chk==0 then return Duel.IsExistingTarget(c99970150.desfilter,tp,LOCATION_MZONE,0,1,nil) end
+  if chk==0 then return Duel.IsExistingTarget(c99970150.desfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-  local g=Duel.SelectTarget(tp,c99970150.desfilter,tp,LOCATION_MZONE,0,1,1,nil)
+  local g=Duel.SelectTarget(tp,c99970150.desfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)
   Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)
   Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,1000)
 end

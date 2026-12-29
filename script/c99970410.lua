@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970410.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,3)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,3)
   c:EnableReviveLimit()
   --(1) Gain ATK
   local e1=Effect.CreateEffect(c)
@@ -15,7 +15,7 @@ function c99970410.initial_effect(c)
   e1:SetCost(c99970410.atkcost)
   e1:SetTarget(c99970410.atktg)
   e1:SetOperation(c99970410.atkop)
-  c:RegisterEffect(e1,false,1)
+  c:RegisterEffect(e1,false,REGISTER_FLAG_DETACH_XMAT)
   --(2) Piercing
   local e2=Effect.CreateEffect(c)
   e2:SetType(EFFECT_TYPE_SINGLE)
@@ -44,7 +44,7 @@ function c99970410.atkop(e,tp,eg,ep,ev,re,r,rp)
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_SET_ATTACK_FINAL)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     e1:SetValue(math.ceil(atk/2))
     tc:RegisterEffect(e1)
     if c:IsRelateToEffect(e) and c:IsFaceup() then
@@ -52,7 +52,7 @@ function c99970410.atkop(e,tp,eg,ep,ev,re,r,rp)
       e2:SetType(EFFECT_TYPE_SINGLE)
       e2:SetCode(EFFECT_UPDATE_ATTACK)
       e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-      e2:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+      e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
       e2:SetValue(math.ceil(atk/2))
       c:RegisterEffect(e2)
     end
@@ -61,7 +61,7 @@ function c99970410.atkop(e,tp,eg,ep,ev,re,r,rp)
     e3:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
     e3:SetCode(EFFECT_EXTRA_ATTACK)
     e3:SetValue(1)
-    e3:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e3:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     c:RegisterEffect(e3)
   end
 end

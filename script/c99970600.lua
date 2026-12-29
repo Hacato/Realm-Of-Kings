@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970600.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,3)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,3)
   c:EnableReviveLimit()
   --(1) Negate
   local e1=Effect.CreateEffect(c)
@@ -15,7 +15,7 @@ function c99970600.initial_effect(c)
   e1:SetCost(c99970600.negcost)
   e1:SetTarget(c99970600.negtg)
   e1:SetOperation(c99970600.negop)
-  c:RegisterEffect(e1,false,1)
+  c:RegisterEffect(e1,false,REGISTER_FLAG_DETACH_XMAT)
   --(2) Destroy
   local e2=Effect.CreateEffect(c)
   e2:SetDescription(aux.Stringid(99970600,1))
@@ -34,7 +34,7 @@ function c99970600.negcost(e,tp,eg,ep,ev,re,r,rp,chk)
   e:GetHandler():RemoveOverlayCard(tp,1,1,REASON_COST)
 end
 function c99970600.negfilter(c,atk)
-  return aux.disfilter1(c) and c:GetAttack()<atk
+  return Card.IsNegatable(c) and c:GetAttack()<atk
 end
 function c99970600.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99970600.negfilter,tp,0,LOCATION_MZONE,1,nil,e:GetHandler():GetAttack()) end
@@ -48,13 +48,13 @@ function c99970600.negop(e,tp,eg,ep,ev,re,r,rp)
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_DISABLE)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     tc:RegisterEffect(e1)
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_DISABLE_EFFECT)
     e2:SetValue(RESET_TURN_SET)
-    e2:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     tc:RegisterEffect(e2)
     Duel.NegateRelatedChain(tc,RESET_TURN_SET)
   end

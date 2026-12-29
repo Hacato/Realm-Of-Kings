@@ -8,6 +8,7 @@ function c99970220.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
+  e1:SetCountLimit(1,99970220,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99970220.rthtg)
   e1:SetOperation(c99970220.rthop)
   c:RegisterEffect(e1)
@@ -53,7 +54,7 @@ function c99970220.rthop(e,tp,eg,ep,ev,re,r,rp)
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local sg=Duel.SelectMatchingCard(tp,c99970220.spfilter1,tp,LOCATION_DECK+LOCATION_HAND,0,1,1,nil,e,tp,tc:GetCode())
     local tc2=sg:GetFirst()
-    if Duel.SpecialSummon(tc2,0,tp,tp,false,false,POS_FACEUP)~=0 then
+    if tc2 and Duel.SpecialSummon(tc2,0,tp,tp,false,false,POS_FACEUP)~=0 then
       Duel.Recover(tp,700,REASON_EFFECT)
     end
   elseif tc:IsRelateToEffect(e) and tc:IsFaceup() and tc:IsSetCard(0xA97) and Duel.SendtoHand(tc,nil,REASON_EFFECT)~=0 then
@@ -61,11 +62,11 @@ function c99970220.rthop(e,tp,eg,ep,ev,re,r,rp)
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local sg=Duel.SelectMatchingCard(tp,c99970220.spfilter2,tp,LOCATION_DECK+LOCATION_HAND,0,1,1,nil,e,tp,tc:GetCode())
     local tc2=sg:GetFirst()
-    if Duel.SpecialSummon(tc2,0,tp,tp,false,false,POS_FACEUP)~=0 then
+    if tc2 and Duel.SpecialSummon(tc2,0,tp,tp,false,false,POS_FACEUP)~=0 then
       local e1=Effect.CreateEffect(e:GetHandler())
       e1:SetType(EFFECT_TYPE_SINGLE)
       e1:SetCode(EFFECT_UPDATE_ATTACK)
-      e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+      e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
       e1:SetValue(500)
       tc2:RegisterEffect(e1)
     end
@@ -73,9 +74,8 @@ function c99970220.rthop(e,tp,eg,ep,ev,re,r,rp)
     if Duel.GetLocationCountFromEx(tp)<=0 then return end
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local sg=Duel.SelectMatchingCard(tp,c99970220.spfilter3,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,tc:GetCode())
-    Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
     local tc2=sg:GetFirst()
-    if Duel.SpecialSummon(tc2,0,tp,tp,false,false,POS_FACEUP)~=0 and c:IsRelateToEffect(e) then
+    if tc2 and Duel.SpecialSummon(tc2,0,tp,tp,false,false,POS_FACEUP)~=0 and c:IsRelateToEffect(e) then
       c:CancelToGrave()
       Duel.Overlay(tc2,Group.FromCards(c))
     end

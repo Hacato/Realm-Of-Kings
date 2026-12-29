@@ -33,12 +33,15 @@ function c99970420.accost(e,tp,eg,ep,ev,re,r,rp,chk)
   e1:SetCountLimit(1)
   e1:SetCondition(c99970420.tdcon)
   e1:SetOperation(c99970420.tdop)
-  e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN)
+  e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN)
+  local turn=Duel.GetTurnCount()
+  e1:SetLabel(-1)
+  if Duel.IsTurnPlayer(tp) and Duel.GetCurrentPhase()==PHASE_STANDBY then e1:SetLabel(turn);e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_STANDBY|RESET_SELF_TURN,2) end
   tg:RegisterEffect(e1)
 end
 --(1.1) To hand
 function c99970420.tdcon(e,tp,eg,ep,ev,re,r,rp)
-  return Duel.GetTurnPlayer()==tp
+  return Duel.GetTurnPlayer()==tp and Duel.GetTurnCount()~=e:GetLabel()
 end
 function c99970420.tdop(e,tp,eg,ep,ev,re,r,rp)
   Duel.SendtoDeck(e:GetHandler(),nil,2,REASON_EFFECT)

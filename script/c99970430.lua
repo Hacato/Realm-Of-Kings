@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970430.initial_effect(c)
   --Xyz summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,3)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,3)
   c:EnableReviveLimit()
   --(1) Unaffected
   local e1=Effect.CreateEffect(c)
@@ -46,7 +46,7 @@ function c99970430.unfop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_IMMUNE_EFFECT)
     e1:SetValue(c99970430.unfilter)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     tc:RegisterEffect(e1)
   end
 end
@@ -61,7 +61,7 @@ function c99970430.atkop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_UPDATE_ATTACK)
     e1:SetValue(300)
-    e1:SetReset(RESET_EVENT+0x1ff0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_TURN_SET|RESET_PHASE|PHASE_END)
     e:GetHandler():RegisterEffect(e1)
   end
 end

@@ -27,6 +27,8 @@ function c99970350.initial_effect(c)
   local e3=Effect.CreateEffect(c)
   e3:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_SINGLE)
   e3:SetCode(EFFECT_DESTROY_REPLACE)
+  e3:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+  e3:SetRange(LOCATION_MZONE)
   e3:SetCountLimit(1)
   e3:SetTarget(c99970350.dreptg)
   e3:SetOperation(c99970350.drepop)
@@ -76,13 +78,13 @@ function c99970350.desop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_UPDATE_ATTACK)
     e1:SetValue(ct*300)
-    e1:SetReset(RESET_EVENT+0x1ff0000)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD|RESET_TURN_SET)
     c:RegisterEffect(e1)
   end
 end
 --(3) Destroy replace
 function c99970350.drepfilter(c)
-    return c:IsFaceup() and c:IsSetCard(0x997) and not c:IsStatus(STATUS_DESTROY_CONFIRMED)
+    return c:IsSetCard(0x997) and not c:IsStatus(STATUS_DESTROY_CONFIRMED)
 end
 function c99970350.dreptg(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
@@ -91,15 +93,17 @@ function c99970350.dreptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if Duel.SelectEffectYesNo(tp,c,96) then
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESREPLACE)
     local g=Duel.SelectMatchingCard(tp,c99970350.drepfilter,tp,LOCATION_ONFIELD,0,1,1,c)
-    Duel.SetTargetCard(g)
-    g:GetFirst():SetStatus(STATUS_DESTROY_CONFIRMED,true)
+    local tc=g:GetFirst()
+    e:SetLabelObject(tc)
+    tc:SetStatus(STATUS_DESTROY_CONFIRMED,true)
     return true
   else return false end
 end
 function c99970350.drepop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
-  g:GetFirst():SetStatus(STATUS_DESTROY_CONFIRMED,false)
-  Duel.Destroy(g,REASON_EFFECT+REASON_REPLACE)
+  local tc=e:GetLabelObject()
+  if not tc then return end
+  tc:SetStatus(STATUS_DESTROY_CONFIRMED,false)
+  Duel.Destroy(tc,REASON_EFFECT|REASON_REPLACE)
 end
 --(4) Cannot activate S/T
 function c99970350.acop(e,tp,eg,ep,ev,re,r,rp)

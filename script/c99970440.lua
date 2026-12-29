@@ -27,6 +27,8 @@ function c99970440.initial_effect(c)
   local e3=Effect.CreateEffect(c)
   e3:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_SINGLE)
   e3:SetCode(EFFECT_DESTROY_REPLACE)
+  e3:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+  e3:SetRange(LOCATION_MZONE)
   e3:SetCountLimit(1)
   e3:SetTarget(c99970440.dreptg)
   e3:SetOperation(c99970440.drepop)
@@ -37,7 +39,6 @@ function c99970440.initial_effect(c)
   e4:SetCategory(CATEGORY_NEGATE+CATEGORY_DESTROY)
   e4:SetType(EFFECT_TYPE_QUICK_O)
   e4:SetCode(EVENT_CHAINING)
-  e4:SetCountLimit(1)
   e4:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
   e4:SetRange(LOCATION_MZONE)
   e4:SetCondition(c99970440.negcon)
@@ -100,7 +101,7 @@ function c99970440.spop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     e1:SetRange(LOCATION_MZONE)
     e1:SetValue(c99970440.unfilter)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
     e1:SetOwnerPlayer(tp)
     tc:RegisterEffect(e1)
   end
@@ -116,22 +117,21 @@ function c99970440.spop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     e1:SetRange(LOCATION_MZONE)
     e1:SetValue(c99970440.unfilter)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
     e1:SetOwnerPlayer(tp)
     tc:RegisterEffect(e1)
   end
     Duel.SpecialSummonComplete()
-    g:Sub(sg)
-    Duel.SendtoGrave(g,REASON_RULE)
+
   end
 end
 --(2.1) Unaffected
 function c99970440.unfilter(e,re)
-  return e:GetOwnerPlayer()~=re:GetHandlerPlayer() and re:IsActiveType(TYPE_MONSTER)
+  return e:GetOwnerPlayer()~=re:GetOwnerPlayer() and re:IsMonsterEffect()
 end
 --(3) Destroy replace
 function c99970440.drepfilter(c)
-    return c:IsFaceup() and c:IsSetCard(0x997) and not c:IsStatus(STATUS_DESTROY_CONFIRMED)
+    return c:IsSetCard(0x997) and not c:IsStatus(STATUS_DESTROY_CONFIRMED)
 end
 function c99970440.dreptg(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
@@ -140,15 +140,17 @@ function c99970440.dreptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if Duel.SelectEffectYesNo(tp,c,96) then
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESREPLACE)
     local g=Duel.SelectMatchingCard(tp,c99970440.drepfilter,tp,LOCATION_ONFIELD,0,1,1,c)
-    Duel.SetTargetCard(g)
-    g:GetFirst():SetStatus(STATUS_DESTROY_CONFIRMED,true)
+    local tc=g:GetFirst()
+    e:SetLabelObject(tc)
+    tc:SetStatus(STATUS_DESTROY_CONFIRMED,true)
     return true
   else return false end
 end
 function c99970440.drepop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
-  g:GetFirst():SetStatus(STATUS_DESTROY_CONFIRMED,false)
-  Duel.Destroy(g,REASON_EFFECT+REASON_REPLACE)
+  local tc=e:GetLabelObject()
+  if not tc then return end
+  tc:SetStatus(STATUS_DESTROY_CONFIRMED,false)
+  Duel.Destroy(tc,REASON_EFFECT|REASON_REPLACE)
 end
 --(4) Negate
 function c99970440.negcon(e,tp,eg,ep,ev,re,r,rp)

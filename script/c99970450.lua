@@ -34,7 +34,7 @@ end
 function c99970450.acop(e,tp,eg,ep,ev,re,r,rp)
   --(1.1) Destroy
   local e1=Effect.CreateEffect(e:GetHandler())
-  e1:SetCategory(CATEGORY_DESTROY+CATEGORY_DAMAGE)
+  e1:SetCategory(CATEGORY_DESTROY)
   e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
   e1:SetCode(EVENT_PHASE+PHASE_END)
   e1:SetReset(RESET_PHASE+PHASE_END)
@@ -45,13 +45,12 @@ function c99970450.acop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(1.1) Destroy
 function c99970450.desfilter(c)
-  return bit.band(c:GetSummonType(),SUMMON_TYPE_SPECIAL)==SUMMON_TYPE_SPECIAL
+  return c:IsSummonType(SUMMON_TYPE_SPECIAL)
 end
 function c99970450.destg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99970450.desfilter,tp,0,LOCATION_MZONE,1,nil) end
   local g=Duel.GetMatchingGroup(c99970450.desfilter,tp,0,LOCATION_MZONE,nil)
   Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,g:GetCount(),0,0)
-  Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,g:GetCount()*1000)
 end
 function c99970450.damfilter(c)
   return c:IsSetCard(0x997) and c:IsType(TYPE_MONSTER)
@@ -70,11 +69,10 @@ function c99970450.tdfilter(c)
 end
 function c99970450.rttg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chkc then return false end
-  if chk==0 then return Duel.IsExistingTarget(c99970450.thfilter,tp,LOCATION_GRAVE,0,1,nil)
-  and Duel.IsExistingTarget(c99970450.tdfilter,tp,LOCATION_GRAVE,0,1,nil) end
+  if chk==0 then return Duel.IsExistingTarget(function(tc) return c99970450.thfilter(tc) and Duel.IsExistingTarget(c99970450.tdfilter,tp,LOCATION_GRAVE,0,1,tc) end,tp,LOCATION_GRAVE,0,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-  local g1=Duel.SelectTarget(tp,c99970450.thfilter,tp,LOCATION_GRAVE,0,1,1,nil)
+  local g1=Duel.SelectTarget(tp,function(tc) return c99970450.thfilter(tc) and Duel.IsExistingTarget(c99970450.tdfilter,tp,LOCATION_GRAVE,0,1,tc) end,tp,LOCATION_GRAVE,0,1,1,nil)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
   local g2=Duel.SelectTarget(tp,c99970450.tdfilter,tp,LOCATION_GRAVE,0,1,1,g1:GetFirst())
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,g1,1,0,0)

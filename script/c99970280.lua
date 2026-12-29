@@ -23,7 +23,6 @@ function c99970280.initial_effect(c)
   --(2) Shuffle
   local e3=Effect.CreateEffect(c)
   e3:SetDescription(aux.Stringid(99970280,1))
-  e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e3:SetCategory(CATEGORY_TODECK+CATEGORY_DRAW)
   e3:SetType(EFFECT_TYPE_IGNITION)
   e3:SetRange(LOCATION_SZONE)
@@ -58,12 +57,12 @@ function c99970280.tdfilter(c)
   return c:IsSetCard(0x997) and c:IsType(TYPE_MONSTER) and c:IsAbleToDeck()
 end
 function c99970280.tdtg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return  Duel.IsExistingTarget(c99970280.tdfilter,tp,LOCATION_HAND,0,1,nil)
+  if chk==0 then return  Duel.IsExistingMatchingCard(c99970280.tdfilter,tp,LOCATION_HAND,0,1,nil)
   and Duel.IsPlayerCanDraw(tp,1) end
   Duel.SetTargetPlayer(tp)
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_HAND)
-  Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,3)
+  Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
 end
 function c99970280.tdop(e,tp,eg,ep,ev,re,r,rp)
   if not e:GetHandler():IsRelateToEffect(e) then return end
@@ -71,9 +70,7 @@ function c99970280.tdop(e,tp,eg,ep,ev,re,r,rp)
   local g=Duel.SelectMatchingCard(tp,c99970280.tdfilter,tp,LOCATION_HAND,0,1,1,nil)
   if g:GetCount()>0 then
     Duel.ConfirmCards(1-tp,g)
-    Duel.SendtoDeck(g,nil,2,REASON_EFFECT)
-    Duel.ShuffleDeck(tp)
-    Duel.Draw(tp,1,REASON_EFFECT)
+    if Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)>0 then Duel.Draw(tp,1,REASON_EFFECT) end
   end
 end
 --(3) Special Summon

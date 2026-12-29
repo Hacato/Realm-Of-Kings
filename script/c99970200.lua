@@ -31,7 +31,7 @@ end
 function c99970200.negop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler() 
   if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
-  	Duel.Destroy(eg,REASON_EFFECT)
+  	Duel.Destroy(re:GetHandler(),REASON_EFFECT)
   end
   if c:IsRelateToEffect(e) and c:IsCanTurnSet() and e:IsHasType(EFFECT_TYPE_ACTIVATE) 
   and Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)>Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0) 

@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970590.initial_effect(c)
   --Link Summon
-  aux.AddLinkProcedure(c,aux.FilterBoolFunction(Card.IsLinkSetCard,0x997),2,2)
+  Link.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),2,2)
   c:EnableReviveLimit()
    --(1) Special Summon 1
   local e1=Effect.CreateEffect(c)
@@ -31,6 +31,7 @@ function c99970590.initial_effect(c)
   e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
   e3:SetCode(EVENT_DESTROYED)
+  e3:SetProperty(e3:GetProperty()|EFFECT_FLAG_DELAY)
   e3:SetCondition(c99970590.spcon2)
   e3:SetTarget(c99970590.sptg2)
   e3:SetOperation(c99970590.spop2)
@@ -44,7 +45,7 @@ function c99970590.spfiler1(c,e,tp)
   return c:IsSetCard(0x997) and c:GetLevel()==3 and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c99970590.sptg1(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+  if chk==0 then return Duel.IsPlayerCanDraw(tp,1) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
   and Duel.IsExistingMatchingCard(c99970590.spfiler1,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp) end
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE)
 end
@@ -52,9 +53,8 @@ function c99970590.spop1(e,tp,eg,ep,ev,re,r,rp)
   if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
   local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99970590.spfiler1),tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil,e,tp)
-  if g:GetCount()>0 and Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)~=0 and Duel.IsPlayerCanDraw(tp,1) then
-    Duel.Draw(tp,1,REASON_EFFECT)
-  end
+  if #g==0 or Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)==0 then return end
+  Duel.Draw(tp,1,REASON_EFFECT)
   local e1=Effect.CreateEffect(e:GetHandler())
   e1:SetType(EFFECT_TYPE_FIELD)
   e1:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)

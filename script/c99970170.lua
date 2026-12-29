@@ -26,6 +26,7 @@ function c99970170.initial_effect(c)
   e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
   e3:SetCode(EVENT_DESTROYED)
+  e3:SetProperty(e3:GetProperty()|EFFECT_FLAG_DELAY)
   e3:SetCondition(c99970170.spcon3)
   e3:SetTarget(c99970170.sptg3)
   e3:SetOperation(c99970170.spop3)
@@ -50,7 +51,7 @@ end
 function c99970170.spop1(e,tp,eg,ep,ev,re,r,rp)
   if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-  local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99970170.spfilter1),tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,1,tc,e,tp)
+  local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99970170.spfilter1),tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil,e,tp)
   if g:GetCount()<=0 or Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)==0 then return end
   if Duel.IsExistingMatchingCard(c99970170.thfilter,tp,LOCATION_DECK,0,1,nil)
   and Duel.SelectYesNo(tp,aux.Stringid(99970170,1)) then
@@ -76,7 +77,7 @@ function c99970170.spop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetRange(LOCATION_GRAVE)
     e1:SetTarget(c99970170.sptg2)
     e1:SetOperation(c99970170.spop2)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     c:RegisterEffect(e1)
   end
 end

@@ -48,27 +48,28 @@ function c99970180.unfop(e,tp,eg,ep,ev,re,r,rp)
   	e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CLIENT_HINT)
   	e1:SetRange(LOCATION_MZONE)
   	e1:SetValue(c99970180.unfilter)
-  	e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+  	e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
   	e1:SetOwnerPlayer(tp)
   	tc:RegisterEffect(e1)
   end
-  if Duel.IsExistingTarget(c99970180.banfilter,tp,LOCATION_DECK,0,1,nil) and
+  if Duel.IsExistingMatchingCard(c99970180.banfilter,tp,LOCATION_DECK,0,1,nil) and
   Duel.SelectYesNo(tp,aux.Stringid(99970180,1)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99970180,2))
   	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
   	local g=Duel.SelectMatchingCard(tp,c99970180.banfilter,tp,LOCATION_DECK,0,1,1,nil)
   	local tg=g:GetFirst()
   	if not tg or Duel.Remove(tg,POS_FACEDOWN,REASON_EFFECT)==0 then return end
-  	--(1.1) To hand
-  	local e1=Effect.CreateEffect(e:GetHandler())
-  	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-  	e1:SetRange(LOCATION_REMOVED)
-  	e1:SetCode(EVENT_PHASE+PHASE_STANDBY)
-  	e1:SetCountLimit(1)
-  	e1:SetCondition(c99970180.thcon)
-  	e1:SetOperation(c99970180.thop)
-  	e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN)
-  	tg:RegisterEffect(e1)
+    local fid=tg:GetFieldID()
+    local e1=Effect.CreateEffect(e:GetHandler())
+    e1:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+    e1:SetCode(EVENT_PHASE|PHASE_STANDBY)
+    e1:SetCountLimit(1)
+    e1:SetCondition(function(e,tp) return Duel.IsTurnPlayer(tp) end)
+    e1:SetOperation(function(e,tp)
+      if tg:IsLocation(LOCATION_REMOVED) and tg:GetFieldID()==fid then Duel.SendtoHand(tg,nil,REASON_EFFECT) end
+    end)
+    e1:SetReset(RESET_PHASE|PHASE_STANDBY|RESET_SELF_TURN,1)
+    Duel.RegisterEffect(e1,tp)
   end
 end
 function c99970180.unfilter(e,re)
@@ -83,10 +84,10 @@ function c99970180.thop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Negate
 function c99970180.negtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if chk==0 then return Duel.IsExistingTarget(aux.disfilter1,tp,0,LOCATION_ONFIELD,1,nil) end
+  if chk==0 then return Duel.IsExistingTarget(Card.IsNegatable,tp,0,LOCATION_ONFIELD,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
-  local g=Duel.SelectTarget(tp,aux.disfilter1,tp,0,LOCATION_ONFIELD,1,1,nil)
+  local g=Duel.SelectTarget(tp,Card.IsNegatable,tp,0,LOCATION_ONFIELD,1,1,nil)
   Duel.SetOperationInfo(0,CATEGORY_DISABLE,g,1,0,0)
 end
 function c99970180.negop(e,tp,eg,ep,ev,re,r,rp)
@@ -98,21 +99,21 @@ function c99970180.negop(e,tp,eg,ep,ev,re,r,rp)
   	e1:SetType(EFFECT_TYPE_SINGLE)
   	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
   	e1:SetCode(EFFECT_DISABLE)
-  	e1:SetReset(RESET_EVENT+0x1fe0000)
+  	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
   	tc:RegisterEffect(e1)
   	local e2=Effect.CreateEffect(c)
   	e2:SetType(EFFECT_TYPE_SINGLE)
   	e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
   	e2:SetCode(EFFECT_DISABLE_EFFECT)
   	e2:SetValue(RESET_TURN_SET)
-  	e2:SetReset(RESET_EVENT+0x1fe0000)
+  	e2:SetReset(RESET_EVENT+RESETS_STANDARD)
   	tc:RegisterEffect(e2)
   	if tc:IsType(TYPE_TRAPMONSTER) then
   	local e3=Effect.CreateEffect(c)
   	e3:SetType(EFFECT_TYPE_SINGLE)
   	e3:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
   	e3:SetCode(EFFECT_DISABLE_TRAPMONSTER)
-  	e3:SetReset(RESET_EVENT+0x1fe0000)
+  	e3:SetReset(RESET_EVENT+RESETS_STANDARD)
   	tc:RegisterEffect(e3)
   end
   end

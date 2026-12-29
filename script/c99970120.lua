@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99970120.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x997),3,2)
   c:EnableReviveLimit()
   --(1) To hand
   local e1=Effect.CreateEffect(c)
@@ -25,7 +25,7 @@ function c99970120.initial_effect(c)
   e2:SetCost(c99970120.tgcost)
   e2:SetTarget(c99970120.tgtg)
   e2:SetOperation(c99970120.tgop)
-  c:RegisterEffect(e2,false,1)
+  c:RegisterEffect(e2,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) To hand
 function c99970120.thcon(e,tp,eg,ep,ev,re,r,rp)
@@ -54,11 +54,10 @@ function c99970120.tgcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99970120.tgfilter(c,e,tp,ft)
   return c:IsSetCard(0x997) and c:GetLevel()==3 and c:IsAbleToGrave() and (ft>0 or c:GetSequence()<5)
-  and Duel.IsExistingMatchingCard(c99970120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,nil,e,tp,c:GetCode())
+  and Duel.IsExistingMatchingCard(c99970120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,nil,e,tp,c)
 end
-function c99970120.spfilter(c,e,tp,code)
-  local class=_G["c"..code]
-  return class and class.listed_namescount~=nil and c:IsSetCard(0xA97) and c:IsCode(class.listed_names[1]) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+function c99970120.spfilter(c,e,tp,source)
+  return source and c:IsSetCard(0xA97) and source:ListsCode(c:GetCode()) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c99970120.tgtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
@@ -74,9 +73,9 @@ function c99970120.tgop(e,tp,eg,ep,ev,re,r,rp)
   if tc:IsRelateToEffect(e) then
     if Duel.SendtoGrave(tc,REASON_EFFECT)~=0 and tc:IsLocation(LOCATION_GRAVE)
     and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-    and Duel.IsExistingMatchingCard(c99970120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,nil,e,tp,tc:GetCode()) then
+    and Duel.IsExistingMatchingCard(c99970120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,nil,e,tp,tc) then
       Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-      local g=Duel.SelectMatchingCard(tp,c99970120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,1,nil,e,tp,tc:GetCode())
+      local g=Duel.SelectMatchingCard(tp,c99970120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,1,nil,e,tp,tc)
       if g:GetCount()>0 then
         Duel.BreakEffect()
         Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)

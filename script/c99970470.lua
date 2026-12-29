@@ -1,7 +1,7 @@
 --DAL Irregular Spirit - AI
 --Scripted by Raivost
 function c99970470.initial_effect(c)
-  aux.EnablePendulumAttribute(c)
+  Pendulum.AddProcedure(c)
   --Pendulum effects
   --(1) Gain LP
   local e1=Effect.CreateEffect(c)
@@ -51,6 +51,7 @@ function c99970470.initial_effect(c)
   e5:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
   e5:SetCode(EVENT_DESTROYED)
+  e5:SetProperty(e5:GetProperty()|EFFECT_FLAG_DELAY)
   e5:SetCondition(c99970470.spcon)
   e5:SetTarget(c99970470.sptg)
   e5:SetOperation(c99970470.spop)
@@ -107,7 +108,7 @@ function c99970470.revop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_UPDATE_ATTACK)
     e1:SetValue(ct*500)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     tc:RegisterEffect(e1)
   end
 end

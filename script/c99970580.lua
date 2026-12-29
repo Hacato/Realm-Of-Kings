@@ -18,7 +18,7 @@ function c99970580.tdfilter(c,e,tp,ft)
   and (ft>0 or c:GetSequence()<5)
 end
 function c99970580.spfilter(c,e,tp,code)
-  return c:IsSetCard(0x997) and c:GetLevel()==3 and aux.IsCodeListed(c,code) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+  return c:IsSetCard(0x997) and c:GetLevel()==3 and c:ListsCode(code) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c99970580.tdtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
@@ -53,7 +53,7 @@ function c99970580.tdop(e,tp,eg,ep,ev,re,r,rp)
           e1:SetType(EFFECT_TYPE_SINGLE)
           e1:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN)
           e1:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
-          e1:SetReset(RESET_EVENT+0x1fe0000)
+          e1:SetReset(RESET_EVENT+RESETS_STANDARD)
           tc2:RegisterEffect(e1)
         end
       end

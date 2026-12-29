@@ -8,7 +8,7 @@ function c99970100.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99970100+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99970100,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99970100.rthtg)
   e1:SetOperation(c99970100.rthop)
   c:RegisterEffect(e1)
@@ -49,20 +49,20 @@ function c99970100.rthop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Banish
 function c99970100.banfilter1(c)
-  return c:IsFaceup() and c:IsSetCard(0x1997)
+  return c:IsFaceup() and c:IsSetCard(0xA97)
 end
 function c99970100.banfilter2(c)
   return c:IsType(TYPE_MONSTER) and c:IsAbleToRemove()
 end
-function c99970100.bantg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  local ct=Duel.GetMatchingGroupCount(c99970100.banfilter1,tp,LOCATION_MZONE,0,nil)
-  if chk==0 then return ct>0 and Duel.IsExistingTarget(c99970100.banfilter2,tp,0,LOCATION_GRAVE,1,nil) end
-  Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-  local g=Duel.SelectTarget(tp,c99970100.banfilter2,tp,0,LOCATION_GRAVE,1,ct,nil)
-  Duel.SetOperationInfo(0,CATEGORY_REMOVE,g,g:GetCount(),0,0)
+function c99970100.bantg(e,tp,eg,ep,ev,re,r,rp,chk)
+ local ct=Duel.GetMatchingGroupCount(c99970100.banfilter1,tp,LOCATION_MZONE,0,nil)
+ if chk==0 then return ct>0 and Duel.IsExistingMatchingCard(aux.NecroValleyFilter(c99970100.banfilter2),tp,0,LOCATION_GRAVE,1,nil) end
+ Duel.SetOperationInfo(0,CATEGORY_REMOVE,nil,1,1-tp,LOCATION_GRAVE)
 end
-function c99970100.banop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(Card.IsRelateToEffect,nil,e)
-  Duel.Remove(g,POS_FACEUP,REASON_EFFECT)
+function c99970100.banop(e,tp)
+ local ct=Duel.GetMatchingGroupCount(c99970100.banfilter1,tp,LOCATION_MZONE,0,nil)
+ if ct<=0 then return end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+ local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99970100.banfilter2),tp,0,LOCATION_GRAVE,1,ct,nil)
+ if #g>0 then Duel.Remove(g,POS_FACEUP,REASON_EFFECT) end
 end
