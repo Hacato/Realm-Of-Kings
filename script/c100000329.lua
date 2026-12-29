@@ -4,7 +4,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--Fusion material
 	c:EnableReviveLimit()
-	Fusion.AddProcMix(c,true,true,100000319,100000317)
+	Fusion.AddProcMix(c,true,true,100000319,800000251)
 	
 	--Inflict damage when destroying monster by battle
 	local e1=Effect.CreateEffect(c)

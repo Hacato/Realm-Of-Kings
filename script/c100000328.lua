@@ -3,7 +3,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--Fusion Material
 	c:EnableReviveLimit()
-	Fusion.AddProcMix(c,true,true,100000315,100000313) --Jigsaw Jammer + Block Brigadier
+	Fusion.AddProcMix(c,true,true,800000249,100000313) --Jigsaw Jammer + Block Brigadier
 	
 	--All HERO monsters gain 500 ATK
 	local e1=Effect.CreateEffect(c)
@@ -27,8 +27,8 @@ function s.initial_effect(c)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
 end
-s.material={100000315,100000313}
-s.listed_names={100000315,100000313}
+s.material={800000249,100000313}
+s.listed_names={800000249,100000313}
 s.material_setcode=0x8
 
 --Special Summon condition

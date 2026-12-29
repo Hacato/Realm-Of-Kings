@@ -3,7 +3,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--Fusion Material
 	c:EnableReviveLimit()
-	Fusion.AddProcMix(c,true,true,100000316,100000320) --Letter Linguist + Number Nuance
+	Fusion.AddProcMix(c,true,true,800000250,100000320) --Letter Linguist + Number Nuance
 	
 	--Opponent's monsters lose ATK for each "HERO" monster in GY
 	local e1=Effect.CreateEffect(c)
@@ -39,8 +39,8 @@ function s.initial_effect(c)
 	e3:SetOperation(s.atkop)
 	c:RegisterEffect(e3)
 end
-s.material={100000316,100000320}
-s.listed_names={100000316,100000320}
+s.material={800000250,100000320}
+s.listed_names={800000250,100000320}
 s.material_setcode=0x8
 
 --Count HERO monsters in GY for ATK reduction
