@@ -34,49 +34,35 @@ function s.atkval(e,c)
 	return -800
 end
 function s.grayscale_filter(c)
-	return c:IsSetCard(0x2410) and c:IsMonster()
+ return c:IsSetCard(0x2410) and c:IsMonster() and c:IsDiscardable()
 end
 function s.stfilter(c)
-	return c:IsSetCard(0x2410) and c:IsSpellTrap() and not c:IsCode(id) and c:IsSSetable()
+ return c:IsSetCard(0x2410) and c:IsSpellTrap() and not c:IsCode(id) and c:IsSSetable()
 end
-function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then
-		local b1=Duel.IsExistingMatchingCard(s.grayscale_filter,tp,LOCATION_HAND,0,1,nil) and Duel.IsPlayerCanDraw(tp,1)
-		local b2=Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil) and Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.stfilter),tp,LOCATION_GRAVE,0,1,nil)
-		return b1 or b2
-	end
-	local b1=Duel.IsExistingMatchingCard(s.grayscale_filter,tp,LOCATION_HAND,0,1,nil) and Duel.IsPlayerCanDraw(tp,1)
-	local b2=Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil) and Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.stfilter),tp,LOCATION_GRAVE,0,1,nil)
-	local op=0
-	if b1 and b2 then
-		op=Duel.SelectOption(tp,aux.Stringid(id,1),aux.Stringid(id,2))
-	elseif b1 then
-		op=0
-		Duel.SelectOption(tp,aux.Stringid(id,1))
-	else
-		op=1
-		Duel.SelectOption(tp,aux.Stringid(id,2))
-	end
-	e:SetLabel(op)
-	if op==0 then
-		e:SetCategory(CATEGORY_DRAW+CATEGORY_TOGRAVE)
-	else
-		e:SetCategory(CATEGORY_LEAVE_GRAVE+CATEGORY_TOGRAVE)
-	end
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ local b1=Duel.IsExistingMatchingCard(s.grayscale_filter,tp,LOCATION_HAND,0,1,nil) and Duel.IsPlayerCanDraw(tp,1)
+ local gy=Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.stfilter),tp,LOCATION_GRAVE,0,1,nil)
+ local b2=Duel.IsExistingMatchingCard(function(c) return c:IsDiscardable() and (gy or s.stfilter(c)) end,tp,LOCATION_HAND,0,1,nil)
+ if chkc then return e:GetLabel()==1 and chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE) and s.stfilter(chkc) end
+ if chk==0 then return b1 or b2 end
+ local op=Duel.SelectEffect(tp,{b1,aux.Stringid(id,1)},{b2,aux.Stringid(id,2)})
+ e:SetLabel(op-1)
+ if op==1 then
+  e:SetCategory(CATEGORY_DRAW);e:SetProperty(0)
+  Duel.DiscardHand(tp,s.grayscale_filter,1,1,REASON_COST|REASON_DISCARD)
+  Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
+ else
+  e:SetCategory(CATEGORY_LEAVE_GRAVE);e:SetProperty(EFFECT_FLAG_CARD_TARGET)
+  Duel.DiscardHand(tp,function(c) return c:IsDiscardable() and (gy or s.stfilter(c)) end,1,1,REASON_COST|REASON_DISCARD)
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
+  local g=Duel.SelectTarget(tp,aux.NecroValleyFilter(s.stfilter),tp,LOCATION_GRAVE,0,1,1,nil)
+  Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,g,1,0,0)
+ end
 end
-function s.operation(e,tp,eg,ep,ev,re,r,rp)
-	local op=e:GetLabel()
-	if op==0 then
-		if Duel.DiscardHand(tp,s.grayscale_filter,1,1,REASON_EFFECT+REASON_DISCARD,nil)==0 then return end
-		Duel.BreakEffect()
-		Duel.Draw(tp,1,REASON_EFFECT)
-	else
-		if Duel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_EFFECT+REASON_DISCARD,nil)==0 then return end
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-		local tc=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.stfilter),tp,LOCATION_GRAVE,0,1,1,nil):GetFirst()
-		if tc then
-			Duel.SSet(tp,tc)
-			Duel.ConfirmCards(1-tp,tc)
-		end
-	end
+function s.operation(e,tp)
+ if e:GetLabel()==0 then Duel.Draw(tp,1,REASON_EFFECT)
+ else
+  local tc=Duel.GetFirstTarget()
+  if tc and tc:IsRelateToEffect(e) and tc:IsSSetable() then Duel.SSet(tp,tc) end
+ end
 end

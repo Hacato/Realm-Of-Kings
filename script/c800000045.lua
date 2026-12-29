@@ -63,7 +63,7 @@ end
 -- Special Summon from hand condition
 function s.spcon1(e,tp,eg,ep,ev,re,r,rp)
     local g=Duel.GetFieldGroup(tp,LOCATION_MZONE,0)
-    return #g==0 or g:FilterCount(aux.NOT(Card.IsSetCard),nil,0x2410)==0
+    return #g==0 or g:FilterCount(function(c) return c:IsFaceup() and c:IsSetCard(0x2410) end,nil)==#g
 end
 function s.sptg1(e,tp,eg,ep,ev,re,r,rp,chk)
     if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0

@@ -64,7 +64,7 @@ end
 --Special Summon from hand condition
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
     local g=Duel.GetFieldGroup(tp,LOCATION_MZONE,0)
-    return #g==0 or g:FilterCount(Card.IsSetCard,nil,0x2410)==#g
+    return #g==0 or g:FilterCount(function(c) return c:IsFaceup() and c:IsSetCard(0x2410) end,nil)==#g
 end
 
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)

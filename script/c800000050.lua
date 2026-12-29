@@ -3,7 +3,7 @@ local s,id=GetID()
 function s.initial_effect(c)
     --Link Summon (2+ LIGHT Fiend monsters, must include a "Grayscale")
     c:EnableReviveLimit()
-    Link.AddProcedure(c,s.matfilter,2,99,s.lcheck)
+    Link.AddProcedure(c,s.matfilter,2,4,s.lcheck)
     -- Store the turn this card was Link Summoned
     local e0=Effect.CreateEffect(c)
     e0:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
@@ -66,17 +66,18 @@ end
 
 function s.negcost(e,tp,eg,ep,ev,re,r,rp,chk)
     local lg=e:GetHandler():GetLinkedGroup()
-    if chk==0 then return lg:IsExists(s.tribfilter,1,nil) end
+    if chk==0 then return lg:IsExists(s.tribfilter,1,nil,tp) end
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-    local g=lg:FilterSelect(tp,s.tribfilter,1,1,nil)
+    local g=lg:FilterSelect(tp,s.tribfilter,1,1,nil,tp)
     Duel.Release(g,REASON_COST)
 end
-function s.tribfilter(c)
-    return c:IsSetCard(0x2410) and c:IsReleasable()
+function s.tribfilter(c,tp)
+    return c:IsFaceup() and c:IsControler(tp) and c:IsSetCard(0x2410) and c:IsReleasable()
 end
 
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
     Duel.Hint(HINT_CARD,0,id)
+    Duel.ChangeTargetCard(ev,Group.CreateGroup())
     Duel.ChangeChainOperation(ev,s.newop)
 end
 

@@ -73,25 +73,24 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Link Summon target
+-- Native Link Summon with the summoned Grayrover as mandatory material.
+function s.linkpool(tp)
+ return Duel.GetMatchingGroup(function(c) return c:IsMonster() and (c:IsLocation(LOCATION_HAND) or c:IsFaceup()) end,tp,LOCATION_MZONE|LOCATION_HAND,0,nil)
+end
+function s.lkfilter(c,mg,mc)
+ return c:IsType(TYPE_LINK) and c:IsSetCard(0x2410) and c:IsLinkSummonable(mc,mg)
+end
 function s.lktg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then
-		local mg=Duel.GetMatchingGroup(Card.IsCanBeLinkMaterial,tp,LOCATION_MZONE+LOCATION_HAND,0,nil)
-		return Duel.IsExistingMatchingCard(s.lkfilter,tp,LOCATION_EXTRA,0,1,nil,mg,tp)
-	end
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
+ if chk==0 then return Duel.IsExistingMatchingCard(s.lkfilter,tp,LOCATION_EXTRA,0,1,nil,s.linkpool(tp),e:GetHandler()) end
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 end
-function s.lkfilter(c,mg,tp)
-	return c:IsSetCard(0x2410) and c:IsLinkSummonable(mg)
-end
-function s.lkop(e,tp,eg,ep,ev,re,r,rp)
-	local mg=Duel.GetMatchingGroup(Card.IsCanBeLinkMaterial,tp,LOCATION_MZONE+LOCATION_HAND,0,nil)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local g=Duel.SelectMatchingCard(tp,s.lkfilter,tp,LOCATION_EXTRA,0,1,1,nil,mg,tp)
-	local lc=g:GetFirst()
-	if lc then
-		Duel.LinkSummon(tp,lc,mg)
-	end
+function s.lkop(e,tp)
+ local c=e:GetHandler()
+ if not c:IsRelateToEffect(e) or not c:IsLocation(LOCATION_MZONE) then return end
+ local mg=s.linkpool(tp)
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+ local tc=Duel.SelectMatchingCard(tp,s.lkfilter,tp,LOCATION_EXTRA,0,1,1,nil,mg,c):GetFirst()
+ if tc then Duel.LinkSummon(tp,tc,c,mg) end
 end
 
 --Grayscale Xyz Special Summon condition

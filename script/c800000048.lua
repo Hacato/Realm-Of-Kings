@@ -30,23 +30,23 @@ s.listed_series={0x2410}
 
 --Cost: Reveal 1 "Grayscale" monster in hand
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(s.revealfilter,tp,LOCATION_HAND,0,1,nil) end
+	if chk==0 then return Duel.IsExistingMatchingCard(s.revealfilter,tp,LOCATION_HAND,0,1,nil,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM)
-	local g=Duel.SelectMatchingCard(tp,s.revealfilter,tp,LOCATION_HAND,0,1,1,nil)
+	local g=Duel.SelectMatchingCard(tp,s.revealfilter,tp,LOCATION_HAND,0,1,1,nil,tp)
 	Duel.ConfirmCards(1-tp,g)
 	Duel.ShuffleHand(tp)
-	e:SetLabelObject(g:GetFirst())
+	e:SetLabel(g:GetFirst():GetCode())
 end
 
-function s.revealfilter(c)
-	return c:IsSetCard(0x2410) and c:IsMonster()
+function s.revealfilter(c,tp)
+ return c:IsSetCard(0x2410) and c:IsMonster() and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil,c:GetCode())
 end
 
 --Target: Check if we can reveal a card and search for a valid target
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
 		-- Check if we can reveal a card and search for a valid target
-		local g=Duel.GetMatchingGroup(s.revealfilter,tp,LOCATION_HAND,0,nil)
+		local g=Duel.GetMatchingGroup(s.revealfilter,tp,LOCATION_HAND,0,nil,tp)
 		for tc in aux.Next(g) do
 			if Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil,tc:GetCode()) then
 				return true
@@ -64,11 +64,11 @@ end
 
 --Activation operation
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	local revealed=e:GetLabelObject()
-	if not revealed then return end
+	local revealed=e:GetLabel()
+ if revealed==0 then return end
 	
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil,revealed:GetCode())
+	local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil,revealed)
 	if #g>0 then
 		Duel.SendtoHand(g,nil,REASON_EFFECT)
 		Duel.ConfirmCards(1-tp,g)

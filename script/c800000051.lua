@@ -2,21 +2,10 @@
 local s,id=GetID()
 function s.initial_effect(c)
     --Xyz Summon (2 Level 8 monsters, including a LIGHT Fiend monster)
-    Xyz.AddProcedure(c,nil,8,2)
-    c:EnableReviveLimit()
-    -- Custom material check: must include a LIGHT Fiend
-    local e0=Effect.CreateEffect(c)
-    e0:SetType(EFFECT_TYPE_SINGLE)
-    e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-    e0:SetCode(EFFECT_MATERIAL_CHECK)
-    e0:SetValue(function(e,c)
-        local mg=c:GetMaterial()
-        if not mg or #mg==0 then return end
-        if not mg:IsExists(function(tc) return tc:IsAttribute(ATTRIBUTE_LIGHT) and tc:IsRace(RACE_FIEND) end,1,nil) then
-            Duel.SendtoGrave(c,REASON_RULE)
-        end
+    Xyz.AddProcedure(c,nil,8,2,nil,nil,2,nil,false,function(g,tp,xc)
+     return g:IsExists(function(c) return c:IsRace(RACE_FIEND,xc,SUMMON_TYPE_XYZ,tp) and c:IsAttribute(ATTRIBUTE_LIGHT,xc,SUMMON_TYPE_XYZ,tp) end,1,nil)
     end)
-    c:RegisterEffect(e0)
+    c:EnableReviveLimit()
 
     -- Track the turn this card was Xyz Summoned
     local e1=Effect.CreateEffect(c)
@@ -107,29 +96,17 @@ function s.redircost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.redirop(e,tp,eg,ep,ev,re,r,rp)
     Duel.Hint(HINT_CARD,0,id)
+    Duel.ChangeTargetCard(ev,Group.CreateGroup())
     Duel.ChangeChainOperation(ev,s.neweffect)
 end
 
 --The new effect that replaces the original
 function s.neweffect(e,tp,eg,ep,ev,re,r,rp)
-    -- Opponent Special Summons 1 "Grayscale" monster from their GY to a zone a "Grayscale" Link Monster they control points to
-    local p=1-tp
-    local g1=Duel.GetMatchingGroup(function(c,e,p)
-        return c:IsSetCard(0x2410) and c:IsCanBeSpecialSummoned(e,0,p,false,false)
-    end,p,LOCATION_GRAVE,0,nil,e,p)
-    local g2=Duel.GetMatchingGroup(function(c)
-        return c:IsSetCard(0x2410) and c:IsType(TYPE_LINK) and c:IsFaceup()
-    end,p,LOCATION_MZONE,0,nil)
-    if #g1>0 and #g2>0 then
-        Duel.Hint(HINT_SELECTMSG,p,HINTMSG_SPSUMMON)
-        local sg=g1:Select(p,1,1,nil)
-        Duel.Hint(HINT_SELECTMSG,p,HINTMSG_TARGET)
-        local tg=g2:Select(p,1,1,nil)
-        local tc=tg:GetFirst()
-        local zones=tc:GetLinkedZone(p) & 0x1f  -- Only main monster zones
-        local sc=sg:GetFirst()
-        if zones~=0 and sc:IsCanBeSpecialSummoned(e,0,p,false,false,POS_FACEUP,p,zones) then
-            Duel.SpecialSummon(sc,0,p,p,false,false,POS_FACEUP,zones)
-        end
-    end
+ local p=1-tp;local zones=0
+ local links=Duel.GetMatchingGroup(function(c) return c:IsFaceup() and c:IsSetCard(0x2410) and c:IsType(TYPE_LINK) end,p,LOCATION_MZONE,0,nil)
+ for lc in aux.Next(links) do zones=zones|(lc:GetLinkedZone(p)&0x1f) end
+ if zones==0 or Duel.GetLocationCount(p,LOCATION_MZONE,p,LOCATION_REASON_TOFIELD,zones)<=0 then return end
+ Duel.Hint(HINT_SELECTMSG,p,HINTMSG_SPSUMMON)
+ local g=Duel.SelectMatchingCard(p,function(c) return c:IsSetCard(0x2410) and c:IsCanBeSpecialSummoned(e,0,p,false,false,POS_FACEUP,p,zones) end,p,LOCATION_GRAVE,0,1,1,nil)
+ if #g>0 then Duel.SpecialSummon(g,0,p,p,false,false,POS_FACEUP,zones) end
 end
