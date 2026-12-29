@@ -29,15 +29,18 @@ def changed_requests(before, after):
 
 def read_request(path, root=ROOT):
     data = json.loads(path.read_text(encoding="utf-8"))
-    if set(data) != {"card_id", "text"}:
-        raise ValueError("Expected card_id and text")
+    if set(data) not in ({"card_id", "text"}, {"card_id", "text", "database"}):
+        raise ValueError("Expected card_id and text, with optional database")
+    database_name = data.get("database", "Realm Of Kings.cdb")
+    if database_name not in ("Realm Of Kings.cdb", "Best Packs.cdb"):
+        raise ValueError("Unsupported announcement database")
     card_id = str(data["card_id"])
     if not ID.fullmatch(card_id):
         raise ValueError("Invalid card ID")
     text = data["text"]
     if not isinstance(text, str) or not text.strip() or len(text) > 4096:
         raise ValueError("Announcement text must contain 1–4096 characters")
-    database = root / "Realm Of Kings.cdb"
+    database = root / database_name
     with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
         row = db.execute("SELECT texts.name FROM texts JOIN datas USING(id) WHERE id=? AND (ot & 32) != 0", (int(card_id),)).fetchone()
     if not row:
