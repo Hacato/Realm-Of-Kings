@@ -45,7 +45,7 @@ function c99980440.ansop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Untargetable
 function c99980440.unttg(e,c)
-  return c:IsFaceup() and c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and aux.IsCodeListed(c,99980030) 
+  return c:IsFaceup() and c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsCode(99980030,99980080,99980130,99980180) 
 end 
 --(3) Search
 function c99980440.thfilter(c)

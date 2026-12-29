@@ -4,7 +4,7 @@ local s,id=GetID()
 function s.initial_effect(c)
   c:EnableReviveLimit()
   --Link Summon
-  aux.AddLinkProcedure(c,aux.FilterBoolFunction(Card.IsLinkSetCard,0x998),2,nil,s.matcheck)
+  Link.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),2,nil,s.matcheck)
   --(1) Special Summon
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(id,0))
@@ -12,6 +12,7 @@ function s.initial_effect(c)
   e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
   e1:SetCode(EVENT_SPSUMMON_SUCCESS)
   e1:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
+  e1:SetCountLimit(1,id)
   e1:SetCondition(s.spcon)
   e1:SetTarget(s.sptg)
   e1:SetOperation(s.spop)
@@ -23,13 +24,16 @@ function s.initial_effect(c)
   e2:SetRange(LOCATION_MZONE)
   e2:SetValue(s.efilter)
   c:RegisterEffect(e2)
+  local e3=e2:Clone()
+  e3:SetCode(EFFECT_CANNOT_DISEFFECT)
+  c:RegisterEffect(e3)
 end
 --Link Summon
 function s.matcheck(g,lc)
   return g:IsExists(s.matfilter,1,nil)
 end
 function s.matfilter(c)
-  return c:IsSetCard(0x998) and aux.IsCodeListed(c,99980160)
+  return c:IsSetCard(0x998) and c:IsCode(99980160)
 end
 --(1) Special Summon
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
@@ -48,7 +52,7 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
     zone=zone | tc:GetLinkedZone()
   end
   zone = zone & 0x1f
-  if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+  if chk==0 then return zone~=0 and Duel.GetLocationCount(tp,LOCATION_MZONE,tp,LOCATION_REASON_TOFIELD,zone)>0
   and Duel.IsExistingTarget(s.spfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp,zone) end
   Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(id,0))
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

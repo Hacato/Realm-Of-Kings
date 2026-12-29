@@ -33,7 +33,7 @@ function s.ancost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SendtoGrave(e:GetHandler(),REASON_COST+REASON_DISCARD)
 end
 function s.anfilter(c)
-  return c:IsType(TYPE_MONSTER) and not c:IsSetCard(0x1998) and c:GetLevel()>0
+  return c:IsFaceup() and c:IsType(TYPE_MONSTER) and not c:IsSetCard(0x1998) and c:GetLevel()>0
 end
 function s.antg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(s.anfilter,tp,LOCATION_MZONE,0,1,nil) end
@@ -47,9 +47,9 @@ function s.anop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_ADD_SETCODE)
     e1:SetValue(0x1998)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
     tc:RegisterEffect(e1)
-    tc:RegisterFlagEffect(0,RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,0))
+    tc:RegisterFlagEffect(0,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,0))
   end
 end
 --(2) Destroy

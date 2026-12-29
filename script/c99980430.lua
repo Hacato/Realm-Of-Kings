@@ -3,7 +3,7 @@
 local s,id=GetID()
 function s.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
   c:EnableReviveLimit()
   --(1) Special Summon 1
   local e1=Effect.CreateEffect(c)
@@ -20,13 +20,13 @@ function s.initial_effect(c)
   e2:SetDescription(aux.Stringid(id,0))
   e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e2:SetCode(EVENT_BATTLE_CONFIRM)
+  e2:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
   e2:SetCountLimit(1)
   e2:SetCondition(s.spcon2)
   e2:SetCost(s.spcost2)
   e2:SetTarget(s.sptg2)
   e2:SetOperation(s.spop2)
-  c:RegisterEffect(e2,false,1)
+  c:RegisterEffect(e2,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Special Summon
 function s.spfilter1(c,e,tp)
@@ -77,7 +77,7 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
       e1:SetType(EFFECT_TYPE_SINGLE)
       e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
       e1:SetValue(1)
-      e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_DAMAGE)
+      e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
       tc:RegisterEffect(e1)
     end
     if c then
@@ -85,7 +85,7 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
       e1:SetType(EFFECT_TYPE_SINGLE)
       e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
       e1:SetValue(1)
-      e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_DAMAGE)
+      e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
       c:RegisterEffect(e1)
     end 
   end

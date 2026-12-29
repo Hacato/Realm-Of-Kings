@@ -1,7 +1,7 @@
 --HN Broccoli
 --Scripted by Raivost
 function c99980590.initial_effect(c)
-  aux.EnablePendulumAttribute(c)
+  Pendulum.AddProcedure(c)
   --Pendulum Effects
   --(1) Gain LP
   local e1=Effect.CreateEffect(c)
@@ -70,7 +70,7 @@ function c99980590.spconfilter(c)
 end
 function c99980590.spcon(e,tp,eg,ep,ev,re,r,rp)
   local ct=Duel.GetMatchingGroupCount(c99980590.spconfilter,tp,LOCATION_MZONE,0,nil)
-  return ct<Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE,nil)
+  return ct<Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)
 end
 function c99980590.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
@@ -93,21 +93,20 @@ end
 --(2) Place in PZone
 function c99980590.ppzcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return c:IsReason(REASON_COST) and re:IsHasType(0x7e0) and re:IsActiveType(TYPE_MONSTER)
+  return c:IsReason(REASON_COST) and re and re:IsActivated() and re:IsActiveType(TYPE_XYZ)
   and c:IsPreviousLocation(LOCATION_OVERLAY) and re:GetHandler():IsSetCard(0x998)
 end
 function c99980590.atkfilter(c)
   return c:IsFaceup() and c:IsSetCard(0x998) and c:IsType(TYPE_MONSTER) 
 end
 function c99980590.ppztg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.CheckLocation(tp,LOCATION_PZONE,0) or Duel.CheckLocation(tp,LOCATION_PZONE,1) 
-  and Duel.IsExistingMatchingCard(c99980590.atkfilter,tp,LOCATION_MZONE,0,1,nil) end
+  if chk==0 then return (Duel.CheckLocation(tp,LOCATION_PZONE,0) or Duel.CheckLocation(tp,LOCATION_PZONE,1)) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99980590.ppzop(e,tp,eg,ep,ev,re,r,rp)
   if e:GetHandler():IsRelateToEffect(e)
   and (Duel.CheckLocation(tp,LOCATION_PZONE,0) or Duel.CheckLocation(tp,LOCATION_PZONE,1)) then
-    Duel.MoveToField(e:GetHandler(),tp,tp,LOCATION_PZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(e:GetHandler(),tp,tp,LOCATION_PZONE,POS_FACEUP,true) then return end
     local g=Duel.GetMatchingGroup(c99980590.atkfilter,tp,LOCATION_MZONE,0,nil)  
     for tc in aux.Next(g) do
       local e1=Effect.CreateEffect(e:GetHandler())
@@ -115,7 +114,7 @@ function c99980590.ppzop(e,tp,eg,ep,ev,re,r,rp)
       e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
       e1:SetCode(EFFECT_UPDATE_ATTACK)
       e1:SetValue(200)
-      e1:SetReset(RESET_EVENT+0x1fe0000)
+      e1:SetReset(RESET_EVENT+RESETS_STANDARD)
       tc:RegisterEffect(e1)
       local e2=e1:Clone()
       e2:SetCode(EFFECT_UPDATE_DEFENSE)

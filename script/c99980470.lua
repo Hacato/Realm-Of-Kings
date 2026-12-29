@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99980470.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),5,3)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),5,3)
   c:EnableReviveLimit()
   --(1) Gain additional effect
   local e0=Effect.CreateEffect(c)
@@ -31,13 +31,13 @@ function c99980470.initial_effect(c)
   e3:SetDescription(aux.Stringid(99980470,1))
   e3:SetCategory(CATEGORY_DAMAGE+CATEGORY_RECOVER)
   e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e3:SetCode(EVENT_BATTLE_CONFIRM)
+  e3:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
   e3:SetCountLimit(1)
   e3:SetCondition(c99980470.damcon)
   e3:SetCost(c99980470.damcost)
   e3:SetTarget(c99980470.damtg)
   e3:SetOperation(c99980470.damop)
-  c:RegisterEffect(e3,false,1)
+  c:RegisterEffect(e3,false,REGISTER_FLAG_DETACH_XMAT)
   --(3) Special Summon
   local e4=Effect.CreateEffect(c)
   e4:SetDescription(aux.Stringid(99980470,2))
@@ -56,8 +56,8 @@ function c99980470.gaecon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c99980470.gaeop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  c:RegisterFlagEffect(99980470,RESET_EVENT+0x1fe0000,0,1)
-  c:RegisterFlagEffect(0,RESET_EVENT+0x1fe0000,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(99980470,0))
+  c:RegisterFlagEffect(99980470,RESET_EVENT+RESETS_STANDARD,0,1)
+  c:RegisterFlagEffect(0,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(99980470,0))
 end
 function c99980470.valcheck(e,c)
   local g=c:GetMaterial()
@@ -110,7 +110,7 @@ function c99980470.damop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(3) Special Summon
 function c99980470.spcon(e,tp,eg,ep,ev,re,r,rp)
-  return Duel.GetAttacker()==e:GetHandler() and Duel.GetAttackTarget() and e:GetHandler():GetOverlayCount()>0
+  return Duel.GetAttacker()==e:GetHandler() and Duel.GetAttackTarget()
 end
 function c99980470.spfilter(c,e,tp)
   return c:IsCode(99980170) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)

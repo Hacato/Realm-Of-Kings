@@ -8,7 +8,7 @@ function c99980280.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99980280+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99980280,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99980280.drtg)
   e1:SetOperation(c99980280.drop)
   c:RegisterEffect(e1)
@@ -17,6 +17,7 @@ end
 function c99980280.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chkc then
     local te=e:GetLabelObject()
+    if not te then return false end
     local tg=te:GetTarget()
     return tg and tg(e,tp,eg,ep,ev,re,r,rp,0,chkc)
   end
@@ -32,9 +33,9 @@ function c99980280.drop(e,tp,eg,ep,ev,re,r,rp)
   local tc=Duel.GetOperatedGroup():GetFirst()
   Duel.ConfirmCards(1-tp,tc)
   if tc:IsSetCard(0x998) then
-    b1=tc:IsType(TYPE_MONSTER) and tc:IsLevelAbove(3) 
-    b2=tc:GetType()==TYPE_SPELL 
-    if b1 and Duel.GetLocationCount(1-tp,LOCATION_MZONE)>0 and tc:IsCanBeSpecialSummoned(e,0,tp,false,false) 
+    local b1=tc:IsType(TYPE_MONSTER) and tc:IsLevelAbove(3) 
+    local b2=tc:GetType()==TYPE_SPELL 
+    if b1 and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and tc:IsCanBeSpecialSummoned(e,0,tp,false,false) 
     and Duel.SelectYesNo(tp,aux.Stringid(99980280,1)) then
       Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99980280,2))
       Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)

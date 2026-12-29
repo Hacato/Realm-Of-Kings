@@ -3,7 +3,7 @@
 local s,id=GetID()
 function s.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),3,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),3,2)
   c:EnableReviveLimit()
   --(1) Search
   local e1=Effect.CreateEffect(c)
@@ -19,7 +19,7 @@ function s.initial_effect(c)
   e1:SetCost(s.thcost)
   e1:SetTarget(s.thtg)
   e1:SetOperation(s.thop)
-  c:RegisterEffect(e1,false,1)
+  c:RegisterEffect(e1,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Search
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
@@ -62,8 +62,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
     end
     sc:SetMaterial(Group.FromCards(c))
     Duel.Overlay(sc,Group.FromCards(c))
-    Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-    sc:CompleteProcedure()
+    if Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)>0 then sc:CompleteProcedure() end
     end
     end
   end

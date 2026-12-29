@@ -8,7 +8,7 @@ function s.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,id+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
   e1:SetCost(s.exccost)
   e1:SetTarget(s.exctg)
   e1:SetOperation(s.excop)
@@ -34,6 +34,7 @@ function s.exctg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.excop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
+  if Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)<3 then return end
   Duel.ConfirmDecktop(tp,3)
   local g=Duel.GetDecktopGroup(tp,3)
   local sg=g:Filter(s.spfilter,nil,e,tp)
@@ -46,18 +47,19 @@ function s.excop(e,tp,eg,ep,ev,re,r,rp)
         Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
         sg=sg:Select(tp,ft,ft,nil)
       end
-      g:Sub(sg)
+      -- Keep unsummoned excavated cards in g for the GY send.
       local tc=sg:GetFirst()
       while tc do
         Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP)
         tc=sg:GetNext()
       end
       Duel.SpecialSummonComplete()
+      g=g:Filter(Card.IsLocation,nil,LOCATION_DECK)
     end
     Duel.SendtoGrave(g,REASON_EFFECT+REASON_REVEAL)   
   end
   --HN monsters
-  if e:IsHasType(EFFECT_TYPE_ACTIVATE) then
+  do
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_FIELD)
     e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)

@@ -2,7 +2,7 @@
 --Scripted by Raivost
 local s,id=GetID()
 function s.initial_effect(c)
-  aux.EnablePendulumAttribute(c)
+  Pendulum.AddProcedure(c)
   --Pendulum Effects
   --(1) Destroy 1
   local e1=Effect.CreateEffect(c)
@@ -12,6 +12,7 @@ function s.initial_effect(c)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_SPSUMMON_SUCCESS)
   e1:SetRange(LOCATION_PZONE)
+  e1:SetCountLimit(1)
   e1:SetCondition(s.descon1)
   e1:SetTarget(s.destg1)
   e1:SetOperation(s.desop1)
@@ -76,7 +77,7 @@ function s.thfilter1(c,tp)
   return c:IsFaceup() and c:IsSetCard(0x998) and Duel.IsExistingMatchingCard(s.thfilter2,tp,LOCATION_DECK,0,1,nil,c:GetOriginalLevel())
 end
 function s.thfilter2(c,lvl)
-  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x998) and c:GetLevel()<lvl
+  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x998) and c:GetLevel()<lvl and c:IsAbleToHand()
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingTarget(s.thfilter1,tp,LOCATION_MZONE,0,1,e:GetHandler(),tp) end
@@ -104,7 +105,7 @@ function s.desfilter2(c)
   return c:IsSetCard(0x998)
 end
 function s.spfilter(c,e,tp)
-  return c:IsSetCard(0x998) and c:IsFaceup() and c:IsType(TYPE_PENDULUM) 
+  return not c:IsCode(id) and c:IsSetCard(0x998) and c:IsFaceup() and c:IsType(TYPE_PENDULUM) 
   and not c:IsCode(id) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function s.destg2(e,tp,eg,ep,ev,re,r,rp,chk)

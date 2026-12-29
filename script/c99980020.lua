@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99980020.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
   c:EnableReviveLimit()
   --(1) Special Summon
   local e1=Effect.CreateEffect(c)
@@ -19,13 +19,13 @@ function c99980020.initial_effect(c)
   e2:SetDescription(aux.Stringid(99980020,1))
   e2:SetCategory(CATEGORY_ATKCHANGE)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e2:SetCode(EVENT_BATTLE_CONFIRM)
+  e2:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
   e2:SetCountLimit(1)
   e2:SetCondition(c99980020.atkcon)
   e2:SetCost(c99980020.atkcost)
   e2:SetTarget(c99980020.atktg)
   e2:SetOperation(c99980020.atkop)
-  c:RegisterEffect(e2,false,1)
+  c:RegisterEffect(e2,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Special Summon
 function c99980020.spfilter(c,e,tp)
@@ -68,7 +68,7 @@ function c99980020.atkop(e,tp,eg,ep,ev,re,r,rp)
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_UPDATE_ATTACK)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_DAMAGE_CAL)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
     e1:SetValue(tc:GetBaseAttack()/2)
     c:RegisterEffect(e1)
   end

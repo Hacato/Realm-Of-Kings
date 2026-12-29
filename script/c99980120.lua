@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99980120.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
   c:EnableReviveLimit()
   --(1) Special Summon
   local e1=Effect.CreateEffect(c)
@@ -19,13 +19,13 @@ function c99980120.initial_effect(c)
   e2:SetDescription(aux.Stringid(99980120,1))
   e2:SetCategory(CATEGORY_DESTROY)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e2:SetCode(EVENT_BATTLE_CONFIRM)
+  e2:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
   e2:SetCountLimit(1)
   e2:SetCondition(c99980120.descon)
   e2:SetCost(c99980120.descost)
   e2:SetTarget(c99980120.destg)
   e2:SetOperation(c99980120.desop)
-  c:RegisterEffect(e2,false,1)
+  c:RegisterEffect(e2,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Special Summon
 function c99980120.spfilter(c,e,tp)
@@ -58,7 +58,7 @@ end
 function c99980120.destg(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
   local bc=c:GetBattleTarget()
-  local g=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_ONFIELD,bc)
+  local g=Duel.GetMatchingGroup(aux.TRUE,tp,0,LOCATION_ONFIELD,bc)
   if chk==0 then return g:GetCount()>0 end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)
@@ -67,7 +67,7 @@ function c99980120.desop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   local bc=c:GetBattleTarget()
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-  local g=Duel.SelectMatchingCard(tp,Card.IsFaceup,tp,0,LOCATION_ONFIELD,1,1,bc)
+  local g=Duel.SelectMatchingCard(tp,aux.TRUE,tp,0,LOCATION_ONFIELD,1,1,bc)
   if g:GetCount()>0 then
     Duel.HintSelection(g)
     Duel.Destroy(g,REASON_EFFECT)

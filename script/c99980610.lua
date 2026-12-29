@@ -8,7 +8,7 @@ function c99980610.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99980610+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99980610,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99980610.excatg)
   e1:SetOperation(c99980610.excaop)
   c:RegisterEffect(e1)
@@ -33,6 +33,7 @@ end
 function c99980610.excaop(e,tp,eg,ep,ev,re,r,rp)
   local lg=Duel.GetMatchingGroup(c99980610.excafilter,tp,LOCATION_MZONE,0,c)
   local ct=lg:GetSum(Card.GetLink)
+  if ct<1 or Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)<ct then return end
   Duel.ConfirmDecktop(tp,ct)
   local g=Duel.GetDecktopGroup(tp,ct)
   if g:GetCount()>0 then

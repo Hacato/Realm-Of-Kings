@@ -8,8 +8,8 @@ function s.initial_effect(c)
   e1:SetCategory(CATEGORY_DRAW+CATEGORY_TODECK)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-  e1:SetCountLimit(1,id+EFFECT_COUNT_CODE_OATH)
+  e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET|EFFECT_FLAG_CARD_TARGET)
+  e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(s.rtdtg)
   e1:SetOperation(s.rtdop)
   c:RegisterEffect(e1)
@@ -17,13 +17,13 @@ end
 --(1) Return to Extra Deck
 function s.rtdfilter(c,tp)
   local rk=c:GetRank()
-  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x2998) and c:IsType(TYPE_XYZ) and c:IsAbleToExtra() and Duel.IsPlayerCanDraw(tp,rk+1)
+  return (not c:IsLocation(LOCATION_MZONE) or c:IsFaceup()) and c:IsType(TYPE_MONSTER) and c:IsSetCard(0x2998) and c:IsType(TYPE_XYZ) and c:IsAbleToExtra() and Duel.IsPlayerCanDraw(tp,rk+1)
 end
 function s.rtdtg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.IsExistingTarget(s.rtdfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil,tp) end
+  if chk==0 then return Duel.IsExistingTarget(aux.NecroValleyFilter(s.rtdfilter),tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(id,0))
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-  local g=Duel.SelectTarget(tp,s.rtdfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,1,nil,tp)
+  local g=Duel.SelectTarget(tp,aux.NecroValleyFilter(s.rtdfilter),tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,1,nil,tp)
   Duel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)
   Duel.SetTargetPlayer(tp)
   local rk=g:GetFirst():GetRank()
@@ -40,7 +40,7 @@ function s.rtdop(e,tp,eg,ep,ev,re,r,rp)
       local g2=Duel.GetMatchingGroup(Card.IsAbleToDeck,p,LOCATION_HAND,0,nil)
       if #g2==0 then return end
       Duel.Hint(HINT_SELECTMSG,p,HINTMSG_TODECK)
-      local sg=g2:Select(p,rk,rk,nil)
+      local sg=g2:Select(p,math.min(rk,#g2),math.min(rk,#g2),nil)
       Duel.SendtoDeck(sg,nil,2,REASON_EFFECT)
     end
   end

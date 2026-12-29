@@ -13,7 +13,7 @@ function s.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
   e1:SetCode(EVENT_SPSUMMON_SUCCESS)
-  e1:SetProperty(EFFECT_FLAG_CHAIN_UNIQUE+EFFECT_FLAG_DELAY+EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
+  e1:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
   e1:SetRange(LOCATION_FZONE)
   e1:SetCountLimit(1)
   e1:SetTarget(s.xyztg1)
@@ -25,7 +25,7 @@ function s.initial_effect(c)
   e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
   e2:SetCode(EVENT_SPSUMMON_SUCCESS)
-  e2:SetProperty(EFFECT_FLAG_CHAIN_UNIQUE+EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DELAY+EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
+  e2:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DELAY+EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
   e2:SetRange(LOCATION_FZONE)
   e2:SetCountLimit(1)
   e2:SetCost(s.xyzcost2)
@@ -42,7 +42,7 @@ function s.mfilter(c)
   return c:IsFaceup() and c:IsSetCard(0x998) and not c:IsType(TYPE_TOKEN)
 end
 function s.xyzfilter1(c,mg)
-  return c:IsSetCard(0x998) and c:IsXyzSummonable(mg)
+  return c:IsSetCard(0x998) and c:IsXyzSummonable(nil,mg)
 end
 function s.xyztg1(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then
@@ -60,7 +60,7 @@ function s.xyzop1(e,tp,eg,ep,ev,re,r,rp)
   if xyzg:GetCount()>0 then
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
     local xyz=xyzg:Select(tp,1,1,nil):GetFirst()
-    Duel.XyzSummon(tp,xyz,g,1,99)
+    Duel.XyzSummon(tp,xyz,nil,g)
   end
 end
 --(2)
@@ -69,7 +69,7 @@ function s.xyzcost2(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
 end
 function s.xyzcostfilter(c)
-  return c:IsFaceup() and c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and aux.IsCodeListed(c,99980030) and c:IsAbleToGraveAsCost()
+  return c:IsFaceup() and c:GetType()==TYPE_SPELL+TYPE_CONTINUOUS and c:IsCode(99980030,99980080,99980130,99980180) and c:IsAbleToGraveAsCost()
 end
 function s.xyzfilter2(c,e,tp)
   return c:IsSetCard(0x998) and c:GetRank()==4 and c:GetSummonPlayer()==tp and c:IsLocation(LOCATION_MZONE)
@@ -78,7 +78,7 @@ function s.xyzfilter2(c,e,tp)
 end
 function s.xyzfilter3(c,e,tp,mc,code)
   if c.rum_limit and not c.rum_limit(mc,e) then return false end
-  return mc:IsType(TYPE_XYZ,c,SUMMON_TYPE_XYZ,tp) and c:IsSetCard(0x998) and aux.IsCodeListed(c,code) and c:GetRank()==5
+  return mc:IsType(TYPE_XYZ,c,SUMMON_TYPE_XYZ,tp) and c:IsSetCard(0x998) and c:ListsCode(code) and c:GetRank()==5
   and mc:IsCanBeXyzMaterial(c,tp) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false)
 end
 function s.xyztg2(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
@@ -112,7 +112,6 @@ function s.xyzop2(e,tp,eg,ep,ev,re,r,rp)
     end
     sc:SetMaterial(Group.FromCards(tc))
     Duel.Overlay(sc,Group.FromCards(tc))
-    Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-    sc:CompleteProcedure()
+    if Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)>0 then sc:CompleteProcedure() end
   end
 end

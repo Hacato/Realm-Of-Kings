@@ -35,7 +35,7 @@ function c99980480.rthfilter(c)
   return c:IsFaceup() and c:IsSetCard(0x998) and c:IsLevelAbove(3) and c:IsAbleToHand()
 end
 function c99980480.nsfilter(c)
-  return c:IsSetCard(0x998)  and c:IsSummonable(true,nil)
+  return c:IsSetCard(0x998) and c:IsLevelAbove(3) and c:IsSummonable(true,nil)
 end
 function c99980480.rthtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingTarget(c99980480.rthfilter,tp,LOCATION_MZONE,0,1,nil) end

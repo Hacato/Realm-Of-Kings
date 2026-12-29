@@ -41,14 +41,10 @@ end
 function c99980540.spop1(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   if not c:IsRelateToEffect(e) then return end
-  if Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)==0
-    and Duel.GetLocationCount(tp,LOCATION_MZONE)<=0
-    and c:IsCanBeSpecialSummoned(e,0,tp,false,false) then
-    Duel.SendtoGrave(c,REASON_RULE)
-  end
+  if Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)==0 then return end
   local ph=Duel.GetCurrentPhase()
   if tp~=Duel.GetTurnPlayer() and ph>=PHASE_BATTLE_START and ph<=PHASE_BATTLE then
-  Duel.SkipPhase(1-tp,PHASE_BATTLE,RESET_PHASE+PHASE_BATTLE,1)
+  Duel.SkipPhase(1-tp,PHASE_BATTLE,RESET_PHASE+PHASE_BATTLE_STEP,1)
   end
 end
 --(2) 

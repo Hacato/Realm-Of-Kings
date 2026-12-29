@@ -2,7 +2,7 @@
 --Scripted by Raivost
 function c99980170.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
   c:EnableReviveLimit()
   --(1) Special Summon
   local e1=Effect.CreateEffect(c)
@@ -19,13 +19,13 @@ function c99980170.initial_effect(c)
   e2:SetDescription(aux.Stringid(99980170,1))
   e2:SetCategory(CATEGORY_DAMAGE)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e2:SetCode(EVENT_BATTLE_CONFIRM)
+  e2:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
   e2:SetCountLimit(1)
   e2:SetCondition(c99980170.damcon)
   e2:SetCost(c99980170.damcost)
   e2:SetTarget(c99980170.damtg)
   e2:SetOperation(c99980170.damop)
-  c:RegisterEffect(e2,false,1)
+  c:RegisterEffect(e2,false,REGISTER_FLAG_DETACH_XMAT)
 end
 --(1) Special Summon
 function c99980170.spfilter(c,e,tp)

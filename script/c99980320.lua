@@ -54,8 +54,7 @@ function s.xyzop(e,tp,eg,ep,ev,re,r,rp)
     end
     sc:SetMaterial(Group.FromCards(tc))
     Duel.Overlay(sc,Group.FromCards(tc))
-    Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-    sc:CompleteProcedure()
+    if Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)>0 then sc:CompleteProcedure() end
   end
 end
 --(2) Return to Extra Deck

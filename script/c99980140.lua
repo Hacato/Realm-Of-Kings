@@ -53,7 +53,7 @@ function c99980140.thfilter1(c,tp)
   and Duel.IsExistingMatchingCard(c99980140.thfilter2,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,c:GetType())
 end
 function c99980140.thfilter2(c,ty)
-  return c:IsSetCard(0x998) and (c:GetType()==ty or c:IsType(TYPE_SPELL+ty))  and c:IsAbleToHand() 
+  return c:IsSetCard(0x998) and c:GetType()==ty  and c:IsAbleToHand() 
 end
 function c99980140.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99980140.thfilter1,tp,LOCATION_HAND,0,1,nil,tp) end

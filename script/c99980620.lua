@@ -4,13 +4,13 @@ local s,id=GetID()
 function s.initial_effect(c)
   c:EnableReviveLimit()
   --Link Summon
-  aux.AddLinkProcedure(c,aux.FilterBoolFunction(Card.IsLinkSetCard,0x998),2,2)
+  Link.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),2,2)
   --(1) Shuffle into the Deck
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(id,0))
   e1:SetCategory(CATEGORY_TODECK+CATEGORY_SPECIAL_SUMMON+CATEGORY_DRAW)
   e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e1:SetProperty(EFFECT_FLAG_DELAY)
+  e1:SetProperty(EFFECT_FLAG_DELAY|EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_BE_MATERIAL)
   e1:SetCountLimit(1,id)
   e1:SetCondition(s.tdcon)
@@ -65,6 +65,7 @@ function s.tdop(e,tp,eg,ep,ev,re,r,rp)
   if tc and tc:IsRelateToEffect(e) and Duel.SendtoDeck(tc,nil,2,REASON_EFFECT)~=0 then
     local b1=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_HAND,0,1,nil,e,tp)
     local b2=Duel.IsPlayerCanDraw(tp,1)
+    local op
     if b1 and b2 then
       op=Duel.SelectOption(tp,aux.Stringid(id,2),aux.Stringid(id,3))
     elseif b1 then

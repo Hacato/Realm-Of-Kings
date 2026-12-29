@@ -7,7 +7,7 @@ function c99980400.initial_effect(c)
   e1:SetCategory(CATEGORY_DECKDES+CATEGORY_RECOVER+CATEGORY_DRAW+CATEGORY_TOHAND+CATEGORY_SEARCH)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99980400+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99980400,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99980400.tgtg)
   e1:SetOperation(c99980400.tgop)
   c:RegisterEffect(e1)
@@ -28,7 +28,7 @@ function c99980400.thfilter(c)
   return c:IsSetCard(0x998) and c:IsAbleToHand()
 end
 function c99980400.tgop(e,tp,eg,ep,ev,re,r,rp)
-  if Duel.DiscardDeck(tp,3,REASON_EFFECT)~=0 then
+  if Duel.DiscardDeck(tp,3,REASON_EFFECT)==3 then
     local g=Duel.GetOperatedGroup()
     local ct=g:FilterCount(c99980400.effilter,nil)
     Duel.Draw(tp,1,REASON_EFFECT)

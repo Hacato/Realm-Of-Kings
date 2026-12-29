@@ -3,7 +3,7 @@
 local s,id=GetID()
 function s.initial_effect(c)
   --Xyz Summon
-  aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
+  Xyz.AddProcedure(c,aux.FilterBoolFunction(Card.IsSetCard,0x998),4,2)
   c:EnableReviveLimit()
   --(1) Gain Def
   local e1=Effect.CreateEffect(c)
@@ -16,7 +16,7 @@ function s.initial_effect(c)
   e1:SetCost(s.defcost)
   e1:SetTarget(s.deftg)
   e1:SetOperation(s.defop)
-  c:RegisterEffect(e1,false,1)
+  c:RegisterEffect(e1,false,REGISTER_FLAG_DETACH_XMAT)
   --(2) Gain effects
   local e2=Effect.CreateEffect(c)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
@@ -76,12 +76,12 @@ function s.defop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_UPDATE_DEFENSE)
     e1:SetValue(tc:GetBaseAttack()/2)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
+    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
     c:RegisterEffect(e1)
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_CANNOT_ATTACK)
-    e2:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_SELF_TURN)
+    e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END+RESET_SELF_TURN)
     tc:RegisterEffect(e2)
   end
 end
@@ -91,8 +91,8 @@ function s.gecon(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.geop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  c:RegisterFlagEffect(id,RESET_EVENT+0x1fe0000,0,1)
-  c:RegisterFlagEffect(0,RESET_EVENT+0x1fe0000,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,2))
+  c:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1)
+  c:RegisterFlagEffect(0,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,2))
 end
 function s.valcheck(e,c)
   local g=c:GetMaterial()

@@ -1,7 +1,7 @@
 --HN CyberConnect2
 --Scripted by Raivost
 function c99980510.initial_effect(c)
-  aux.EnablePendulumAttribute(c)
+  Pendulum.AddProcedure(c)
   --Pendulum Effects
   --(1) Draw
   local e1=Effect.CreateEffect(c)
@@ -34,7 +34,7 @@ function c99980510.initial_effect(c)
   e3:SetCategory(CATEGORY_TOHAND+CATEGORY_SPECIAL_SUMMON)
   e3:SetType(EFFECT_TYPE_IGNITION)
   e3:SetRange(LOCATION_MZONE)
-  e3:SetCountLimit(1)
+  e3:SetCountLimit(1,99980510)
   e3:SetTarget(c99980510.rthtg)
   e3:SetOperation(c99980510.rthop)
   c:RegisterEffect(e3)
@@ -82,7 +82,7 @@ function c99980510.rthfilter(c,e,tp)
   return c:IsSetCard(0x998) and c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c99980510.rthtg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return e:GetHandler():IsAbleToHand() and Duel.IsExistingTarget(c99980510.rthfilter,tp,LOCATION_HAND,0,1,e:GetHandler(),e,tp) end
+  if chk==0 then return e:GetHandler():IsAbleToHand() and Duel.IsExistingMatchingCard(c99980510.rthfilter,tp,LOCATION_HAND,0,1,e:GetHandler(),e,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,e:GetHandler(),1,0,0)
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)

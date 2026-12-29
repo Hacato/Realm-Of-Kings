@@ -38,7 +38,7 @@ end
 --(2) Second attack
 function c99980180.sacon(e,tp,eg,ep,ev,re,r,rp)
   local a=Duel.GetAttacker()
-  return a:IsControler(tp) and a:IsSetCard(0x998) and a:IsType(TYPE_XYZ) and a:IsChainAttackable() and a:GetBattleTarget():IsControler(1-tp)
+  return a:IsControler(tp) and a:IsSetCard(0x998) and a:IsType(TYPE_XYZ) and a:CanChainAttack() and a:GetBattleTarget():IsControler(1-tp)
 end
 function c99980180.satg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
