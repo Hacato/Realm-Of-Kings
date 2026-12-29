@@ -2,6 +2,7 @@
 --scripted by AsahiRei
 local s,id=GetID()
 function s.initial_effect(c)
+    c:EnableReviveLimit()
 	--cannot be ritual summoned
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -16,7 +17,11 @@ function s.initial_effect(c)
 	e2:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
 	e2:SetTargetRange(1,0)
 	e2:SetRange(LOCATION_MZONE)
+    e2:SetCondition(function(e) return e:GetHandler():IsSummonType(SUMMON_TYPE_SPECIAL) end)
 	c:RegisterEffect(e2)
+    local e2b=e2:Clone()
+    e2b:SetCode(EFFECT_CANNOT_SUMMON)
+    c:RegisterEffect(e2b)
 	--unaffected
 	local e3=Effect.CreateEffect(c)
 	e3:SetType(EFFECT_TYPE_SINGLE)
@@ -38,8 +43,12 @@ function s.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 function s.ritlimit(e,se,sp,st)
-	if (se:GetHandler():IsCode(900132014)) then return true end
-	return not (st&SUMMON_TYPE_RITUAL)==SUMMON_TYPE_RITUAL
+    local c=e:GetHandler()
+    if (st&SUMMON_TYPE_RITUAL)==SUMMON_TYPE_RITUAL then return false end
+    if c:IsStatus(STATUS_PROC_COMPLETE) then return true end
+    if not se then return false end
+    local sc=se:GetHandler()
+    return sc:IsCode(900132014) or (sc:IsCode(900132006) and se:GetLabel()==900132014)
 end
 function s.immval(e,te)
 	return te:GetOwnerPlayer()~=e:GetHandlerPlayer() and te:IsActivated()

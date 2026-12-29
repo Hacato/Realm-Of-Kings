@@ -1,11 +1,13 @@
 --scripted by AsahiRei
+Duel.LoadScript("yuyuyu-utility.lua")
 local s,id=GetID()
+local SET_YUYUYU=0x902
 function s.initial_effect(c)
     --pendulum summon
     Pendulum.AddProcedure(c)
     --search & tohand
     c:RegisterEffect(YuYuYu.DestroyPendulumEffect(c,aux.Stringid(id,0),{category=CATEGORY_TOHAND+CATEGORY_SEARCH,hopt=id,target=s.thtg,effect=s.thop,setoperationinfo=s.opinfo}))
-    c:RegisterEffect(YuYuYu.DestroyEffect(c,aux.Stringid(id,1),{category=CATEGORY_TOHAND,hopt=id,target=s.thtg2,operation=s.thop2}))
+    c:RegisterEffect(YuYuYu.DestroyEffect(c,aux.Stringid(id,2),{category=CATEGORY_TOHAND,hopt=id,target=s.thtg2,operation=s.thop2}))
     --destroy
     local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,1))
@@ -18,9 +20,9 @@ function s.initial_effect(c)
 	e1:SetOperation(s.desop)
 	c:RegisterEffect(e1)
 end
-s.listed_series={SETCARD_YUYUYU}
+s.listed_series={SET_YUYUYU}
 function s.thfilter1(c)
-	return c:IsRitualSpell() and c:IsSetCard(SETCARD_YUYUYU) and c:IsAbleToHand()
+	return c:IsRitualSpell() and c:IsSetCard(SET_YUYUYU) and c:IsAbleToHand()
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter1,tp,LOCATION_DECK,0,1,nil) end
@@ -37,7 +39,7 @@ function s.thop(e,tp)
     end
 end
 function s.thfilter2(c)
-	return c:IsType(TYPE_SPELL) and c:IsSetCard(SETCARD_YUYUYU) and c:IsAbleToHand()
+	return c:IsType(TYPE_SPELL) and c:IsSetCard(SET_YUYUYU) and c:IsAbleToHand()
 end
 function s.thtg2(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter2,tp,LOCATION_GRAVE,0,1,nil) end
@@ -52,7 +54,7 @@ function s.thop2(e,tp,eg,ep,ev,re,r,rp)
 end 
 function s.descon(e,tp,eg,ep,ev,re,r,rp)
     local c=e:GetHandler()
-	return Duel.GetAttacker()==c and c:GetSummonType()==SUMMON_TYPE_RITUAL
+	return Duel.GetAttacker()==c and c:IsRitualSummoned()
 end
 function s.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(nil,tp,0,LOCATION_ONFIELD,nil)
@@ -67,4 +69,3 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Destroy(g,REASON_EFFECT)
 	end
 end
-Duel.LoadScript("yuyuyu-utility.lua")

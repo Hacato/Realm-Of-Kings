@@ -1,10 +1,11 @@
 --scripted by AsahiRei
 local s,id=GetID()
+local SET_YUYUYU=0x902
 function s.initial_effect(c)
 	--atk/def up
     local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
-	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SPECIAL_SUMMON)
+	e1:SetCategory(CATEGORY_ATKCHANGE|CATEGORY_DEFCHANGE)
 	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
 	e1:SetProperty(EFFECT_FLAG_DELAY)
 	e1:SetCode(EVENT_SPSUMMON_SUCCESS)
@@ -18,6 +19,7 @@ function s.initial_effect(c)
 	e2:SetCode(EFFECT_MUST_ATTACK)
 	e2:SetTargetRange(0,LOCATION_MZONE)
 	e2:SetRange(LOCATION_MZONE)
+	e2:SetCondition(s.atkcon)
 	c:RegisterEffect(e2)
 	local e3=e2:Clone()
 	e3:SetCode(EFFECT_MUST_ATTACK_MONSTER)
@@ -32,7 +34,7 @@ function s.initial_effect(c)
 	e4:SetTarget(s.desreptg)
 	c:RegisterEffect(e4)
 end
-s.listed_series={SETCARD_YUYUYU}
+s.listed_series={SET_YUYUYU}
 function s.atkcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsRitualSummoned()
 end
@@ -66,7 +68,6 @@ function s.desreptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESREPLACE)
 		local g=Duel.SelectMatchingCard(tp,Card.IsAbleToRemove,tp,LOCATION_GRAVE,0,1,1,nil)
-		Duel.Remove(g:GetFirst(),POS_FACEUP,REASON_EFFECT)
-		return true
+		return Duel.Remove(g,POS_FACEUP,REASON_EFFECT)>0
 	else return false end
 end

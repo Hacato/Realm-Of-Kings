@@ -1,5 +1,6 @@
 --scripted by AsahiRei
 local s,id=GetID()
+local SET_YUYUYU=0x902
 function s.initial_effect(c)
 	--activate
 	local e1=Effect.CreateEffect(c)
@@ -13,13 +14,13 @@ function s.initial_effect(c)
 	e1:SetOperation(s.activate)
 	c:RegisterEffect(e1)
 end
-s.listed_series={SETCARD_YUYUYU}
-function s.filter(c)
-	return c:IsSetCard(SETCARD_YUYUYU) and c:IsRitualMonster()
+s.listed_series={SET_YUYUYU}
+function s.filter(c,tp)
+	return c:IsControler(tp) and c:IsSetCard(SET_YUYUYU) and c:IsRitualMonster()
 end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.CheckReleaseGroupCost(tp,s.filter,2,false,aux.ReleaseCheckMMZ,nil) end
-	local g=Duel.SelectReleaseGroupCost(tp,s.filter,2,2,false,aux.ReleaseCheckMMZ,nil)
+	if chk==0 then return Duel.CheckReleaseGroupCost(tp,s.filter,2,false,aux.ReleaseCheckMMZ,nil,tp) end
+	local g=Duel.SelectReleaseGroupCost(tp,s.filter,2,2,false,aux.ReleaseCheckMMZ,nil,tp)
 	Duel.Release(g,REASON_COST)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -28,7 +29,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	local g=Duel.GetFieldGroup(tp,0,LOCATION_ONFIELD)
+	local g=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_ONFIELD,nil)
 	if #g>0 then
         Duel.Destroy(g,REASON_EFFECT)
     end
@@ -38,11 +39,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
     e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
     e1:SetTargetRange(0,1)
     e1:SetValue(0)
-    if Duel.GetTurnPlayer()==tp then
-        e1:SetReset(RESET_PHASE+PHASE_END+RESET_OPPO_TURN,2)
-    else
-        e1:SetReset(RESET_PHASE+PHASE_END,2)
-    end
+    e1:SetReset(RESET_PHASE|PHASE_END,2)
     Duel.RegisterEffect(e1,tp)
     local e2=e1:Clone()
     e2:SetCode(EFFECT_NO_EFFECT_DAMAGE)
