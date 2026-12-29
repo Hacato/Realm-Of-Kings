@@ -5,6 +5,7 @@ function c99950130.initial_effect(c)
   local e1=Effect.CreateEffect(c)
   e1:SetDescription(aux.Stringid(99950130,0))
   e1:SetCategory(CATEGORY_EQUIP)
+  e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
   e1:SetHintTiming(0,TIMING_BATTLE_START+TIMING_BATTLE_END)
@@ -19,7 +20,7 @@ function c99950130.initial_effect(c)
   e2:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH+CATEGORY_TOGRAVE)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
   e2:SetProperty(EFFECT_FLAG_DELAY)
-  e2:SetCode(EVENT_LEAVE_FIELD)
+  e2:SetCode(EVENT_DESTROYED)
   e2:SetCondition(c99950130.tkcon)
   e2:SetTarget(c99950130.tktg)
   e2:SetOperation(c99950130.tkop)
@@ -30,7 +31,7 @@ function c99950130.eqcon(e,tp,eg,ep,ev,re,r,rp)
   return (Duel.GetCurrentPhase()>=PHASE_BATTLE_START and Duel.GetCurrentPhase()<=PHASE_BATTLE)
 end
 function c99950130.eqfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 function c99950130.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return e:IsHasType(EFFECT_TYPE_ACTIVATE) and Duel.IsExistingTarget(c99950130.eqfilter,tp,LOCATION_MZONE,0,1,nil) end
@@ -44,7 +45,7 @@ function c99950130.eqop(e,tp,eg,ep,ev,re,r,rp)
   if not c:IsLocation(LOCATION_SZONE) or not c:IsRelateToEffect(e) or c:IsStatus(STATUS_LEAVE_CONFIRMED) then return end
   local tc=Duel.GetFirstTarget()
   if tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then
-    Duel.Equip(tp,c,tc)
+    if not Duel.Equip(tp,c,tc) then c:CancelToGrave(false);return end
     --(1.1) Gain ATK
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_EQUIP)
@@ -76,11 +77,11 @@ function c99950130.eqop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(1.2) Equip limit
 function c99950130.eqlimit(e,c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 --(1.3) Destroy replace
 function c99950130.drepfilter(c,tp)
-  return c:IsFaceup() and c:IsControler(tp) and c:IsLocation(LOCATION_MZONE) and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsFaceup() and c:IsControler(tp) and c:IsLocation(LOCATION_MZONE) and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
     and not c:IsReason(REASON_REPLACE) and c:IsReason(REASON_EFFECT+REASON_BATTLE)
 end
 function c99950130.dreptg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -99,10 +100,11 @@ function c99950130.drepop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Take
 function c99950130.tkcon(e,tp,eg,ep,ev,re,r,rp)
-  return r&0x41==0x41 and e:GetHandler():GetEquipTarget()~=nil
+  local c=e:GetHandler()
+  return c:IsPreviousLocation(LOCATION_SZONE) and c:GetPreviousTypeOnField()&TYPE_EQUIP~=0
 end
 function c99950130.tkfilter(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and (c:IsAbleToHand() or c:IsAbleToGrave())
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and (c:IsAbleToHand() or c:IsAbleToGrave())
 end
 function c99950130.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950130.tkfilter,tp,LOCATION_DECK,0,1,nil) end

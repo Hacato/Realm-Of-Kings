@@ -7,7 +7,7 @@ function c99950200.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99950200+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99950200,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99950200.spcon)
   e1:SetCost(c99950200.spcost)
   e1:SetTarget(c99950200.sptg)
@@ -28,7 +28,7 @@ function c99950200.initial_effect(c)
 end
 --(1) Special Summon
 function c99950200.spconfilter(c)
-  return bit.band(c:GetType(),0x81)==0x81 and c:IsSetCard(0x995) and c:GetLevel()==5
+  return (c:GetType()&0x81)==0x81 and c:IsSetCard(0x995) and c:GetOriginalLevel()==5
 end
 function c99950200.spcon(e,tp,eg,ep,ev,re,r,rp)
   return Duel.IsExistingMatchingCard(c99950200.spconfilter,tp,LOCATION_GRAVE,0,5,nil,e,tp) 
@@ -38,8 +38,8 @@ function c99950200.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.PayLPCost(tp,math.floor(Duel.GetLP(tp)/2))
 end
 function c99950200.spfilter(c,e,tp)
-  return c:IsSetCard(0x995) and c:GetLevel()==10 and bit.band(c:GetOriginalType(),0x81)==0x81 
-  and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
+  return c:IsSetCard(0x995) and c:GetOriginalLevel()==10 and (c:GetOriginalType()&0x81)==0x81 
+  and (not c:IsLocation(LOCATION_SZONE) or c:IsFaceup()) and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
 end
 function c99950200.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -93,7 +93,7 @@ function c99950200.thfilter1(c,tp)
   and Duel.IsExistingMatchingCard(c99950200.thfilter2,tp,LOCATION_DECK,0,1,c)
 end
 function c99950200.thfilter2(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:GetLevel()==10 and c:IsAbleToHand()
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and c:GetOriginalLevel()==10 and c:IsAbleToHand()
 end
 function c99950200.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950200.thfilter1,tp,LOCATION_DECK,0,1,nil,tp) end

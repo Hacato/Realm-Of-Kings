@@ -24,13 +24,13 @@ function c99950250.initial_effect(c)
 end
 --(1) Place in S/T Zone
 function c99950250.stzfilter(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81  and not c:IsForbidden()
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81  and not c:IsForbidden()
 end
 function c99950250.tgfilter(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:IsAbleToGrave()
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and c:IsAbleToGrave()
 end
 function c99950250.stztg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if e:GetHandler():IsLocation(LOCATION_HAND) then v=1 else v=0 end
+  local v=e:GetHandler():IsLocation(LOCATION_HAND) and 1 or 0
   if chk==0 then return Duel.IsExistingMatchingCard(c99950250.stzfilter,tp,LOCATION_GRAVE,0,1,nil)
   and Duel.IsExistingMatchingCard(c99950250.tgfilter,tp,LOCATION_DECK,0,1,nil)
   and Duel.GetLocationCount(tp,LOCATION_SZONE)>v end
@@ -42,7 +42,7 @@ function c99950250.stzop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
   local g1=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99950250.stzfilter),tp,LOCATION_GRAVE,0,1,1,nil)
   local tc=g1:GetFirst()
-  if tc and  Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)~=0 then
+  if tc and  Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then
     --Continuous Spell
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)
@@ -61,7 +61,7 @@ function c99950250.stzop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Special Summon
 function c99950250.spfilter(c,e,tp)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81
   and c:IsCanBeSpecialSummoned(e,0,tp,true,true) 
 end
 function c99950250.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)

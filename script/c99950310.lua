@@ -61,6 +61,8 @@ function c99950310.initial_effect(c)
   e6:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_SINGLE)
   e6:SetCode(EFFECT_DESTROY_REPLACE)
   e6:SetCountLimit(1)
+  e6:SetRange(LOCATION_MZONE)
+  e6:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
   e6:SetTarget(c99950310.dreptg)
   e6:SetOperation(c99950310.drepop)
   c:RegisterEffect(e6)
@@ -78,14 +80,14 @@ function c99950310.initial_effect(c)
 end
 --(1) Special Summon
 function c99950310.hspconfilter(c,tp)
-  return c:IsReason(REASON_BATTLE+REASON_EFFECT) and c:IsSetCard(0x995) and c:GetLevel()==5 and bit.band(c:GetOriginalType(),0x81)==0x81
+  return c:IsReason(REASON_BATTLE+REASON_EFFECT) and c:IsSetCard(0x995) and c:GetOriginalLevel()==5 and (c:GetOriginalType()&0x81)==0x81
   and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP) and c:GetPreviousControler()==tp
 end
 function c99950310.hspcon(e,tp,eg,ep,ev,re,r,rp)
   return eg:IsExists(c99950310.hspconfilter,1,nil,tp)
 end
 function c99950310.hspcostfilter(c)
-  return c:GetLevel()==5 and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 and c:IsAbleToRemoveAsCost()
+  return c:GetOriginalLevel()==5 and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81 and (not c:IsLocation(LOCATION_SZONE) or c:IsFaceup()) and c:IsAbleToRemoveAsCost()
 end
 function c99950310.hspcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950310.hspcostfilter,tp,LOCATION_GRAVE+LOCATION_SZONE,0,2,nil) end
@@ -101,7 +103,7 @@ end
 function c99950310.hspop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   if Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and c:IsRelateToEffect(e) then
-    Duel.SpecialSummon(c,0,tp,tp,true,false,POS_FACEUP)
+    if Duel.SpecialSummon(c,0,tp,tp,true,false,POS_FACEUP)>0 then c:CompleteProcedure() end
   end
 end
 --(3) Take control
@@ -137,7 +139,7 @@ end
 --(3.1) Take control 2
 function c99950310.tccon2(e,tp,eg,ep,ev,re,r,rp)
   local tc=e:GetLabelObject()
-  return tc:GetFlagEffectLabel(99950310)==e:GetLabel()
+  return tc:GetFlagEffectLabel(99950310)==e:GetLabel() and e:GetOwner():IsLocation(LOCATION_MZONE) and e:GetOwner():GetFieldID()==e:GetLabel()
 end
 function c99950310.tcop2(e,tp,eg,ep,ev,re,r,rp)
   local tc=e:GetLabelObject()
@@ -152,7 +154,7 @@ function c99950310.desop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(5) Gain ATK
 function c99950310.atkfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 and c:IsAbleToGraveAsCost()
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81 and c:IsAbleToGraveAsCost()
 end
 function c99950310.atkcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950310.atkfilter,tp,LOCATION_SZONE,0,1,nil) end
@@ -180,27 +182,25 @@ function c99950310.atkop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(6) Destroy replace
 function c99950310.drepfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 
-  and c:GetLevel()==5 and not c:IsStatus(STATUS_DESTROY_CONFIRMED) and c:IsAbleToRemove()
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81 
+  and c:GetOriginalLevel()==5 and not c:IsStatus(STATUS_DESTROY_CONFIRMED) and c:IsAbleToRemove()
 end
 function c99950310.dreptg(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
   if chk==0 then return not c:IsReason(REASON_REPLACE) and c:IsFaceup() and c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()~=tp
-  and c:GetPreviousControler()==tp and Duel.IsExistingMatchingCard(c99950310.drepfilter,tp,LOCATION_MZONE,0,1,nil) end
+  and c:GetOwner()==tp and c:IsControler(tp) and Duel.IsExistingMatchingCard(c99950310.drepfilter,tp,LOCATION_MZONE,0,1,nil) end
   if Duel.SelectEffectYesNo(tp,e:GetHandler(),96) then
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
     local g=Duel.SelectMatchingCard(tp,c99950310.drepfilter,tp,LOCATION_MZONE,0,1,1,nil)
-    Duel.SetTargetCard(g)
-    g:GetFirst():SetStatus(STATUS_DESTROY_CONFIRMED,true)
+    e:SetLabelObject(g:GetFirst())
     return true
   else 
     return  false 
   end
 end
 function c99950310.drepop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
-  g:GetFirst():SetStatus(STATUS_DESTROY_CONFIRMED,false)
-  Duel.Remove(g,POS_FACEUP,REASON_EFFECT+REASON_REPLACE)
+  local tc=e:GetLabelObject()
+  if tc then Duel.Remove(tc,POS_FACEUP,REASON_EFFECT|REASON_REPLACE) end
 end
 --(7) Shuffle
 function c99950310.tdcon(e,tp,eg,ep,ev,re,r,rp)
@@ -208,8 +208,8 @@ function c99950310.tdcon(e,tp,eg,ep,ev,re,r,rp)
   and e:GetHandler():IsPreviousLocation(LOCATION_MZONE)
 end
 function c99950310.tdfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 
-  and c:GetLevel()==5 and c:IsAbleToDeck()
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81 
+  and c:GetOriginalLevel()==5 and c:IsAbleToDeck()
 end
 function c99950310.tdtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950310.tdfilter,tp,LOCATION_REMOVED,0,1,nil) end
@@ -219,5 +219,5 @@ end
 function c99950310.tdop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
   local g=Duel.SelectMatchingCard(tp,c99950310.tdfilter,tp,LOCATION_REMOVED,0,1,2,nil)
-  Duel.SendtoDeck(g,nil,2,REASON_COST)
+  Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
 end

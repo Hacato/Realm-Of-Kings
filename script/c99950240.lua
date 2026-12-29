@@ -24,7 +24,7 @@ function c99950240.initial_effect(c)
 end
 --(1) Destroy 
 function c99950240.desfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 function c99950240.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950240.desfilter,tp,LOCATION_MZONE,0,1,nil)
@@ -50,7 +50,7 @@ function c99950240.desop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Equip
 function c99950240.eqfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 function c99950240.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0

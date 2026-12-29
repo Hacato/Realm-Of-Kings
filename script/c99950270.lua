@@ -6,7 +6,7 @@ function c99950270.initial_effect(c)
   e1:SetDescription(aux.Stringid(99950270,0))
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99950270+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99950270,EFFECT_COUNT_CODE_OATH)
   e1:SetCost(c99950270.stzcost)
   e1:SetTarget(c99950270.stztg)
   e1:SetOperation(c99950270.stzop)
@@ -14,7 +14,7 @@ function c99950270.initial_effect(c)
   Duel.AddCustomActivityCounter(99950270,ACTIVITY_SPSUMMON,c99950270.counterfilter)
 end
 function c99950270.counterfilter(c)
-  return c:IsSetCard(0x995) and c:GetSummonType()~=SUMMON_TYPE_RITUAL
+  return not (c:IsSetCard(0x995) and c:IsSummonType(SUMMON_TYPE_RITUAL))
 end
 function c99950270.stzcost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetCustomActivityCount(99950270,tp,ACTIVITY_SPSUMMON)==0 
@@ -37,14 +37,14 @@ function c99950270.stzcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.RegisterEffect(e2,tp)
 end
 function c99950270.splimit(e,c,tp,sumtp,sumpos)
-  return c:IsSetCard(0x995) and bit.band(sumtp,SUMMON_TYPE_RITUAL)==SUMMON_TYPE_RITUAL
+  return c:IsSetCard(0x995) and (sumtp&SUMMON_TYPE_RITUAL)==SUMMON_TYPE_RITUAL
 end
 function c99950270.stzfilter(c)
-  return c:IsSetCard(0x995) and c:GetLevel()==5 and bit.band(c:GetOriginalType(),0x81)==0x81 and not c:IsForbidden()
+  return c:IsSetCard(0x995) and c:GetOriginalLevel()==5 and (c:GetOriginalType()&0x81)==0x81 and not c:IsForbidden()
 end
 function c99950270.stztg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if e:GetHandler():IsLocation(LOCATION_HAND) then v=1 else v=0 end
-  if chk==0 then return Duel.IsExistingTarget(c99950270.stzfilter,tp,LOCATION_DECK,0,1,nil) 
+  local v=e:GetHandler():IsLocation(LOCATION_HAND) and 1 or 0
+  if chk==0 then return Duel.IsExistingMatchingCard(c99950270.stzfilter,tp,LOCATION_DECK,0,1,nil) 
   and Duel.GetLocationCount(tp,LOCATION_SZONE)>v end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
@@ -55,7 +55,7 @@ function c99950270.stzop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
   local g=Duel.SelectMatchingCard(tp,c99950270.stzfilter,tp,LOCATION_DECK,0,1,ft,nil)
   for tc in aux.Next(g) do
-    Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
     --Continuous Spell
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)

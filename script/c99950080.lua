@@ -24,7 +24,7 @@ function c99950080.initial_effect(c)
 end
 --(1) Special Summon
 function c99950080.spfilter1(c,e,tp)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81
   and c:IsCanBeSpecialSummoned(e,0,tp,true,true) 
 end
 function c99950080.sptg1(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
@@ -239,7 +239,7 @@ end
 --(1.6) Kaname Madokami
 function c99950080.spfilter2(c,e,tp)
   return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x995) and c:GetLevel()==5
-  and bit.band(c:GetType(),0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
+  and (c:GetType()&0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
 end
 function c99950080.sptg2(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -258,7 +258,7 @@ function c99950080.spop2(e,tp,eg,ep,ev,re,r,rp)
 end
 --(1.7) Akuma Homura
 function c99950080.banfilter2(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:IsAbleToRemove()
+  return c:IsSetCard(0x995) and c:GetOriginalLevel()==5 and (c:GetType()&0x81)==0x81 and c:IsAbleToRemove()
 end
 function c99950080.bantg2(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950080.banfilter2,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil) end
@@ -293,6 +293,7 @@ end
 --(1.7.1) Place S/T Zone | Send to Grave
 function c99950080.pgop(e,tp,eg,ep,ev,re,r,rp)
   local tc=e:GetLabelObject()
+  if not tc or not tc:IsLocation(LOCATION_REMOVED) or not tc:IsFaceup() then return end
   Duel.HintSelection(Group.FromCards(tc))
   local select=0
   Duel.Hint(HINT_SELECTMSG,tp,0)
@@ -303,7 +304,7 @@ function c99950080.pgop(e,tp,eg,ep,ev,re,r,rp)
     select=1
   end
   if select==0 then
-    Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)
     e1:SetType(EFFECT_TYPE_SINGLE)
@@ -322,7 +323,7 @@ function c99950080.stzcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SendtoGrave(e:GetHandler(),REASON_COST+REASON_DISCARD)
 end
 function c99950080.stzfilter(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and not c:IsForbidden()
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and not c:IsForbidden()
 end
 function c99950080.stztg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950080.stzfilter,tp,LOCATION_DECK,0,1,nil)
@@ -335,7 +336,7 @@ function c99950080.stzop(e,tp,eg,ep,ev,re,r,rp)
   local g=Duel.SelectMatchingCard(tp,c99950080.stzfilter,tp,LOCATION_DECK,0,1,1,nil)
   local tc=g:GetFirst()
   if tc then
-    Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
     --Continuous Spell
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)

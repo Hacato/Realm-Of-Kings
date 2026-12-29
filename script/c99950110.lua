@@ -7,7 +7,7 @@ function c99950110.initial_effect(c)
   e1:SetCategory(CATEGORY_ATKCHANGE+CATEGORY_DRAW)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_BE_BATTLE_TARGET)
-  e1:SetCountLimit(1,99950110+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99950110,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99950110.negcon1)
   e1:SetTarget(c99950110.negtg1)
   e1:SetOperation(c99950110.negop1)
@@ -17,8 +17,8 @@ function c99950110.initial_effect(c)
   e2:SetDescription(aux.Stringid(99950110,1))
   e2:SetCategory(CATEGORY_DISABLE+CATEGORY_ATKCHANGE+CATEGORY_DRAW)
   e2:SetType(EFFECT_TYPE_ACTIVATE)
-  e2:SetCode(EVENT_BECOME_TARGET)
-  e2:SetCountLimit(1,99950110+EFFECT_COUNT_CODE_OATH)
+  e2:SetCode(EVENT_CHAINING)
+  e2:SetCountLimit(1,99950110,EFFECT_COUNT_CODE_OATH)
   e2:SetCondition(c99950110.negcon2)
   e2:SetTarget(c99950110.negtg2)
   e2:SetOperation(c99950110.negop2)
@@ -26,7 +26,7 @@ function c99950110.initial_effect(c)
 end
 --(1) Negate attack
 function c99950110.negconfilter(c,tp)
-  return c:IsLocation(LOCATION_MZONE) and c:IsControler(tp) and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsLocation(LOCATION_MZONE) and c:IsControler(tp) and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 function c99950110.negcon1(e,tp,eg,ep,ev,re,r,rp)
   return eg:IsExists(c99950110.negconfilter,1,nil,tp)
@@ -36,7 +36,7 @@ function c99950110.negtg1(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99950110.atkfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81
 end
 function c99950110.negop1(e,tp,eg,ep,ev,re,r,rp)
   Duel.NegateAttack()
@@ -66,7 +66,7 @@ function c99950110.negop1(e,tp,eg,ep,ev,re,r,rp)
 end
 --(1.1) Draw
 function c99950110.drfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 function c99950110.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -76,13 +76,14 @@ function c99950110.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99950110.drop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_CARD,0,99950110)
-  local p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)
+  local p=tp
   local d=Duel.GetMatchingGroupCount(c99950110.drfilter,tp,LOCATION_MZONE,0,nil)
   Duel.Draw(p,d,REASON_EFFECT)
 end
 --(2) Negate effect
 function c99950110.negcon2(e,tp,eg,ep,ev,re,r,rp)
-  return rp~=tp and eg:IsExists(c99950110.negconfilter,1,nil,tp)
+  local g=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)
+  return rp~=tp and g and g:IsExists(c99950110.negconfilter,1,nil,tp) and Duel.IsChainDisablable(ev)
 end
 function c99950110.negtg2(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -90,7 +91,7 @@ function c99950110.negtg2(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
 end
 function c99950110.negop2(e,tp,eg,ep,ev,re,r,rp)
-  Duel.NegateActivation(ev)
+  Duel.NegateEffect(ev)
   Duel.BreakEffect()
   if Duel.IsExistingTarget(Card.IsFaceup,tp,0,LOCATION_MZONE,1,nil) 
   and Duel.IsExistingMatchingCard(c99950110.atkfilter,tp,LOCATION_SZONE,0,1,nil) then

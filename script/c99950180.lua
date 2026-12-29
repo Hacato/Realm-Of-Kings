@@ -36,7 +36,7 @@ function c99950180.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SendtoGrave(c,REASON_COST+REASON_DISCARD)
 end
 function c99950180.spfilter(c,e,tp)
-  return c:IsSetCard(0x995) and c:GetLevel()==5 and c:IsCanBeSpecialSummoned(e,0,tp,true,false)
+  return c:IsSetCard(0x995) and c:IsType(TYPE_RITUAL) and c:GetLevel()==5 and c:IsCanBeSpecialSummoned(e,0,tp,true,false)
 end
 function c99950180.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0

@@ -60,23 +60,19 @@ function c99950140.tgop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Place in S/T Zone
 function c99950140.stzfilter(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 and not c:IsForbidden()
+  return c:IsSetCard(0x995) and c:GetOriginalLevel()==5 and (c:GetOriginalType()&0x81)==0x81 and not c:IsForbidden()
 end
-function c99950140.stztg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if chk==0 then return Duel.IsExistingTarget(c99950140.stzfilter,tp,LOCATION_GRAVE,0,1,nil)
-  and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 end
-  Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
-  local g=Duel.SelectTarget(tp,c99950140.stzfilter,tp,LOCATION_GRAVE,0,1,1,nil)
-  Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,g,1,0,0)
+function c99950140.stztg(e,tp,eg,ep,ev,re,r,rp,chk)
+  if chk==0 then return Duel.IsExistingMatchingCard(c99950140.stzfilter,tp,LOCATION_GRAVE,0,1,nil) and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 end
 end
 function c99950140.stzop(e,tp,eg,ep,ev,re,r,rp)
   local ft=Duel.GetLocationCount(tp,LOCATION_SZONE)
   if not e:GetHandler():IsRelateToEffect(e) or ft<=0 then return end
-  local tc=Duel.GetFirstTarget()
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
+  local tc=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99950140.stzfilter),tp,LOCATION_GRAVE,0,1,1,nil):GetFirst()
   if tc then
     --Continuous Spell
-    Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)
     e1:SetType(EFFECT_TYPE_SINGLE)
@@ -89,7 +85,7 @@ function c99950140.stzop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(3) Destroy
 function c99950140.desconfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 and c:GetLevel()==5
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81 and c:GetOriginalLevel()==5
 end
 function c99950140.descon(e,tp,eg,ep,ev,re,r,rp)
   return Duel.IsExistingMatchingCard(c99950140.desconfilter,tp,LOCATION_SZONE,0,3,nil)

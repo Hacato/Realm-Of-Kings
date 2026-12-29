@@ -8,14 +8,14 @@ function c99950090.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99950090+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99950090,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99950090.atktg)
   e1:SetOperation(c99950090.atkop)
   c:RegisterEffect(e1)
 end
 --(1) Gain ATK
 function c99950090.atkfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 
 end
 function c99950090.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingTarget(c99950090.atkfilter,tp,LOCATION_MZONE,0,1,nil) end
@@ -52,5 +52,5 @@ end
 function c99950090.actcon(e)
   local tp=e:GetHandlerPlayer()
   local a=Duel.GetAttacker()
-  return a and a:IsSetCard(0x995) and bit.band(a:GetType(),0x81)==0x81 and a:IsControler(tp)
+  return a and a:IsSetCard(0x995) and (a:GetType()&0x81)==0x81 and a:IsControler(tp)
 end

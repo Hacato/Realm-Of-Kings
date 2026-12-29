@@ -80,7 +80,7 @@ end
 --Ritual Condition
 function c99950190.filter(c,tp)
   return c:IsControler(tp) and c:IsLocation(LOCATION_GRAVE+LOCATION_SZONE) and c:IsSetCard(0x995)
-  and bit.band(c:GetOriginalType(),0x81)==0x81 and c:GetLevel()==5
+  and (c:GetOriginalType()&0x81)==0x81 and c:GetOriginalLevel()==5
 end
 function c99950190.ritual_custom_condition(c,mg,ft)
   local tp=c:GetControler()
@@ -90,8 +90,8 @@ function c99950190.ritual_custom_condition(c,mg,ft)
 end
 function c99950190.ritfilter1(c,lv,mg)
   local mg2=mg:Clone()
-  return c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81  
-  and c:GetLevel()==5 and c:IsAbleToDeck()
+  return c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81  
+  and c:GetOriginalLevel()==5 and c:IsAbleToDeck()
 end
 function c99950190.ritual_custom_operation(c,mg)
   local tp=c:GetControler()
@@ -103,7 +103,7 @@ function c99950190.ritual_custom_operation(c,mg)
 end
 --(1) Special Summon condition
 function c99950190.splimit(e,se,sp,st)
-  return e:GetHandler():IsLocation(LOCATION_HAND) and se:GetHandler():IsSetCard(0x995)
+  return se and e:GetHandler():IsLocation(LOCATION_HAND) and (st&SUMMON_TYPE_RITUAL)==SUMMON_TYPE_RITUAL and se:GetHandler():IsSetCard(0x995)
 end
 --(2) Gain ATK/DEF
 function c99950190.matcheck(e,c)
@@ -125,14 +125,15 @@ end
 function c99950190.bantg1(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
-  local g=Duel.GetMatchingGroup(c99950070.banfilter,tp,0,LOCATION_MZONE,nil)  
+  local g=Duel.GetMatchingGroup(c99950190.banfilter1,tp,0,LOCATION_MZONE,nil)  
   Duel.SetOperationInfo(0,CATEGORY_REMOVE,g,g:GetCount(),0,0)
   Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,g:GetCount()*500)
 end
 function c99950190.banop1(e,tp,eg,ep,ev,re,r,rp)
   local g=Duel.GetMatchingGroup(c99950190.banfilter1,tp,0,LOCATION_MZONE,nil)
-  if g:GetCount()>0 and Duel.Remove(g,POS_FACEUP,REASON_EFFECT)~=0 then
-    Duel.Damage(1-tp,g:GetCount()*500,REASON_EFFECT)
+  local ct=Duel.Remove(g,POS_FACEUP,REASON_EFFECT)
+  if ct>0 then
+    Duel.Damage(1-tp,ct*500,REASON_EFFECT)
   end
 end
 --(4) Unaffected
@@ -141,7 +142,7 @@ function c99950190.unfilter(e,re)
 end
 --(5) Inflict Damage
 function c99950190.damfilter(c,tp)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:IsControler(tp)
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and c:IsControler(tp)
 end
 function c99950190.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
   local g=eg:Filter(c99950190.damfilter,e:GetHandler(),tp)
@@ -179,7 +180,7 @@ function c99950190.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99950190.negop(e,tp,eg,ep,ev,re,r,rp)
   if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
-    Duel.Remove(eg,POS_FACEUP,REASON_EFFECT)
+    Duel.Remove(re:GetHandler(),POS_FACEUP,REASON_EFFECT)
   end
 end
 --(7) Place in S/T Zone
@@ -194,7 +195,7 @@ end
 function c99950190.stzop(e,tp,eg,ep,ev,re,r,rp)
  local c=e:GetHandler()
   if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
-  Duel.MoveToField(c,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+  if not Duel.MoveToField(c,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
   --Continuous Spell
   local e1=Effect.CreateEffect(e:GetHandler())
   e1:SetCode(EFFECT_CHANGE_TYPE)
@@ -207,7 +208,7 @@ function c99950190.stzop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(8) Banish 2
 function c99950190.banfilter2(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:IsAbleToRemove()
+  return c:IsSetCard(0x995) and c:GetOriginalLevel()==5 and (c:GetType()&0x81)==0x81 and c:IsAbleToRemove()
 end
 function c99950190.bantg2(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950190.banfilter2,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil) end
@@ -242,6 +243,7 @@ end
 --(8.1) Place S/T Zone | Send to Grave
 function c99950190.pgop(e,tp,eg,ep,ev,re,r,rp)
   local tc=e:GetLabelObject()
+  if not tc or not tc:IsLocation(LOCATION_REMOVED) or not tc:IsFaceup() then return end
   Duel.HintSelection(Group.FromCards(tc))
   local select=0
   Duel.Hint(HINT_SELECTMSG,tp,0)
@@ -252,7 +254,7 @@ function c99950190.pgop(e,tp,eg,ep,ev,re,r,rp)
     select=1
   end
   if select==0 then
-    Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
     --Continuous Spell
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)

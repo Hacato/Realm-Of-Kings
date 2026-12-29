@@ -82,7 +82,7 @@ function c99950060.initial_effect(c)
 end
 --(1) Special Summon condition
 function c99950060.splimit(e,se,sp,st)
-  return se:GetHandler():IsSetCard(0x995)
+  return se and se:GetHandler():IsSetCard(0x995)
 end
 --(2) Gain ATK
 function c99950060.atkfilter(c)
@@ -122,7 +122,7 @@ function c99950060.payop(e,tp,eg,ep,ev,re,r,rp)
     Duel.PayLPCost(tp,300)
   else
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99950060,6))
-    Duel.Destroy(e:GetHandler(),REASON_COST)
+    Duel.Destroy(e:GetHandler(),REASON_EFFECT)
   end
 end
 --(5) To hand
@@ -195,7 +195,7 @@ function c99950060.banfilter(c)
   return c:IsFaceup() and c:IsAbleToRemove()
 end
 function c99950060.bantg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return true end
+  if chk==0 then return Duel.IsExistingTarget(c99950060.banfilter,tp,0,LOCATION_MZONE,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
   local g=Duel.SelectTarget(tp,c99950060.banfilter,tp,0,LOCATION_MZONE,1,1,nil)

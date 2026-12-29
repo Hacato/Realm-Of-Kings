@@ -14,7 +14,7 @@ function c99950160.initial_effect(c)
 end
 --(1) Activate
 function c99950160.acfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81 and c:IsAbleToDeck()
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81 and c:IsAbleToDeck()
 end
 function c99950160.actg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingTarget(c99950160.acfilter,tp,LOCATION_SZONE,0,1,nil) end
@@ -24,7 +24,7 @@ function c99950160.actg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   Duel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)
 end
 function c99950160.acop(e,tp,eg,ep,ev,re,r,rp)
-  if chk==0 then return e:GetHandler():IsRelateToEffect(e) end
+  if not e:GetHandler():IsRelateToEffect(e) then return end
   local c=e:GetHandler()
   local tc=Duel.GetFirstTarget()
   if tc:IsRelateToEffect(e) and Duel.SendtoDeck(tc,nil,2,REASON_EFFECT)~=0 then
@@ -254,7 +254,7 @@ end
 --(1.6) Kaname Madokami
 function c99950160.spfilter(c,e,tp)
   return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x995) and c:GetLevel()==5
-  and bit.band(c:GetType(),0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
+  and (c:GetType()&0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
 end
 function c99950160.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -273,7 +273,7 @@ function c99950160.spop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(1.7) Akuma Homura
 function c99950160.banfilter2(c)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:IsAbleToRemove()
+  return c:IsSetCard(0x995) and c:GetOriginalLevel()==5 and (c:GetType()&0x81)==0x81 and c:IsAbleToRemove()
 end
 function c99950160.bantg2(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99950160.banfilter2,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil) end
@@ -308,6 +308,7 @@ end
 --Place S/T Zone | Send to Grave
 function c99950160.pgop(e,tp,eg,ep,ev,re,r,rp)
   local tc=e:GetLabelObject()
+  if not tc or not tc:IsLocation(LOCATION_REMOVED) or not tc:IsFaceup() then return end
   Duel.HintSelection(Group.FromCards(tc))
   local select=0
   Duel.Hint(HINT_SELECTMSG,tp,0)
@@ -318,7 +319,7 @@ function c99950160.pgop(e,tp,eg,ep,ev,re,r,rp)
     select=1
   end
   if select==0 then
-    Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+    if not Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
     --Continuous Spell
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetCode(EFFECT_CHANGE_TYPE)
@@ -334,13 +335,13 @@ function c99950160.pgop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(1.8) Draw
 function c99950160.drconfilter(c,tp)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:GetSummonPlayer()==tp
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and c:GetSummonPlayer()==tp
 end
 function c99950160.drcon(e,tp,eg,ep,ev,re,r,rp)
   return eg:IsExists(c99950160.drconfilter,1,nil,tp)
 end
 function c99950160.drfilter(c)
-  return c:IsFaceup() and c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81
+  return c:IsFaceup() and c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81
 end
 function c99950160.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
   local ct=Duel.GetMatchingGroupCount(c99950160.drfilter,tp,LOCATION_MZONE,0,nil)
@@ -361,13 +362,13 @@ end
 function c99950160.recfilter2(c,tp)
   local pl=c:GetPreviousLocation()
   return c:IsPreviousSetCard(0x995) and c:GetPreviousControler()==tp 
-  and ((c:IsType(TYPE_MONSTER) and pl==LOCATION_MZONE) or (c:IsLevelAbove(1) and pl==LOCATION_SZONE))
+  and (pl==LOCATION_MZONE or (pl==LOCATION_SZONE and c:GetOriginalType()&TYPE_MONSTER~=0))
 end
 function c99950160.reccon2(e,tp,eg,ep,ev,re,r,rp)
   return eg:IsExists(c99950160.recfilter2,1,nil,tp)
 end
 function c99950160.rectg2(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return e:GetHandler():IsRelateToEffect(e) end
+  if chk==0 then return true end
   Duel.SetTargetPlayer(tp)
   Duel.SetTargetParam(500)
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())

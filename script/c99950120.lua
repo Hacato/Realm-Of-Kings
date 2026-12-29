@@ -7,7 +7,7 @@ function c99950120.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_DESTROY)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99950120+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99950120,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99950120.spcon)
   e1:SetTarget(c99950120.sptg)
   e1:SetOperation(c99950120.spop)
@@ -18,7 +18,7 @@ function c99950120.spcon(e,tp,eg,ep,ev,re,r,rp)
   return Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)>Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)
 end
 function c99950120.spfilter(c,e,tp)
-  return c:IsSetCard(0x995) and bit.band(c:GetType(),0x81)==0x81 and c:GetLevel()==5 and c:IsCanBeSpecialSummoned(e,0,tp,true,true,POS_FACEUP)
+  return c:IsSetCard(0x995) and (c:GetType()&0x81)==0x81 and c:GetLevel()==5 and c:IsCanBeSpecialSummoned(e,0,tp,true,true,POS_FACEUP)
 end
 function c99950120.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -29,7 +29,7 @@ function c99950120.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,g:GetCount(),0,0)
 end
 function c99950120.desfilter(c)
-  return bit.band(c:GetSummonType(),SUMMON_TYPE_SPECIAL)==SUMMON_TYPE_SPECIAL
+  return (c:GetSummonType()&SUMMON_TYPE_SPECIAL)==SUMMON_TYPE_SPECIAL
 end
 function c99950120.spop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
@@ -41,9 +41,11 @@ function c99950120.spop(e,tp,eg,ep,ev,re,r,rp)
   local ct2=math.min(ft,ct1)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
   local g1=Duel.SelectMatchingCard(tp,c99950120.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,ct2,nil,e,tp)
+  local summoned=0
   if g1:GetCount()>0 then
     for tc in aux.Next(g1) do
-      Duel.SpecialSummonStep(tc,0,tp,tp,true,true,POS_FACEUP)
+      if Duel.SpecialSummonStep(tc,0,tp,tp,true,true,POS_FACEUP) then
+      summoned=summoned+1
       local e1=Effect.CreateEffect(c)
       e1:SetType(EFFECT_TYPE_SINGLE)
       e1:SetCode(EFFECT_DISABLE)
@@ -59,11 +61,12 @@ function c99950120.spop(e,tp,eg,ep,ev,re,r,rp)
 	  e3:SetCode(EFFECT_CANNOT_ATTACK_ANNOUNCE)
 	  e3:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
 	  tc:RegisterEffect(e3)
+      end
     end
     Duel.SpecialSummonComplete()
   end
   local g2=Duel.GetMatchingGroup(c99950120.desfilter,tp,0,LOCATION_MZONE,nil)
-  if g2:GetCount()>0 then
+  if summoned>0 and g2:GetCount()>0 then
   	Duel.BreakEffect()
    	Duel.Destroy(g2,REASON_EFFECT)
   end

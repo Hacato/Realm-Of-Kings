@@ -84,7 +84,7 @@ end
 --Ritual Condition
 function c99950070.filter(c,tp)
   return c:IsControler(tp) and c:IsLocation(LOCATION_GRAVE+LOCATION_SZONE) and c:IsSetCard(0x995)
-  and bit.band(c:GetOriginalType(),0x81)==0x81 and c:GetLevel()==5
+  and (c:GetOriginalType()&0x81)==0x81 and c:GetOriginalLevel()==5
 end
 function c99950070.ritual_custom_condition(c,mg,ft)
   local tp=c:GetControler()
@@ -94,8 +94,8 @@ function c99950070.ritual_custom_condition(c,mg,ft)
 end
 function c99950070.ritfilter1(c,lv,mg)
   local mg2=mg:Clone()
-  return c:IsSetCard(0x995) and bit.band(c:GetOriginalType(),0x81)==0x81  
-  and c:GetLevel()==5 and c:IsAbleToDeck()
+  return c:IsSetCard(0x995) and (c:GetOriginalType()&0x81)==0x81  
+  and c:GetOriginalLevel()==5 and c:IsAbleToDeck()
 end
 function c99950070.ritual_custom_operation(c,mg)
   local tp=c:GetControler()
@@ -107,7 +107,7 @@ function c99950070.ritual_custom_operation(c,mg)
 end
 --(1) Special Summon condition
 function c99950070.splimit(e,se,sp,st)
-  return e:GetHandler():IsLocation(LOCATION_HAND) and se:GetHandler():IsSetCard(0x995)
+  return se and e:GetHandler():IsLocation(LOCATION_HAND) and (st&SUMMON_TYPE_RITUAL)==SUMMON_TYPE_RITUAL and se:GetHandler():IsSetCard(0x995)
 end
 --(2) Gain ATK/DEF
 function c99950070.matcheck(e,c)
@@ -135,8 +135,9 @@ function c99950070.bantg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99950070.banop(e,tp,eg,ep,ev,re,r,rp)
   local g=Duel.GetMatchingGroup(c99950070.banfilter,tp,0,LOCATION_MZONE,nil)
-  if g:GetCount()>0 and Duel.Remove(g,POS_FACEUP,REASON_EFFECT)~=0 then
-    Duel.Recover(tp,g:GetCount()*500,REASON_EFFECT)
+  local ct=Duel.Remove(g,POS_FACEUP,REASON_EFFECT)
+  if ct>0 then
+    Duel.Recover(tp,ct*500,REASON_EFFECT)
   end
 end
 --(4) Unaffected
@@ -175,7 +176,7 @@ function c99950070.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99950070.negop(e,tp,eg,ep,ev,re,r,rp)
   if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
-    Duel.Remove(eg,POS_FACEUP,REASON_EFFECT)
+    Duel.Remove(re:GetHandler(),POS_FACEUP,REASON_EFFECT)
   end
 end
 --Place in S/T Zone
@@ -191,7 +192,7 @@ end
 function c99950070.stzop(e,tp,eg,ep,ev,re,r,rp)
  local c=e:GetHandler()
   if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
-  Duel.MoveToField(c,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
+  if not Duel.MoveToField(c,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then return end
   --Continuous Spell
   local e1=Effect.CreateEffect(e:GetHandler())
   e1:SetCode(EFFECT_CHANGE_TYPE)
@@ -204,8 +205,8 @@ function c99950070.stzop(e,tp,eg,ep,ev,re,r,rp)
 end
 --(8) Special Summon
 function c99950070.spfilter(c,e,tp)
-  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x995) and c:GetLevel()==5
-  and bit.band(c:GetType(),0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
+  return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x995) and c:GetOriginalLevel()==5
+  and (c:GetType()&0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
 end
 function c99950070.spcon(e,tp,eg,ep,ev,re,r,rp)
   return e:GetHandler():IsType(TYPE_SPELL+TYPE_CONTINUOUS) and not e:GetHandler():IsType(TYPE_EQUIP) 

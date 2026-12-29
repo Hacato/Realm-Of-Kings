@@ -8,7 +8,7 @@ function c99950210.initial_effect(c)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99950210+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99950210,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99950210.tdtg)
   e1:SetOperation(c99950210.tdop)
   c:RegisterEffect(e1)
@@ -27,8 +27,10 @@ function c99950210.tdtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function c99950210.tdop(e,tp,eg,ep,ev,re,r,rp)
   local tg=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
-  if not tg or tg:FilterCount(Card.IsRelateToEffect,nil,e)<2 then return end
-  Duel.SendtoDeck(tg,nil,0,REASON_EFFECT)
+  if not tg then return end
+  tg=tg:Filter(Card.IsRelateToEffect,nil,e)
+  if #tg<2 then return end
+  Duel.SendtoDeck(tg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
   local g=Duel.GetOperatedGroup()
   if g:IsExists(Card.IsLocation,1,nil,LOCATION_DECK) then Duel.ShuffleDeck(tp) end
   local ct1=g:FilterCount(Card.IsLocation,nil,LOCATION_DECK+LOCATION_EXTRA)

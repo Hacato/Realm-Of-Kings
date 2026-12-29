@@ -16,8 +16,7 @@ function c99950150.initial_effect(c)
   local e2=Effect.CreateEffect(c)
   e2:SetDescription(aux.Stringid(99950150,1))
   e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
-  e2:SetType(EFFECT_TYPE_QUICK_O)
-  e2:SetCode(EVENT_FREE_CHAIN)
+  e2:SetType(EFFECT_TYPE_IGNITION)
   e2:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
   e2:SetRange(LOCATION_GRAVE)
   e2:SetCountLimit(1)
@@ -30,9 +29,7 @@ function c99950150.initial_effect(c)
 end
 --(1) Destroy 1
 function c99950150.descon1(e,tp,eg,ep,ev,re,r,rp)
-  local tc=eg:GetFirst()
-  return tc:IsFaceup() and tc:IsSetCard(0x995) 
-  and tc:IsControler(tp) and bit.band(tc:GetOriginalType(),0x81)==0x81
+  return eg:IsExists(function(tc) return tc:IsFaceup() and tc:IsSetCard(0x995) and tc:IsLocation(LOCATION_SZONE) and (tc:GetOriginalType()&0x81)==0x81 end,1,nil)
 end
 function c99950150.destg1(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingMatchingCard(aux.TRUE,tp,0,LOCATION_MZONE,1,nil) end
@@ -59,7 +56,7 @@ function c99950150.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99950150.spfilter(c,e,tp)
   return c:IsType(TYPE_MONSTER) and c:IsSetCard(0x995) and c:GetLevel()==5
-  and bit.band(c:GetType(),0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
+  and (c:GetType()&0x81)==0x81 and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
 end
 function c99950150.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -92,7 +89,7 @@ function c99950150.spop(e,tp,eg,ep,ev,re,r,rp)
     --(2.1) Destroy 2
     local e4=Effect.CreateEffect(e:GetHandler())
     e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-    e4:SetRange(LOCATION_MZONE)
+    e4:SetReset(RESET_PHASE|PHASE_END)
     e4:SetCode(EVENT_PHASE+PHASE_END)
     e4:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
     e4:SetCountLimit(1)
