@@ -2,6 +2,8 @@
 
 **Creative cards. Playable duels. A community built around custom Yu-Gi-Oh!**
 
+[**Join the Realm of Kings Discord community**](https://discord.gg/PjdX272sPb)
+
 Realm of Kings is a fan-led custom-card development project for EDOPro. Our goal is to bring original concepts and fan-made archetypes to life, preserve the work of their creators, and make those cards available for players to explore and enjoy.
 
 ## What we stand for
