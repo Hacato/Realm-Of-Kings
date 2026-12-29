@@ -15,10 +15,9 @@ function s.initial_effect(c)
   local e2=Effect.CreateEffect(c)
   e2:SetDescription(aux.Stringid(id,0))
   e2:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
-  e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+  e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
   e2:SetCode(EVENT_TO_GRAVE)
   e2:SetProperty(EFFECT_FLAG_DELAY)
-  e2:SetCountLimit(1,id)
   e2:SetTarget(s.thtg)
   e2:SetOperation(s.thop)
   c:RegisterEffect(e2)
@@ -29,8 +28,7 @@ function s.initial_effect(c)
   e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e3:SetType(EFFECT_TYPE_IGNITION)
   e3:SetRange(LOCATION_MZONE)
-  e3:SetCountLimit(1,id+1)
-  e3:SetCondition(s.spcon)
+  e3:SetCountLimit(1)
   e3:SetTarget(s.sptg)
   e3:SetOperation(s.spop)
   c:RegisterEffect(e3)
@@ -39,6 +37,7 @@ function s.initial_effect(c)
   local e4=Effect.CreateEffect(c)
   e4:SetType(EFFECT_TYPE_XMATERIAL)
   e4:SetCode(EFFECT_UPDATE_RANK)
+  e4:SetCondition(function(e) return e:GetHandler():IsSetCard(0x993) end)
   e4:SetValue(s.rankval)
   c:RegisterEffect(e4)
 end
@@ -48,13 +47,7 @@ function s.hspcon(e,c)
   if c==nil then return true end
   local tp=c:GetControler()
   return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-    and (
-      Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE) >
-      Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)
-      or not Duel.IsExistingMatchingCard(function(c)
-          return c:IsSetCard(0x993) and c:IsType(TYPE_XYZ)
-        end,tp,LOCATION_MZONE,0,1,nil)
-    )
+    and Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE)>Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)
 end
 
 --(2) Search
@@ -64,14 +57,14 @@ end
 
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then
-    return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil)
+    return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK|LOCATION_GRAVE,0,1,nil)
   end
   Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end
 
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-  local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil)
+  local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK|LOCATION_GRAVE,0,1,1,nil)
   if #g>0 then
     Duel.SendtoHand(g,nil,REASON_EFFECT)
     Duel.ConfirmCards(1-tp,g)
@@ -87,7 +80,7 @@ end
 
 function s.spfilter(c,e,tp,mc)
   return c:IsSetCard(0x993) and c:IsType(TYPE_XYZ)
-    and mc:IsCanBeXyzMaterial(c)
+    and mc:IsCanBeXyzMaterial(c,tp) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_XYZ,tp,false,false) and Duel.GetLocationCountFromEx(tp,tp,mc,c)>0
 end
 
 function s.matfilter(c)
@@ -96,22 +89,15 @@ end
 
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then
-    return Duel.GetLocationCountFromEx(tp,tp,nil)>0
-      and Duel.IsExistingMatchingCard(s.matfilter,tp,LOCATION_MZONE,0,1,nil)
-      and Duel.IsExistingMatchingCard(function(c)
-          return c:IsSetCard(0x993) and c:IsType(TYPE_XYZ)
-        end,tp,LOCATION_EXTRA,0,1,nil)
+    return Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,e:GetHandler())
   end
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 end
 
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
-  if Duel.GetLocationCountFromEx(tp,tp,nil)<=0 then return end
-
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
-  local mg=Duel.SelectMatchingCard(tp,s.matfilter,tp,LOCATION_MZONE,0,1,1,nil)
-  local mc=mg:GetFirst()
-  if not mc then return end
+  local mc=e:GetHandler()
+  if not mc:IsRelateToEffect(e) or not mc:IsFaceup() then return end
+  local mg=Group.FromCards(mc)
 
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
   local sg=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,mc)
@@ -121,11 +107,10 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
   sc:SetMaterial(mg)
   Duel.Overlay(sc,mg)
 
-  Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)
-  sc:CompleteProcedure()
+  if Duel.SpecialSummon(sc,SUMMON_TYPE_XYZ,tp,tp,false,false,POS_FACEUP)>0 then sc:CompleteProcedure() end
 end
 
 --(4) Rank gain
 function s.rankval(e,c)
-  return Duel.GetFieldGroupCount(0,LOCATION_MZONE,LOCATION_MZONE)-1
+  return Duel.GetFieldGroupCount(0,LOCATION_MZONE,LOCATION_MZONE)
 end

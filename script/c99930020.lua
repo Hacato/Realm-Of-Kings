@@ -20,7 +20,7 @@ function s.initial_effect(c)
 	local e2=Effect.CreateEffect(c)
 	e2:SetCategory(CATEGORY_ATKCHANGE)
 	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
-	e2:SetCode(EVENT_ATTACK_ANNOUNCE)
+	e2:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
 	e2:SetOperation(s.atkop)
 	c:RegisterEffect(e2)
 
@@ -76,19 +76,15 @@ end
 
 --(3)
 function s.atchtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	local bc=c:GetBattleTarget()
-	if chk==0 then
-		return bc and bc:IsMonster() and bc:IsLocation(LOCATION_GRAVE)
-			and bc:IsCanBeXyzMaterial(c,tp,REASON_EFFECT)
-	end
-	Duel.SetTargetCard(bc)
+ local c=e:GetHandler()
+ local bc=c:GetBattleTarget()
+ if chk==0 then return bc and bc:IsLocation(LOCATION_GRAVE) and not bc:IsHasEffect(EFFECT_NECRO_VALLEY) end
 end
 
 function s.atchop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	if c:IsRelateToEffect(e) and tc and tc:IsRelateToEffect(e) then
+	local tc=c:GetBattleTarget()
+	if c:IsRelateToEffect(e) and tc and tc:IsLocation(LOCATION_GRAVE) and not tc:IsHasEffect(EFFECT_NECRO_VALLEY) then
 		Duel.Overlay(c,tc)
 	end
 end

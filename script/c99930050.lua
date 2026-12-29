@@ -33,34 +33,24 @@ function s.matfilter(c,e,tp,tc)
 end
 
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetFirstTarget()
-	if not (tc and tc:IsRelateToEffect(e) and tc:IsFaceup()) then return end
-
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
-	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.matfilter),tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil,e,tp,tc)
-	local sc=g:GetFirst()
-	if not sc then return end
-
-	--Attach
-	if Duel.Overlay(tc,sc)~=0 then
-		local atk=math.floor(sc:GetAttack()/2)
-
-		--ATK gain
-		if atk>0 then
-			local e1=Effect.CreateEffect(e:GetHandler())
-			e1:SetType(EFFECT_TYPE_SINGLE)
-			e1:SetCode(EFFECT_UPDATE_ATTACK)
-			e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-			e1:SetValue(atk)
-			tc:RegisterEffect(e1)
-		end
-
-		--Rank gain (continuous scaling based on materials)
-		local e2=Effect.CreateEffect(e:GetHandler())
-		e2:SetType(EFFECT_TYPE_SINGLE)
-		e2:SetCode(EFFECT_UPDATE_RANK)
-		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-		e2:SetValue(function(e) return e:GetHandler():GetOverlayCount() end)
-		tc:RegisterEffect(e2)
-	end
+ local tc=Duel.GetFirstTarget()
+ if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() or tc:IsImmuneToEffect(e) then return end
+ local ee=Effect.CreateEffect(e:GetHandler())
+ ee:SetType(EFFECT_TYPE_SINGLE)
+ ee:SetCode(EFFECT_UPDATE_RANK)
+ ee:SetValue(tc:GetRank())
+ ee:SetReset(RESET_EVENT|RESETS_STANDARD)
+ tc:RegisterEffect(ee)
+ if not Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.matfilter),tp,LOCATION_DECK|LOCATION_GRAVE,0,1,nil,e,tp,tc) then return end
+ Duel.BreakEffect()
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
+ local ac=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.matfilter),tp,LOCATION_DECK|LOCATION_GRAVE,0,1,1,nil,e,tp,tc):GetFirst()
+ if not ac then return end
+ local atk=math.max(0,ac:GetAttack())
+ Duel.Overlay(tc,ac,true)
+ if ac:GetOverlayTarget()==tc then
+  local e1=Effect.CreateEffect(e:GetHandler())
+  e1:SetType(EFFECT_TYPE_SINGLE);e1:SetCode(EFFECT_UPDATE_ATTACK);e1:SetValue(math.floor(atk/2))
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END);tc:RegisterEffect(e1)
+ end
 end

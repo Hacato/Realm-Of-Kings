@@ -7,8 +7,9 @@ function s.initial_effect(c)
   e1:SetDescription(aux.Stringid(id,0))
   e1:SetCategory(CATEGORY_DISABLE_SUMMON+CATEGORY_DESTROY+CATEGORY_DAMAGE)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
+  e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_SPSUMMON)
-  e1:SetCountLimit(1,id+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(s.negcon)
   e1:SetTarget(s.negtg)
   e1:SetOperation(s.negop)
@@ -27,7 +28,9 @@ end
 
 --Target
 function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.IsExistingMatchingCard(s.negfilter,tp,LOCATION_MZONE,0,1,nil) end
+  if chk==0 then return Duel.IsExistingTarget(s.negfilter,tp,LOCATION_MZONE,0,1,nil) end
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
+  Duel.SelectTarget(tp,s.negfilter,tp,LOCATION_MZONE,0,1,1,nil)
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
   Duel.SetOperationInfo(0,CATEGORY_DISABLE_SUMMON,eg,eg:GetCount(),0,0)
   Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,eg:GetCount(),0,0)
@@ -36,18 +39,14 @@ end
 
 --Operation
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetMatchingGroup(s.negfilter,tp,LOCATION_MZONE,0,nil)
-  if #g==0 then return end
-
-  -- Select 1 OTNN Xyz monster to detach
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVEXYZ)
-  local tc=g:Select(tp,1,1,nil):GetFirst()
+  local tc=Duel.GetFirstTarget()
+  if not tc or not tc:IsRelateToEffect(e) or tc:IsImmuneToEffect(e) or tc:GetOverlayCount()<2 then return end
 
   local og=tc:GetOverlayGroup()
   if #og==0 then return end
 
   -- Detach all materials
-  Duel.SendtoGrave(og,REASON_EFFECT)
+  if tc:RemoveOverlayCard(tp,#og,#og,REASON_EFFECT)<#og then return end
 
   -- Negate the Special Summon
   Duel.NegateSummon(eg)

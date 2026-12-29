@@ -3,7 +3,7 @@
 function c99930130.initial_effect(c)
   c:EnableReviveLimit()
   --Xyz Summon
-  aux.AddXyzProcedure(c,c99930130.xyzfilter,nil,99,c99930130.ovfilter,aux.Stringid(99930130,0))
+  Xyz.AddProcedure(c,aux.FALSE,1,2,c99930130.ovfilter,aux.Stringid(99930130,0))
   --Special Summon condition
   local e0=Effect.CreateEffect(c)
   e0:SetType(EFFECT_TYPE_SINGLE)
@@ -115,10 +115,10 @@ function c99930130.rkop1(e,tp,eg,ep,ev,re,r,rp)
 end
 --(2) Indes by effects
 function c99930130.indfilter(c)
-  return c:IsSetCard(0x993)
+  return c:IsSetCard(0x993) and c:IsMonster()
 end
 function c99930130.indcon(e,tp,eg,ep,ev,re,r,rp)
-  return e:GetHandler():GetOverlayGroup():Filter(c99930130.indfilter,nil)
+  return e:GetHandler():GetOverlayGroup():IsExists(c99930130.indfilter,1,nil)
 end
 --(3) Gain rank 2
 function c99930130.rkop2(e,tp,eg,ep,ev,re,r,rp)
@@ -133,7 +133,7 @@ function c99930130.rkop2(e,tp,eg,ep,ev,re,r,rp)
 end
 --(4) Double damage
 function c99930130.ddop(e,tp,eg,ep,ev,re,r,rp)
-  Duel.ChangeBattleDamage(ep,ev*2)
+  if ep~=tp then Duel.ChangeBattleDamage(ep,ev*2) end
 end
 --(5) Gain ATK
 function c99930130.atktg1(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -193,7 +193,7 @@ end
 function c99930130.negcon(e,tp,eg,ep,ev,re,r,rp)
   local loc=Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_LOCATION)
   local rc=re:GetHandler()
-  return bit.band(loc,LOCATION_MZONE)~=0 and rp~=tp and re:IsActiveType(TYPE_MONSTER)
+  return (loc&LOCATION_MZONE)~=0 and rp~=tp and re:IsActiveType(TYPE_MONSTER)
   and Duel.IsChainDisablable(ev) and not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED)
 end
 function c99930130.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -204,7 +204,7 @@ end
 function c99930130.negop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   local rc=re:GetHandler()
-  if Duel.NegateEffect(ev) and c:IsRelateToEffect(e) and rc:IsRelateToEffect(re) and c:IsType(TYPE_XYZ) then
+  if Duel.NegateEffect(ev) and c:IsRelateToEffect(e) and rc:IsRelateToEffect(re) and rc:IsLocation(LOCATION_MZONE) and c:IsFaceup() and c:IsType(TYPE_XYZ) then
   	local og=rc:GetOverlayGroup()
     if og:GetCount()>0 then
       Duel.SendtoGrave(og,REASON_RULE)

@@ -11,9 +11,11 @@ function s.initial_effect(c)
 
 	--(1) Gain Rank per material
 	local e1=Effect.CreateEffect(c)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_UPDATE_RANK)
-	e1:SetValue(function(e) return e:GetHandler():GetOverlayCount() end)
+	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
+	e1:SetCode(EVENT_PHASE+PHASE_STANDBY)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetCountLimit(1)
+	e1:SetOperation(s.rankup)
 	c:RegisterEffect(e1)
 
 	--(2) ATK gain on attack
@@ -27,7 +29,7 @@ function s.initial_effect(c)
 	--(3) Attach destroyed monster
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,0))
-	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
 	e3:SetCode(EVENT_BATTLE_DESTROYING)
 	e3:SetCondition(aux.bdocon)
 	e3:SetTarget(s.atchtg)
@@ -49,12 +51,11 @@ function s.initial_effect(c)
 
 	--(5) Continuous extra attack
 	local e5=Effect.CreateEffect(c)
-	e5:SetType(EFFECT_TYPE_SINGLE)
-	e5:SetCode(EFFECT_EXTRA_ATTACK)
-	e5:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
-	e5:SetRange(LOCATION_MZONE)
-	e5:SetCondition(s.extracon)
-	e5:SetValue(1)
+	e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e5:SetCode(EVENT_BATTLE_DESTROYING)
+	e5:SetCondition(aux.bdocon)
+	e5:SetCountLimit(1)
+	e5:SetOperation(function(e,tp) if e:GetHandler():IsRelateToBattle() then Duel.ChainAttack() end end)
 	c:RegisterEffect(e5)
 end
 
@@ -66,36 +67,29 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
-		e1:SetValue(c:GetRank()*500)
+		e1:SetValue(c:GetRank()*100)
 		c:RegisterEffect(e1)
 	end
 end
 
 --(3) Attach destroyed monster
 function s.atchtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	local bc=c:GetBattleTarget()
-	if chk==0 then
-		return bc and bc:IsMonster() and bc:IsLocation(LOCATION_GRAVE)
-			and bc:IsCanBeXyzMaterial(c,tp,REASON_EFFECT)
-	end
-	Duel.SetTargetCard(bc)
+ local c=e:GetHandler()
+ local bc=c:GetBattleTarget()
+ if chk==0 then return bc and bc:IsLocation(LOCATION_GRAVE) and not bc:IsHasEffect(EFFECT_NECRO_VALLEY) end
 end
 
 function s.atchop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	if c:IsRelateToEffect(e) and tc and tc:IsRelateToEffect(e) then
+	local tc=c:GetBattleTarget()
+	if c:IsRelateToEffect(e) and tc and tc:IsLocation(LOCATION_GRAVE) and not tc:IsHasEffect(EFFECT_NECRO_VALLEY) then
 		Duel.Overlay(c,tc)
 	end
 end
 
 --(4) Negate targeting Xyz monsters
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)
-	if rp==tp or not Duel.IsChainNegatable(ev) then return false end
-	if not re:IsHasProperty(EFFECT_FLAG_CARD_TARGET) then return false end
-	local g=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)
-	return g and g:IsExists(function(c) return c:IsControler(tp) and c:IsType(TYPE_XYZ) end,1,nil)
+	return rp~=tp and re:IsActiveType(TYPE_MONSTER) and Duel.IsChainNegatable(ev)
 end
 
 function s.negcost(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -106,7 +100,7 @@ end
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if Duel.NegateActivation(ev) and c:IsFaceup() then
-		local atk=c:GetAttack()
+		local atk=re:GetHandler():GetBaseAttack()
 		if atk>0 then
 			local e1=Effect.CreateEffect(c)
 			e1:SetType(EFFECT_TYPE_SINGLE)
@@ -129,4 +123,14 @@ function s.extracon(e)
 	end
 	-- Must have destroyed a monster by battle this turn
 	return c:GetBattledGroupCount()>0
+end
+function s.rankup(e,tp)
+ local c=e:GetHandler()
+ if not c:IsFaceup() or not c:IsRelateToEffect(e) then return end
+ local ee=Effect.CreateEffect(c)
+ ee:SetType(EFFECT_TYPE_SINGLE)
+ ee:SetCode(EFFECT_UPDATE_RANK)
+ ee:SetValue(1)
+ ee:SetReset(RESET_EVENT|RESETS_STANDARD)
+ c:RegisterEffect(ee)
 end

@@ -9,7 +9,9 @@ function s.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetCode(EVENT_FREE_CHAIN)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
-  e1:SetCountLimit(1,id+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
+  e1:SetCondition(s.descon)
+  e1:SetCost(s.descost)
   e1:SetTarget(s.destg)
   e1:SetOperation(s.desop)
   c:RegisterEffect(e1)
@@ -38,7 +40,7 @@ end
 -- Store the turn sent to GY
 function s.regturn(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  c:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,Duel.GetCurrentPhase())
+  c:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,Duel.GetTurnCount())
   
 end
 
@@ -52,27 +54,15 @@ end
 
 --(1) Destroy / Rank Boost
 function s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  local g=Duel.GetMatchingGroup(s.otnnfilter,tp,LOCATION_MZONE,0,nil)
-  if chk==0 then return #g>0 and Duel.IsExistingMatchingCard(s.desfilter,tp,0,LOCATION_ONFIELD,1,nil) end
-  Duel.SetOperationInfo(0,CATEGORY_DESTROY,nil,1,0,0)
+  if chk==0 then return Duel.IsExistingTarget(s.desfilter,tp,0,LOCATION_ONFIELD,1,nil) end
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+  local g=Duel.SelectTarget(tp,s.desfilter,tp,0,LOCATION_ONFIELD,1,e:GetLabel(),nil)
+  Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)
 end
 
 function s.desop(e,tp,eg,ep,ev,re,r,rp)
-  local g=Duel.GetMatchingGroup(s.otnnfilter,tp,LOCATION_MZONE,0,nil)
-  if #g==0 then return end
-  local total=0
-  -- Detach materials
-  for tc in aux.Next(g) do
-    local ct=tc:GetOverlayCount()
-    if ct>0 then
-      local mat=tc:RemoveOverlayCard(tp,1,ct,REASON_EFFECT)
-      total=total+mat
-    end
-  end
-  if total==0 then return end
-  -- Target and destroy up to total cards
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-  local dg=Duel.SelectMatchingCard(tp,s.desfilter,tp,0,LOCATION_ONFIELD,1,total,nil)
+  local total=e:GetLabel()
+  local dg=Duel.GetTargetCards(e)
   if #dg>0 and Duel.Destroy(dg,REASON_EFFECT)~=0 then
     -- Boost Rank for all OTNN Xyz
     local og=Duel.GetMatchingGroup(s.otnnfilter,tp,LOCATION_MZONE,0,nil)
@@ -91,7 +81,7 @@ end
 function s.indcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
   -- Cannot activate during the turn it was sent to the GY
-  return Duel.GetTurnCount()~=c:GetTurnID()
+  return not c:HasFlagEffect(id) or Duel.GetTurnCount()~=c:GetFlagEffectLabel(id)
 end
 
 function s.indop(e,tp,eg,ep,ev,re,r,rp)
@@ -116,4 +106,15 @@ function s.indop(e,tp,eg,ep,ev,re,r,rp)
     e3:SetValue(function(e,re,rp) return rp~=e:GetOwnerPlayer() end)
     tc:RegisterEffect(e3)
   end
+end
+function s.descon(e,tp)
+ return not Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and not c:IsSetCard(0x993) end,tp,LOCATION_MZONE,0,1,nil)
+end
+function s.descost(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.CheckRemoveOverlayCard(tp,1,0,1,REASON_COST) end
+ local mats=Duel.GetMatchingGroup(Card.IsType,tp,LOCATION_MZONE,0,nil,TYPE_XYZ)
+ local total=0
+ for tc in aux.Next(mats) do total=total+tc:GetOverlayCount() end
+ local ct=Duel.RemoveOverlayCard(tp,1,0,1,total,REASON_COST)
+ e:SetLabel(ct)
 end

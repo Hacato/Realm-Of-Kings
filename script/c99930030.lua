@@ -17,7 +17,7 @@ function c99930030.initial_effect(c)
   e2:SetDescription(aux.Stringid(99930030,0))
   e2:SetCategory(CATEGORY_ATKCHANGE)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
-  e2:SetCode(EVENT_ATTACK_ANNOUNCE)
+  e2:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
   e2:SetOperation(c99930030.atkop)
   c:RegisterEffect(e2)
   --(3) If this card destroys a monster by battle: You can attach that monster to this card as material
@@ -44,7 +44,7 @@ function c99930030.initial_effect(c)
   e5:SetDescription(aux.Stringid(99930030,2))
   e5:SetCategory(CATEGORY_DESTROY)
   e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e5:SetCode(EVENT_BATTLE_CONFIRM)
+  e5:SetCode(EVENT_BATTLE_START)
   e5:SetCondition(c99930030.descon)
   e5:SetTarget(c99930030.destg)
   e5:SetOperation(c99930030.desop)
@@ -53,7 +53,7 @@ end
 
 --Xyz Summon
 function c99930030.xyzfilter(c,tp)
-  return c:IsRace(RACE_WARRIOR) and c:IsLevelAbove(1)
+  return c:IsRace(RACE_WARRIOR) and c:GetLevel()>0
 end
 function c99930030.xyzcheck(g,tp)
   local mg=g:Filter(function(c) return not c:IsHasEffect(511001175) end,nil)
@@ -115,7 +115,7 @@ function c99930030.drepval(e,c)
   return c99930030.drepfilter(c,e:GetHandlerPlayer())
 end
 function c99930030.drepop(e,tp,eg,ep,ev,re,r,rp)
-  local ct=Duel.GetFieldGroupCount(tp,0,LOCATION_MZONE+LOCATION_SZONE)
+  local ct=Duel.GetMatchingGroupCount(Card.IsFaceup,tp,0,LOCATION_ONFIELD,nil)
   if ct>0 then
     Duel.Damage(1-tp,ct*200,REASON_EFFECT)
   end
@@ -128,7 +128,7 @@ function c99930030.descon(e,tp,eg,ep,ev,re,r,rp)
   if not (c==Duel.GetAttacker() and bc) then return false end
   -- Check if has opponent's material
   local og=c:GetOverlayGroup()
-  return og:IsExists(Card.IsPreviousControler,1,nil,1-tp)
+  return og:IsExists(function(tc)return tc:GetOwner()==1-tp end,1,nil)
 end
 function c99930030.destg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then 
