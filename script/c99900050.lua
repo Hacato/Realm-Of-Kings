@@ -7,7 +7,6 @@ function c99900050.initial_effect(c)
   e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
   e1:SetType(EFFECT_TYPE_IGNITION)
   e1:SetRange(LOCATION_HAND)
-  e1:SetCountLimit(1)
   e1:SetTarget(c99900050.hsptg)
   e1:SetOperation(c99900050.hspop)
   c:RegisterEffect(e1)
@@ -16,7 +15,7 @@ function c99900050.initial_effect(c)
   e2:SetDescription(aux.Stringid(99900050,1))
   e2:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH+CATEGORY_DECKDES)
   e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-  e2:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DELAY)
+  e2:SetProperty(EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DELAY)
   e2:SetCode(EVENT_DISCARD)
   e2:SetCondition(c99900050.excacon)
   e2:SetTarget(c99900050.excatg)
@@ -65,25 +64,26 @@ function c99900050.hspop(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
     e1:SetCode(EFFECT_CANNOT_ATTACK)
-    e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END)
+    e1:SetReset(RESET_EVENT|RESETS_STANDARD+RESET_PHASE+PHASE_END)
     e:GetHandler():RegisterEffect(e1)
   end
 end
 --(2) Reveal
 function c99900050.excacon(e,tp,eg,ep,ev,re,r,rp)
-  return e:GetHandler():IsReason(REASON_EFFECT)
+  return e:GetHandler():IsReason(REASON_EFFECT) and e:GetHandler():IsReason(REASON_DISCARD)
 end
 function c99900050.excatg(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return Duel.IsPlayerCanDiscardDeck(tp,1) 
-  and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,LOCATION_DECK,0,1,nil) end
+  if chk==0 then return Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>0 end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99900050.excaop(e,tp,eg,ep,ev,re,r,rp)
-  if not Duel.IsPlayerCanDiscardDeck(tp,1) then return end
+  if Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)==0 then return end
   Duel.ConfirmDecktop(tp,1)
   local g=Duel.GetDecktopGroup(tp,1)
   local tc=g:GetFirst()
-  if tc:IsSetCard(0x990) and tc:IsAbleToHand() then
+  if not tc then return end
+  if tc:IsSetCard(0x990) then
+    if not tc:IsAbleToHand() then return end
     Duel.DisableShuffleCheck()
     Duel.SendtoHand(tc,nil,REASON_EFFECT)
     Duel.ShuffleHand(tp)
@@ -95,7 +95,7 @@ end
 --(3) Inflict damage
 function c99900050.damcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return  re:IsHasType(EFFECT_TYPE_ACTIVATE) and ep~=tp and c:GetFlagEffect(1)>0
+  return re and re:IsHasType(EFFECT_TYPE_ACTIVATE) and ep~=tp and c:GetFlagEffect(1)>0
 end
 function c99900050.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return true end
@@ -111,7 +111,8 @@ end
 --(4) Effect gain
 function c99900050.efgcon(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  return r==REASON_LINK and c:GetReasonCard():IsSetCard(0x990)
+  local rc=c:GetReasonCard()
+  return c:IsPreviousLocation(LOCATION_MZONE) and (r&REASON_LINK)~=0 and rc and rc:IsType(TYPE_LINK) and rc:IsSetCard(0x990)
 end
 function c99900050.efgop(e,tp,eg,ep,ev,re,r,rp)
   if Duel.GetFlagEffect(tp,99900050)~=0 then return end
@@ -129,17 +130,17 @@ function c99900050.efgop(e,tp,eg,ep,ev,re,r,rp)
   e1:SetCondition(c99900050.descon)
   e1:SetTarget(c99900050.destg)
   e1:SetOperation(c99900050.desop)
-  e1:SetReset(RESET_EVENT+0x1fe0000)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
   rc:RegisterEffect(e1,true)
   if not rc:IsType(TYPE_EFFECT) then
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_ADD_TYPE)
     e2:SetValue(TYPE_EFFECT)
-    e2:SetReset(RESET_EVENT+0x1fe0000)
+    e2:SetReset(RESET_EVENT|RESETS_STANDARD)
     rc:RegisterEffect(e2,true)
   end
-  rc:RegisterFlagEffect(0,RESET_EVENT+0x1fe0000,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(99900050,4))
+  rc:RegisterFlagEffect(0,RESET_EVENT|RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(99900050,4))
   Duel.RegisterFlagEffect(tp,99900050,RESET_PHASE+PHASE_END,0,1)
 end
 --(4.1) Destroy
@@ -155,7 +156,7 @@ function c99900050.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99900050.desop(e,tp,eg,ep,ev,re,r,rp)
   local tc=eg:GetFirst()
-  if tc:IsLocation(LOCATION_MZONE) and not tc:IsImmuneToEffect(e) then
+  if tc and tc:IsLocation(LOCATION_MZONE) and not tc:IsImmuneToEffect(e) then
    Duel.Destroy(tc,REASON_EFFECT)
   end
 end

@@ -70,7 +70,8 @@ function c99900010.matfilter(c,lc,sumtype,tp)
 end
 --(1) Return to Extra Deck
 function c99900010.redcon(e,tp,eg,ep,ev,re,r,rp)
-  return rp~=tp and e:GetHandler():GetPreviousControler()==tp
+  local c=e:GetHandler()
+  return rp==1-tp and c:GetOwner()==tp and c:GetPreviousControler()==tp and c:IsReason(REASON_BATTLE|REASON_EFFECT)
 end
 function c99900010.redtg(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return e:GetHandler():IsAbleToExtra() end
@@ -78,17 +79,17 @@ function c99900010.redtg(e,tp,eg,ep,ev,re,r,rp,chk)
   Duel.SetOperationInfo(0,CATEGORY_TODECK,e:GetHandler(),1,0,0)
 end
 function c99900010.redfilter(c)
-  return c:IsSetCard(0x990) and c:IsType(TYPE_MONSTER) and c:IsAbleToDeck()
+  return c:IsSetCard(0x990) and c:IsType(TYPE_MONSTER) and c:IsAbleToDeck() and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup())
 end
 function c99900010.redop(e,tp,eg,ep,ev,re,r,rp)
  local c=e:GetHandler()
-  if c:IsRelateToEffect(e) and Duel.SendtoDeck(c,nil,2,REASON_EFFECT)~=0 and c:IsLocation(LOCATION_EXTRA) 
+  if c:IsRelateToEffect(e) and Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)~=0 and c:IsLocation(LOCATION_EXTRA) 
   and Duel.IsExistingMatchingCard(c99900010.redfilter,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,nil) 
   and Duel.SelectYesNo(tp,aux.Stringid(99900010,1)) then
     Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(99900010,2))
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
   local g1=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(c99900010.redfilter),tp,LOCATION_GRAVE+LOCATION_REMOVED,0,1,3,nil)
-  Duel.SendtoDeck(g1,nil,2,REASON_EFFECT)
+  Duel.SendtoDeck(g1,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
   local g2=Duel.GetOperatedGroup()
   if g2:IsExists(Card.IsLocation,1,nil,LOCATION_DECK) then Duel.ShuffleDeck(tp) end
   local ct=g2:FilterCount(Card.IsLocation,nil,LOCATION_DECK+LOCATION_EXTRA)
@@ -106,6 +107,10 @@ function c99900010.copycost(e,tp,eg,ep,ev,re,r,rp,chk)
   if chk==0 then return Duel.IsExistingMatchingCard(c99900010.copycostfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,nil) and e:GetHandler():GetFlagEffect(99900010)==0 end
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
   local g=Duel.SelectMatchingCard(tp,c99900010.copycostfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,1,nil)
+  local c=e:GetHandler()
+  local prev=c:GetFlagEffectLabel(99900011)
+  if prev and prev>0 then c:ResetEffect(prev,RESET_COPY) end
+  c:ResetFlagEffect(99900011)
   Duel.Remove(g,POS_FACEUP,REASON_COST)
   e:SetLabel(g:GetFirst():GetOriginalCode())
   e:GetHandler():RegisterFlagEffect(99900010,RESET_CHAIN,0,1)
@@ -116,33 +121,9 @@ function c99900010.copytg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function c99900010.copyop(e,tp,eg,ep,ev,re,r,rp)
   local c=e:GetHandler()
-  local code=e:GetLabel()
-  if c:IsRelateToEffect(e) and c:IsFaceup() then
-    local cid=c:CopyEffect(code,RESET_EVENT+0x1fe0000)
-    Duel.RaiseEvent(c,EVENT_CUSTOM+99900010,e,0,tp,0,0)
-    --(2.1) Reset effect
-    local e1=Effect.CreateEffect(c)
-    e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-    e1:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
-    e1:SetCode(EVENT_CUSTOM+99900010)
-    e1:SetRange(LOCATION_MZONE)
-    e1:SetCountLimit(1)
-    e1:SetLabel(cid)
-    e1:SetCondition(c99900010.resetcon)
-    e1:SetOperation(c99900010.resetop)
-    c:RegisterEffect(e1)
-  end
-end
---(2.1) Reset effect
-function c99900010.resetcon(e,tp,eg,ep,ev,re,r,rp)
-  local c=e:GetHandler()
-  local rc=re:GetHandler()
-  return rc==c
-end
-function c99900010.resetop(e,tp,eg,ep,ev,re,r,rp)
-  local c=e:GetHandler()
-  local cid=e:GetLabel()
-  if cid~=0 then c:ResetEffect(cid,RESET_COPY) end
+  if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+  local cid=c:CopyEffect(e:GetLabel(),RESET_EVENT|RESETS_STANDARD)
+  if cid and cid>0 then c:RegisterFlagEffect(99900011,RESET_EVENT|RESETS_STANDARD,0,1,cid) end
 end
 --(3) Gain ATK
 function c99900010.atkcon(e)
@@ -166,7 +147,7 @@ function c99900010.ctgtg(e,c)
 end
 --(5) Draw
 function c99900010.drconfilter(c)
-  return c:IsSetCard(0x990) and c:IsPreviousLocation(LOCATION_HAND) and c:IsReason(REASON_EFFECT)
+  return c:IsSetCard(0x990) and c:IsPreviousLocation(LOCATION_HAND) and c:IsReason(REASON_EFFECT) and c:IsReason(REASON_DISCARD)
 end
 function c99900010.drcon(e,tp,eg,ep,ev,re,r,rp)
   local lg=e:GetHandler():GetLinkedGroup():Filter(c99900010.atkfilter,nil)

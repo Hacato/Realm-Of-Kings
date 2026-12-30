@@ -77,59 +77,37 @@ function c99900060.damfilter(c)
   return c:IsFaceup() and c:IsSetCard(0x990)
 end
 
+function c99900060.spgroup(e,tp)
+  local own=Duel.GetMatchingGroup(c99900060.damfilter,tp,LOCATION_MZONE,0,nil)
+  return Duel.GetMatchingGroup(function(c)
+    return c99900060.spfilter(c,e,tp) and not own:IsExists(Card.IsCode,1,nil,c:GetCode())
+  end,tp,LOCATION_DECK,0,nil)
+end
 function c99900060.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
-  local g1=Duel.GetMatchingGroup(c99900060.damfilter,tp,LOCATION_MZONE,0,nil)
-  local g2=Duel.GetMatchingGroup(c99900060.spfilter,tp,LOCATION_DECK,0,nil,e,tp)
-
-  -- Remove duplicates by code
-  if g1:GetCount()>0 and g2:GetCount()>0 then
-    for tc in aux.Next(g1) do
-      g2:DeleteGroup(Card.IsCode,tc:GetCode())
-    end
-  end
-
-  if chk==0 then 
-    return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil)
-       and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 
-       and g2:GetCount()>0 
-  end
-
-  Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
+  if chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil)
+    and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and #c99900060.spgroup(e,tp)>0 end
+  Duel.SetOperationInfo(0,CATEGORY_HANDES,nil,0,tp,1)
   Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
 end
-
 function c99900060.spop(e,tp,eg,ep,ev,re,r,rp)
   if not e:GetHandler():IsRelateToEffect(e) then return end
-
-  local g1=Duel.GetMatchingGroup(c99900060.damfilter,tp,LOCATION_MZONE,0,nil)
-  local g2=Duel.GetMatchingGroup(c99900060.spfilter,tp,LOCATION_DECK,0,nil,e,tp)
-
-  -- Remove duplicates
-  if g1:GetCount()>0 and g2:GetCount()>0 then
-    for tc in aux.Next(g1) do
-      g2:DeleteGroup(Card.IsCode,tc:GetCode())
-    end
-  end
-
-  if Duel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_COST+REASON_DISCARD)~=0 and g2:GetCount()>0 then
-    if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
-    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-    local sg=g2:Select(tp,1,1,nil)
-    local tc=sg:GetFirst()
-    if tc then
-      if Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP)~=0 then
-        local e1=Effect.CreateEffect(e:GetHandler())
-        e1:SetType(EFFECT_TYPE_SINGLE)
-        e1:SetCode(EFFECT_CANNOT_ATTACK)
-        e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-        tc:RegisterEffect(e1)
-        tc:RegisterFlagEffect(99900060,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(99900060,3))
-        Duel.SpecialSummonComplete()
-      end
-    end
+  if Duel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_EFFECT|REASON_DISCARD)==0 then return end
+  if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+  local g=c99900060.spgroup(e,tp)
+  if #g==0 then return end
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+  local tc=g:Select(tp,1,1,nil):GetFirst()
+  if tc and Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP) then
+    local e1=Effect.CreateEffect(e:GetHandler())
+    e1:SetType(EFFECT_TYPE_SINGLE)
+    e1:SetCode(EFFECT_CANNOT_ATTACK)
+    e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+    e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
+    tc:RegisterEffect(e1)
+    tc:RegisterFlagEffect(99900060,RESET_EVENT|RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(99900060,3))
+    Duel.SpecialSummonComplete()
   end
 end
-
 --(3) Search
 function c99900060.thfilter1(c)
   return c:IsSetCard(0xA90) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToHand()
@@ -173,3 +151,4 @@ function c99900060.thop2(e,tp,eg,ep,ev,re,r,rp)
     Duel.ConfirmCards(1-tp,e:GetHandler())
   end
 end
+

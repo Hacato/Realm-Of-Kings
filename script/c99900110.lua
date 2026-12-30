@@ -8,7 +8,7 @@ function c99900110.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99900110+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99900110,EFFECT_COUNT_CODE_OATH)
   e1:SetTarget(c99900110.eqtg)
   e1:SetOperation(c99900110.eqop)
   c:RegisterEffect(e1)
@@ -21,7 +21,8 @@ function c99900110.eqfilter2(c)
   return c:IsFaceup() and c:IsCode(99900010)
 end
 function c99900110.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-  if e:GetHandler():IsLocation(LOCATION_HAND) then v=1 else v=0 end
+  if chkc then return chkc:IsControler(1-tp) and chkc:IsLocation(LOCATION_MZONE) and c99900110.eqfilter1(chkc,tp) end
+  local v=e:GetHandler():IsLocation(LOCATION_HAND) and 1 or 0
   if chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,e:GetHandler())
   and Duel.GetLocationCount(tp,LOCATION_SZONE)>v and Duel.IsExistingTarget(c99900110.eqfilter1,tp,0,LOCATION_MZONE,1,nil,tp) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
@@ -37,17 +38,16 @@ function c99900110.eqop(e,tp,eg,ep,ev,re,r,rp)
     local g=Duel.SelectMatchingCard(tp,c99900110.eqfilter2,tp,LOCATION_MZONE,0,1,1,nil)
     local tc2=g:GetFirst()
     if not tc2 then return end
-    if tc1:IsRelateToEffect(e) and tc2 and tc2:IsLocation(LOCATION_MZONE) and tc2:IsFaceup() then
-      Duel.Equip(tp,tc1,tc2)
+    if tc1:IsRelateToEffect(e) and tc1:IsFaceup() and tc2 and tc2:IsLocation(LOCATION_MZONE) and tc2:IsFaceup() and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.Equip(tp,tc1,tc2) then
       local e1=Effect.CreateEffect(e:GetHandler())
       e1:SetType(EFFECT_TYPE_FIELD)
       e1:SetCode(EFFECT_CANNOT_SUMMON)
       e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-      e1:SetTargetRange(0,0x7f)
+      e1:SetTargetRange(0,1)
       e1:SetRange(LOCATION_SZONE)
       e1:SetTarget(c99900110.sumlimit)
       e1:SetLabel(tc1:GetCode())
-      e1:SetReset(RESET_EVENT+0x1fe0000)
+      e1:SetReset(RESET_EVENT|RESETS_STANDARD)
       tc1:RegisterEffect(e1)
       local e2=e1:Clone()
       e2:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
@@ -65,11 +65,9 @@ function c99900110.eqop(e,tp,eg,ep,ev,re,r,rp)
       e5:SetCode(EFFECT_EQUIP_LIMIT)
       e5:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
       e5:SetValue(c99900110.eqlimit2)
-      e5:SetReset(RESET_EVENT+0x1fe0000)
+      e5:SetReset(RESET_EVENT|RESETS_STANDARD)
       e5:SetLabelObject(tc2)
       tc1:RegisterEffect(e5)
-    else 
-      Duel.SendtoGrave(tc1,REASON_RULE)
     end
   end
 end
@@ -77,7 +75,7 @@ function c99900110.sumlimit(e,c)
   return c:IsCode(e:GetLabel())
 end
 function c99900110.aclimit(e,re,tp)
-  return re:GetHandler():IsCode(e:GetLabel()) and re:IsActiveType(TYPE_MONSTER) and not re:GetHandler():IsImmuneToEffect(e)
+  return re:GetHandler():IsCode(e:GetLabel()) and re:IsActiveType(TYPE_MONSTER)
 end
 function c99900110.eqlimit2(e,c)
   return c==e:GetLabelObject()

@@ -8,7 +8,7 @@ function c99900090.initial_effect(c)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
   e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99900090+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99900090,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99900090.drcon)
   e1:SetTarget(c99900090.drtg)
   e1:SetOperation(c99900090.drop)
@@ -36,7 +36,7 @@ function c99900090.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c99900090.drop(e,tp,eg,ep,ev,re,r,rp)
   local p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)
-  local ct=e:GetLabel()
+  local ct=Duel.IsExistingMatchingCard(c99900090.drfilter,tp,LOCATION_MZONE,0,1,nil) and 3 or 2
   if Duel.Draw(p,ct,REASON_EFFECT)==ct then
     Duel.ShuffleHand(p)
     Duel.BreakEffect()

@@ -6,9 +6,8 @@ function c99900080.initial_effect(c)
   e1:SetDescription(aux.Stringid(99900080,0))
   e1:SetCategory(CATEGORY_NEGATE+CATEGORY_DRAW)
   e1:SetType(EFFECT_TYPE_ACTIVATE)
-  e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
   e1:SetCode(EVENT_FREE_CHAIN)
-  e1:SetCountLimit(1,99900080+EFFECT_COUNT_CODE_OATH)
+  e1:SetCountLimit(1,99900080,EFFECT_COUNT_CODE_OATH)
   e1:SetCondition(c99900080.negcon)
   e1:SetTarget(c99900080.negtg)
   e1:SetOperation(c99900080.negop)
@@ -22,38 +21,40 @@ function c99900080.negcon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c99900080.negtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
   if chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,e:GetHandler()) 
-  and Duel.IsExistingMatchingCard(Card.IsNegatableMonster,tp,0,LOCATION_ONFIELD,1,nil) end
+  and Duel.IsExistingMatchingCard(Card.IsNegatable,tp,0,LOCATION_ONFIELD,1,nil) end
   Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 end
 function c99900080.negop(e,tp,eg,ep,ev,re,r,rp)
-  if Duel.DiscardHand(tp,nil,1,1,REASON_EFFECT+REASON_DISCARD)~=0 then
-    local g=Duel.GetMatchingGroup(Card.IsNegatableMonster,tp,0,LOCATION_ONFIELD,nil)
-    local tc=g:GetFirst()
-    local ct=0
-    while tc and tc:IsFaceup() and not tc:IsImmuneToEffect(e) do
+  if Duel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_EFFECT|REASON_DISCARD)==0 then return end
+  local g=Duel.GetMatchingGroup(Card.IsNegatable,tp,0,LOCATION_ONFIELD,nil):Filter(Card.IsCanBeDisabledByEffect,nil,e)
+  local ct=0
+  for tc in g:Iter() do
+    if tc:IsFaceup() and not tc:IsImmuneToEffect(e) then
+      local reset=RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END
+      local n=Duel.IsTurnPlayer(tp) and 2 or 1
       local e1=Effect.CreateEffect(e:GetHandler())
       e1:SetType(EFFECT_TYPE_SINGLE)
       e1:SetCode(EFFECT_DISABLE)
-      e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
+      e1:SetReset(reset,n)
       tc:RegisterEffect(e1)
-      local e2=Effect.CreateEffect(e:GetHandler())
-      e2:SetType(EFFECT_TYPE_SINGLE)
+      local e2=e1:Clone()
       e2:SetCode(EFFECT_DISABLE_EFFECT)
-      e2:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
       tc:RegisterEffect(e2)
       if tc:IsType(TYPE_TRAPMONSTER) then
-        local e3=Effect.CreateEffect(e:GetHandler())
-        e3:SetType(EFFECT_TYPE_SINGLE)
+        local e3=e1:Clone()
         e3:SetCode(EFFECT_DISABLE_TRAPMONSTER)
-        e3:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
         tc:RegisterEffect(e3)
       end
       ct=ct+1
-      tc=g:GetNext()
     end
-    if ct>0 and Duel.IsPlayerCanDraw(1-tp,ct) and Duel.SelectYesNo(1-tp,aux.Stringid(99900080,1)) then
-      Duel.Hint(HINT_OPSELECTED,tp,aux.Stringid(99900080,2))
-      Duel.Draw(1-tp,ct,REASON_EFFECT)
-    end
+  end
+  if ct==0 then return end
+  Duel.AdjustInstantly()
+  local nums={}
+  for n=1,ct do if Duel.IsPlayerCanDraw(1-tp,n) then nums[#nums+1]=n end end
+  if #nums>0 and Duel.SelectYesNo(1-tp,aux.Stringid(99900080,1)) then
+    Duel.BreakEffect()
+    local n=#nums==1 and nums[1] or Duel.AnnounceNumber(1-tp,table.unpack(nums))
+    Duel.Draw(1-tp,n,REASON_EFFECT)
   end
 end
