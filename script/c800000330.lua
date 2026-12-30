@@ -95,6 +95,13 @@ local function freezones(c,tp)
  for i=0,4 do if z&(1<<i)~=0 and Duel.CheckLocation(tp,LOCATION_MZONE,i) then res=res|(1<<i) end end
  return res
 end
+-- Union of unoccupied Main Monster Zones pointed to by our Wayfinder Links.
+local function rescuezones(tp)
+ local z=0
+ local g=Duel.GetMatchingGroup(function(c) return c:IsFaceup() and c:IsType(TYPE_LINK) and wf(c) end,tp,LOCATION_MZONE,0,nil)
+ for c in aux.Next(g) do z=z|freezones(c,tp) end
+ return z
+end
 local function linkedsp(c,e,tp,zone,onlywf)
  return c:IsFaceup() and c:IsMonster() and (not onlywf or wf(c)) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP,tp,zone)
 end
@@ -102,13 +109,13 @@ end
 local function mat(g,lc,sumtype,tp) return g:IsExists(Card.IsSetCard,1,nil,SET,lc,sumtype,tp) end
 local function con(e) return e:GetHandler():IsLinkSummoned() end
 local function sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
- local z=freezones(e:GetHandler(),tp)
+ local z=rescuezones(tp)
  if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_REMOVED) and linkedsp(chkc,e,tp,z,true) end
  if chk==0 then return z~=0 and Duel.IsExistingTarget(linkedsp,tp,LOCATION_REMOVED,0,1,nil,e,tp,z,true) end
  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON);Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,Duel.SelectTarget(tp,linkedsp,tp,LOCATION_REMOVED,0,1,1,nil,e,tp,z,true),1,0,0)
 end
 local function spop(e,tp)
- local tc=Duel.GetFirstTarget();local c=e:GetHandler();local z=freezones(c,tp)
+ local tc=Duel.GetFirstTarget();local c=e:GetHandler();local z=rescuezones(tp)
  if z~=0 and c:IsRelateToEffect(e) and tc and tc:IsRelateToEffect(e) and tc:IsFaceup() and Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP,z)>0 then disable(tc,c,false) end
 end
 local function movecon(e,tp) return Duel.GetTurnPlayer()~=tp and freezones(e:GetHandler(),tp)~=0 end
