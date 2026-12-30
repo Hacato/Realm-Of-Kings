@@ -18,6 +18,7 @@ function s.initial_effect(c)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetRange(LOCATION_GRAVE)
 	e3:SetCountLimit(1,id)
+	e3:SetCondition(s.spcon)
 	e3:SetCost(aux.bfgcost)
 	e3:SetTarget(s.target)
 	e3:SetOperation(s.operation)
@@ -37,6 +38,9 @@ function s.sumop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.extg(e,c)
 	return c:IsLevelAbove(10) and c:IsRace(RACE_DRAGON)
+end
+function s.spcon(e,tp)
+	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsRace,RACE_DRAGON),tp,LOCATION_MZONE,0,1,nil)
 end
 function s.filter(c,e,tp,attributes)
 	return c:IsRace(RACE_DRAGON) and c:IsLevel(10) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_DEFENSE)
