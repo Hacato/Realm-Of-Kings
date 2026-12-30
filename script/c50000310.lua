@@ -1,33 +1,32 @@
 --Makankosappo!
 local s,id=GetID()
 function s.initial_effect(c)
-	--Activate
-	local e1=Effect.CreateEffect(c)
-	e1:SetCategory(CATEGORY_DESTROY)
-	e1:SetType(EFFECT_TYPE_ACTIVATE)
-	e1:SetCode(EVENT_FREE_CHAIN)
-	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
-	e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
-	e1:SetTarget(s.target)
-	e1:SetOperation(s.operation)
-	c:RegisterEffect(e1)
+ local e=Effect.CreateEffect(c)
+ e:SetCategory(CATEGORY_DESTROY)
+ e:SetType(EFFECT_TYPE_ACTIVATE)
+ e:SetCode(EVENT_FREE_CHAIN)
+ e:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
+ e:SetTarget(s.target)
+ e:SetOperation(s.operation)
+ c:RegisterEffect(e)
+end
+s.listed_names={50000309}
+function s.filter(c)
+ return c:IsFaceup() and c:IsCode(50000309) and #c:GetColumnGroup()>0
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and chkc:IsCode(50000309) end
-	if chk==0 then return Duel.IsExistingTarget(Auxiliary.FaceupFilter(Card.IsCode,50000309),tp,LOCATION_MZONE,0,1,nil) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
-	Duel.SelectTarget(tp,aux.FilterFaceupFunction(Card.IsCode,50000309),tp,LOCATION_MZONE,0,1,1,nil)
+ if chkc then return chkc:IsLocation(LOCATION_MZONE) and s.filter(chkc) end
+ if chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+ local g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)
+ local cg=g:GetFirst():GetColumnGroup()
+ Duel.SetOperationInfo(0,CATEGORY_DESTROY,cg,#cg,0,0)
 end
-function s.desfilter(c,g)
-	return g:IsContains(c)
-end
-function s.operation(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToEffect(e) and tc:IsFaceup() then
-		local cg=tc:GetColumnGroup()
-		local g=Duel.GetMatchingGroup(s.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil,cg)
-		if #g>0 then
-			Duel.Destroy(g,REASON_EFFECT)
-		end
-	end
+function s.operation(e,tp)
+ local tc=Duel.GetFirstTarget()
+ if tc:IsRelateToEffect(e) and tc:IsFaceup() and tc:IsLocation(LOCATION_MZONE) then
+  local g=tc:GetColumnGroup()
+  if #g>0 then Duel.Destroy(g,REASON_EFFECT) end
+ end
 end
