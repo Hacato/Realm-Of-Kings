@@ -57,15 +57,16 @@ function c99890040.initial_effect(c)
 end
 c99890040.listed_names={99890050}
 --(1) Search
-function c99890040.thcostfiler(c)
+function c99890040.thcostfilter(c)
   return c:IsSetCard(0x989) and c:IsType(TYPE_MONSTER) and c:IsAbleToGraveAsCost()
 end
 function c99890040.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
   local c=e:GetHandler()
-  if chk==0 then return not c:IsPublic() and Duel.IsExistingMatchingCard(c99890040.thcostfilter,tp,LOCATION_HAND,0,1,e:GetHandler())
-  and Duel.IsExistingMatchingCard(c99890040.thcostfiler,tp,LOCATION_DECK,0,1,nil) end
+  if chk==0 then return not c:IsPublic()
+  and Duel.IsExistingMatchingCard(c99890040.thcostfilter,tp,LOCATION_DECK,0,1,nil) end
+  Duel.ConfirmCards(1-tp,c)
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-  local g=Duel.SelectMatchingCard(tp,c99890040.thcostfiler,tp,LOCATION_DECK,0,1,1,nil)
+  local g=Duel.SelectMatchingCard(tp,c99890040.thcostfilter,tp,LOCATION_DECK,0,1,1,nil)
   Duel.SendtoGrave(g,REASON_COST)
   Duel.ShuffleHand(tp)
 end
