@@ -43,7 +43,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Damage(p,dam,REASON_EFFECT)
 end
 function s.tg(e,c)
-	return c:IsFacedown()
+	return c:IsControler(e:GetHandlerPlayer()) and c:IsPosition(POS_FACEDOWN_DEFENSE)
 end
 function s.posfilter(c)
 	return not c:IsFacedown()
@@ -55,7 +55,7 @@ function s.postg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.posfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
 end
 function s.posop(e,tp,eg,ep,ev,re,r,rp)
-	local g=Duel.GetMatchingGroup(s.posfilter,tp,LOCATION_MZONE,LOCATION_MZONE,nil)
+	local g=Duel.GetMatchingGroup(s.posfilter,tp,LOCATION_MZONE,LOCATION_MZONE,nil):Filter(aux.NOT(Card.IsImmuneToEffect),nil,e)
 	if #g==0 then return end
 	local tc=g:GetFirst()
 	while tc do
@@ -63,7 +63,7 @@ function s.posop(e,tp,eg,ep,ev,re,r,rp)
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_CANNOT_CHANGE_POSITION)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,2)
+		e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2)
 		tc:RegisterEffect(e1)
 		tc=g:GetNext()
 	end

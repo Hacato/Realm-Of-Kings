@@ -41,7 +41,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.filter(c)
-	return c:IsFacedown() and c:GetSequence()<5
+	return c:IsPosition(POS_FACEDOWN_DEFENSE) and c:GetSequence()<5
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_MZONE,0,2,nil) end
@@ -54,9 +54,9 @@ end
 function s.condition(e,tp,eg,ep,ev,re,r,rp)
 	local a=Duel.GetAttacker()
 	local d=Duel.GetAttackTarget()
-	return (a:IsControler(tp) and a:IsDefensePos()) 
-		or (d and d:IsControler(tp) and d:IsDefensePos())
+	return ep==1-tp and ((a and a:IsControler(tp) and a:IsDefensePos())
+		or (d and d:IsControler(tp) and d:IsDefensePos()))
 end
 function s.operation2(e,tp,eg,ep,ev,re,r,rp)
-	Duel.ChangeBattleDamage(1-tp,ev*2)
+	Duel.ChangeBattleDamage(1-tp,Duel.GetBattleDamage(1-tp)*2)
 end

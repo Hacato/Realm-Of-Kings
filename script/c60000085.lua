@@ -13,7 +13,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 end
 function s.spfilter(c,e,tp,atk)
-	return c:GetDefense()<atk and c:IsSetCard(0x711) and (c:IsCanBeSpecialSummoned(e,0,tp,false,false) or c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE))
+	return c:GetDefense()<atk and c:IsMonster() and c:IsSetCard(0x711) and (c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) or c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE))
 end
 function s.filter(c,e,tp)
 	return c:IsFaceup() and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK,0,1,nil,e,tp,c:GetBaseAttack())
@@ -37,8 +37,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		local spos=0
 		if sc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) then spos=spos+POS_FACEUP_ATTACK end
 		if sc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE) then spos=spos+POS_FACEDOWN_DEFENSE end
-		Duel.SpecialSummon(sc,0,tp,tp,false,false,spos)
-		if sc:IsFacedown() then
+		if spos~=0 and Duel.SpecialSummon(sc,0,tp,tp,false,false,spos)>0 and sc:IsFacedown() then
 			Duel.ConfirmCards(1-tp,sc)
 		end
 	end
