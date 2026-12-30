@@ -23,14 +23,15 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)   
 end
 
+s.listed_names={50000353}
 function s.indct(e,re,r,rp)
-	if bit.band(r,REASON_BATTLE+REASON_EFFECT)~=0 then
+	if (r&REASON_BATTLE)~=0 then
 		return 1
 	else return 0 end
 end
 
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)
-	return not Duel.GetAttacker():IsControler(tp)
+	return Duel.GetAttacker() and Duel.GetAttacker():IsControler(1-tp)
 end
 function s.costfilter(c)
 	return c:IsType(TYPE_RITUAL) and c:IsType(TYPE_SPELL) and not c:IsPublic()
@@ -51,9 +52,11 @@ function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e2:SetCode(EVENT_PRE_BATTLE_DAMAGE)
 	e2:SetOperation(s.damop)
-	e2:SetReset(RESET_PHASE+PHASE_DAMAGE)
+	e2:SetLabelObject(Duel.GetAttacker())
+	e2:SetLabel(Duel.GetAttacker():GetAttackAnnouncedCount())
+	e2:SetReset(RESET_PHASE|PHASE_DAMAGE|PHASE_END)
 	Duel.RegisterEffect(e2,tp)
 end
 function s.damop(e,tp,eg,ep,ev,re,r,rp)
-	Duel.ChangeBattleDamage(tp,0)
+	if Duel.GetAttacker()==e:GetLabelObject() and Duel.GetAttacker():GetAttackAnnouncedCount()==e:GetLabel() then Duel.ChangeBattleDamage(tp,0) end
 end

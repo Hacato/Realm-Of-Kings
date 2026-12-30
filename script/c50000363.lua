@@ -49,7 +49,7 @@ function s.limit(c)
 end
 
 function s.thfilter(c)
-	return c:IsCode(50000361) and c:IsAbleToHand()
+	return c:IsCode(50000361) and c:IsAbleToHand() and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup())
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_GRAVE+LOCATION_REMOVED) and chkc:IsControler(tp) and s.thfilter(chkc) end

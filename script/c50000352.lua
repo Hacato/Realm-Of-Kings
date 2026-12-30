@@ -44,16 +44,16 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 	local g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil)
 	if g:GetCount()==0 then return end
-	Duel.SendtoHand(g,nil,REASON_EFFECT)
+	if Duel.SendtoHand(g,nil,REASON_EFFECT)==0 or not g:GetFirst():IsLocation(LOCATION_HAND) then return end
 	Duel.ConfirmCards(1-tp,g)
-	Duel.ShuffleHand(tp)
+	if not c:IsRelateToEffect(e) or c:IsFacedown() then return end
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE)
 	e2:SetCode(EFFECT_CHANGE_LEVEL)
 	e2:SetValue(g:GetFirst():GetLevel())
-	e2:SetReset(RESET_EVENT+0x1fe0000)
+	e2:SetReset(RESET_EVENT|RESETS_STANDARD)
 	c:RegisterEffect(e2)
 end
 function s.splimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return sumtype~=SUMMON_TYPE_RITUAL
+	return (sumtype&SUMMON_TYPE_RITUAL)~=SUMMON_TYPE_RITUAL
 end

@@ -22,7 +22,8 @@ function s.initial_effect(c)
 end
 s.listed_names={50000358}
 function s.lmop(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetAttacker()~=e:GetHandler():GetEquipTarget() then return end
+	local a=Duel.GetAttacker()
+	if not a or a~=e:GetHandler():GetEquipTarget() then return end
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
@@ -37,7 +38,7 @@ function s.aclimit(e,re,tp)
 end
 
 function s.thfilter(c)
-	return c:IsCode(50000358) and c:IsAbleToHand()
+	return c:IsCode(50000358) and c:IsAbleToHand() and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup())
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_GRAVE+LOCATION_REMOVED) and chkc:IsControler(tp) and s.thfilter(chkc) end
