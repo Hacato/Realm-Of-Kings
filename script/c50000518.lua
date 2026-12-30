@@ -19,37 +19,35 @@ function s.initial_effect(c)
 	e2:SetCondition(s.handcon)
 	c:RegisterEffect(e2)
 end
+function s.thfilter(c,attribute)
+ return c:IsMonster() and c:IsLevelAbove(10) and c:IsRace(RACE_DRAGON)
+  and c:GetAttribute()&attribute==0 and c:IsAbleToHand()
+end
+function s.cfilter(c,e,tp)
+ return c:IsMonster() and c:IsRace(RACE_DRAGON) and c:IsDestructable(e)
+  and not c:IsImmuneToEffect(e)
+  and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil,c:GetAttribute())
+end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-	e:SetLabel(100)
-	if chk==0 then return true end
-end
-function s.cfilter(c,tp)
-	return c:IsRace(RACE_DRAGON) and c:IsType(TYPE_MONSTER)
-		and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil,c)
-end
-function s.thfilter(c,tc)
-	return c:IsType(TYPE_MONSTER) and c:IsLevelAbove(10) and c:IsRace(RACE_DRAGON)
-		and c:GetOriginalAttribute()~=tc:GetOriginalAttribute() and c:IsAbleToHand()
+ if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND|LOCATION_MZONE,0,1,nil,e,tp) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+ local tc=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_HAND|LOCATION_MZONE,0,1,1,nil,e,tp):GetFirst()
+ local attribute=tc:GetAttribute()
+ e:SetLabel(Duel.Destroy(tc,REASON_COST)>0 and attribute or 0)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then
-		if e:GetLabel()~=100 then return false end
-		e:SetLabel(0)
-		return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,e:GetHandler(),tp)
-	end
-	local g=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,e:GetHandler(),tp)
-	e:SetLabelObject(g:GetFirst())
-	Duel.Destroy(g,REASON_COST+REASON_EFFECT)
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+ if chk==0 then return true end
+ Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	local tc=e:GetLabelObject()
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil,tc)
-	if #g>0 then
-		Duel.SendtoHand(g,nil,REASON_EFFECT)
-		Duel.ConfirmCards(1-tp,g)
-	end
+ local attribute=e:GetLabel()
+ if attribute==0 then return end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+ local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil,attribute)
+ if #g>0 then
+  Duel.SendtoHand(g,nil,REASON_EFFECT)
+  Duel.ConfirmCards(1-tp,g)
+ end
 end
 function s.cfilter2(c)
 	return c:IsFacedown() or not (c:IsRace(RACE_DRAGON) and c:IsLevelAbove(10))
