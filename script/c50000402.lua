@@ -56,52 +56,49 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.cfilter(c,tp,zone)
-	local seq=c:GetPreviousSequence()
-	if c:GetPreviousControler()~=tp then seq=seq+16 end
-	return (c:IsReason(REASON_BATTLE) or (c:IsReason(REASON_EFFECT) and rp~=tp))
-		and c:IsPreviousLocation(LOCATION_MZONE) and bit.extract(zone,seq)~=0
+ local seq=c:GetPreviousSequence()
+ if c:GetPreviousControler()~=tp then seq=seq+16 end
+ return c:IsPreviousLocation(LOCATION_MZONE) and (zone&(1<<seq))~=0
+  and (c:IsReason(REASON_BATTLE) or (c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()==1-tp))
 end
 function s.atkcon(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.cfilter,1,nil,tp,e:GetHandler():GetLinkedZone())
+ return eg:IsExists(s.cfilter,1,nil,tp,e:GetHandler():GetLinkedZone(tp))
 end
 function s.filter(c,e,tp,zone1,zone2)
-	return c:IsRace(RACE_PLANT)	and (
-		c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,tp,zone1)
-		or c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,tp,zone2)
-	)
+ return c:IsRace(RACE_PLANT) and (
+  (zone1~=0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,tp,zone1))
+  or (zone2~=0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,1-tp,zone2)))
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	local c=e:GetHandler()
-	local zone1=c:GetLinkedZone(tp)
-	local zone2=c:GetLinkedZone(1-tp)
-	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and s.filter(chkc,e,tp,zone1,zone2) end
-	if chk==0 then return c:GetLinkedZone()~=0
-		and Duel.IsExistingTarget(s.filter,tp,LOCATION_GRAVE,0,1,nil,e,tp,zone1,zone2) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp,zone1,zone2)
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
+ local c=e:GetHandler()
+ local z1=c:GetLinkedZone(tp)&ZONES_MMZ
+ local z2=c:GetLinkedZone(1-tp)&ZONES_MMZ
+ if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and s.filter(chkc,e,tp,z1,z2) end
+ if chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_GRAVE,0,1,nil,e,tp,z1,z2) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+ local g=Duel.SelectTarget(tp,s.filter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp,z1,z2)
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
 end
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	if c:GetLinkedZone()~=0 and tc:IsRelateToEffect(e) then
-		local zone1=c:GetLinkedZone(tp)
-		local zone2=c:GetLinkedZone(1-tp)
-		if tc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,tp,zone1)
-			and (not tc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,1-tp,zone2) or Duel.SelectYesNo(tp,aux.Stringid(id,1))) then
-			Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK,zone1)
-		else
-			Duel.SpecialSummon(tc,0,tp,1-tp,false,false,POS_FACEUP_ATTACK,zone2)
-		end
-		local e1=Effect.CreateEffect(c)
-		e1:SetType(EFFECT_TYPE_SINGLE)
-		e1:SetCode(EFFECT_DISABLE)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
-		tc:RegisterEffect(e1)
-		local e2=Effect.CreateEffect(c)
-		e2:SetType(EFFECT_TYPE_SINGLE)
-		e2:SetCode(EFFECT_DISABLE_EFFECT)
-		e2:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
-		tc:RegisterEffect(e2)
-	end
+ local c=e:GetHandler()
+ local tc=Duel.GetFirstTarget()
+ if not c:IsRelateToEffect(e) or not tc or not tc:IsRelateToEffect(e) then return end
+ local z1=c:GetLinkedZone(tp)&ZONES_MMZ
+ local z2=c:GetLinkedZone(1-tp)&ZONES_MMZ
+ local b1=z1~=0 and tc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,tp,z1)
+ local b2=z2~=0 and tc:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK,1-tp,z2)
+ if not b1 and not b2 then return end
+ local p,zone
+ if b1 and (not b2 or Duel.SelectYesNo(tp,aux.Stringid(id,1))) then p,zone=tp,z1 else p,zone=1-tp,z2 end
+ if Duel.SpecialSummonStep(tc,0,tp,p,false,false,POS_FACEUP_ATTACK,zone) then
+  local e1=Effect.CreateEffect(c)
+  e1:SetType(EFFECT_TYPE_SINGLE)
+  e1:SetCode(EFFECT_DISABLE)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
+  tc:RegisterEffect(e1)
+  local e2=e1:Clone()
+  e2:SetCode(EFFECT_DISABLE_EFFECT)
+  tc:RegisterEffect(e2)
+ end
+ Duel.SpecialSummonComplete()
 end

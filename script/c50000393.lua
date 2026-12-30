@@ -3,7 +3,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--Activate
 	local e1=Effect.CreateEffect(c)
-	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	e1:SetCategory(CATEGORY_SET)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetCountLimit(1,id)
@@ -14,14 +14,15 @@ function s.initial_effect(c)
 	e2:SetDescription(aux.Stringid(id,1))
 	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
-	e2:SetProperty(EFFECT_FLAG_DELAY)
+	e2:SetProperty(EFFECT_FLAG_DELAY|EFFECT_FLAG_DAMAGE_STEP)
 	e2:SetCode(EVENT_TO_GRAVE)
 	e2:SetRange(LOCATION_FZONE)
-	e2:SetCountLimit(1,id+100)
+	e2:SetCountLimit(1,{id,1})
 	e2:SetTarget(s.dctg)
 	e2:SetOperation(s.dcop)
 	c:RegisterEffect(e2)
 end
+s.listed_names={3734202,50000392,50000394}
 function s.thfilter(c)
 	return c:IsCode(3734202) and c:IsSSetable()
 end
@@ -48,7 +49,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.cfilter(c,e,tp)
-	return (c:IsRace(RACE_PLANT) or c:GetPreviousRaceOnField()&RACE_PLANT~=0)
+	return (c:IsRace(RACE_PLANT) or (c:IsPreviousLocation(LOCATION_MZONE) and c:GetPreviousRaceOnField()&RACE_PLANT~=0))
 		and c:IsLocation(LOCATION_GRAVE) and c:IsControler(tp)
 end
 function s.dctg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -61,11 +62,11 @@ end
 function s.dcop(e,tp,eg,ep,ev,re,r,rp)
 	local g=eg:Filter(s.cfilter,nil,e,tp)
 	local ft=g:GetCount()
-	local ct=Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)
+	local ct=Duel.GetLocationCount(tp,LOCATION_MZONE)
 	if ft>ct then ft=ct end
 	if ft<=0 then return end
 	if Duel.IsPlayerAffectedByEffect(tp,CARD_BLUEEYES_SPIRIT) then ft=1 end
-	if not Duel.IsPlayerCanSpecialSummonMonster(tp,id+1,0x49,TYPES_TOKEN,0,0,2,RACE_PLANT,ATTRIBUTE_EARTH) then return end
+	if not Duel.IsPlayerCanSpecialSummonMonster(tp,id+1,0,TYPES_TOKEN,0,0,2,RACE_PLANT,ATTRIBUTE_EARTH) then return end
 	local ctn=true
 	while ft>0 and ctn do
 		local token=Duel.CreateToken(tp,id+1)

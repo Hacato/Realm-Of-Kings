@@ -14,16 +14,18 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 	--link summon
 	local e3=Effect.CreateEffect(c)
-	e3:SetDescription(aux.Stringid(91559748,0))
+	e3:SetDescription(aux.Stringid(id,0))
 	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e3:SetCode(EVENT_DAMAGE_STEP_END)
+	e3:SetCountLimit(1,id)
 	e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DELAY)
+	e3:SetCondition(function(e) return e:GetHandler():GetBattleTarget()~=nil end)
 	e3:SetTarget(s.cptg)
 	e3:SetOperation(s.cpop)
 	c:RegisterEffect(e3)
 end
 function s.filter(c)
-	return c:IsType(TYPE_LINK) and c:IsSpecialSummonable(SUMMON_TYPE_LINK)
+	return c:IsLinkSummonable()
 end
 function s.cptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_EXTRA,0,1,nil) end
@@ -34,6 +36,6 @@ function s.cpop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_EXTRA,0,1,1,nil)
 	local tc=g:GetFirst()
 	if tc then
-		Duel.SpecialSummonRule(tp,tc,SUMMON_TYPE_LINK)
+		Duel.LinkSummon(tp,tc)
 	end
 end
