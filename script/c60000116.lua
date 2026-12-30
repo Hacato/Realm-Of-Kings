@@ -43,14 +43,13 @@ function s.damop(e,tp,eg,ep,ev,re,r,rp)
 	local sum=0
 	for tc in aux.Next(g) do
 		local sct=tc:GetCounter(0x1148)
-		tc:RemoveCounter(tp,0x1148,sct,0)
-		sum=sum+sct
+		tc:RemoveCounter(tp,0x1148,sct,REASON_EFFECT)
+		sum=sum+sct-tc:GetCounter(0x1148)
 	end
-	if sum>0 then
+	if sum>0 and c:IsRelateToEffect(e) and c:IsFaceup() then
 		local e2=Effect.CreateEffect(c)
 		e2:SetType(EFFECT_TYPE_SINGLE)
 		e2:SetCode(EFFECT_UPDATE_ATTACK)
-		e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_BATTLE)
 		e2:SetValue(sum*100)
 		c:RegisterEffect(e2)

@@ -45,6 +45,7 @@ function s.initial_effect(c)
 	e5:SetProperty(EFFECT_FLAG_DELAY)
 	e5:SetCountLimit(1,id)
 	e5:SetCondition(s.gycon)
+	e5:SetTarget(s.gytg)
 	e5:SetOperation(s.gyop)
 	c:RegisterEffect(e5)
 end
@@ -69,10 +70,13 @@ function s.ctop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.gycon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return rp==1-tp and c:IsReason(REASON_DESTROY)
+	return rp==1-tp and c:IsReason(REASON_EFFECT)
 end
 function s.filter(c,tp)
 	return c:IsCode(50000346) and c:GetActivateEffect() and c:GetActivateEffect():IsActivatable(tp,true,true)
+end
+function s.gytg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_DECK,0,1,nil,tp) end
 end
 function s.gyop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(s.filter,tp,LOCATION_DECK,0,nil,tp)
