@@ -18,7 +18,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	--Damage to 0
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(511015100,2))
+	e2:SetDescription(aux.Stringid(id,1))
 	e2:SetType(EFFECT_TYPE_QUICK_O)
 	e2:SetCode(EVENT_BE_BATTLE_TARGET)
 	e2:SetRange(LOCATION_MZONE)
@@ -52,7 +52,7 @@ end
 function s.dmcon(e,tp,eg,ep,ev,re,r,rp)
 	local at=Duel.GetAttackTarget()
 	e:SetLabelObject(at)
-	return at and at:IsControler(tp) and at:IsRace(RACE_CYBERSE) and at:IsFaceup()
+	return at and at:IsControler(tp) and at:IsRace(RACE_CYBERSE) and at:IsType(TYPE_SYNCHRO) and at:IsFaceup()
 end
 function s.costfilter(c)
 	return c:IsAttribute(ATTRIBUTE_LIGHT) and c:IsRace(RACE_CYBERSE) and c:IsAbleToRemoveAsCost()
@@ -67,16 +67,16 @@ function s.dmcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.dmtarget(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
-	Duel.SetTargetCard(e:GetLabelObject())
+	-- The attacked monster is not targeted by this effect.
 end
 function s.dmop(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetFirstTarget()
-	if tc and tc:IsRelateToEffect(e) then
+	local tc=e:GetLabelObject()
+	if tc and tc:IsFaceup() and tc:IsLocation(LOCATION_MZONE) then
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
 		e1:SetValue(1)
-		e1:SetReset(RESET_EVENT+0x1fe0000+RESET_PHASE+PHASE_DAMAGE)
+		e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_DAMAGE)
 		tc:RegisterEffect(e1)
 	end
 	local e2=Effect.CreateEffect(e:GetHandler())
@@ -89,3 +89,4 @@ end
 function s.damop2(e,tp,eg,ep,ev,re,r,rp)
 	Duel.ChangeBattleDamage(tp,0)
 end
+
