@@ -34,12 +34,12 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_CHANGE_LEVEL)
 		e1:SetValue(2)
-		e1:SetReset(RESET_EVENT+0x1ff0000)
+		e1:SetReset(RESET_EVENT|RESETS_STANDARD_DISABLE)
 		c:RegisterEffect(e1)
 	end
 end
 function s.rlcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():IsPreviousLocation(LOCATION_ONFIELD) and e:GetHandler():GetPreviousLevelOnField()==2
+	return e:GetHandler():IsPreviousLocation(LOCATION_MZONE) and e:GetHandler():IsPreviousPosition(POS_FACEUP) and e:GetHandler():GetPreviousLevelOnField()==2
 end
 function s.filter(c)
 	return (c:IsType(TYPE_RITUAL) or (c:IsAttribute(ATTRIBUTE_LIGHT) and c:GetAttack()==1850)) and c:IsType(TYPE_MONSTER) and not c:IsCode(id) and c:IsAbleToHand()
