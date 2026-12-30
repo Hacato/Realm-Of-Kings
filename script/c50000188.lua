@@ -19,7 +19,7 @@ function s.initial_effect(c)
 	e2:SetCategory(CATEGORY_TODECK)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_MZONE)
-	e2:SetCountLimit(1)
+	e2:SetCountLimit(1,id)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetCondition(s.rmcon)
 	e2:SetTarget(s.target)
@@ -36,7 +36,7 @@ function s.imfilter(c)
 	return c:IsFaceup() and c:GetMutualLinkedGroupCount()>0
 end
 function s.rmcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetLinkedGroup():FilterCount(s.imfilter, nil)==2
+	return e:GetHandler():GetMutualLinkedGroupCount()>=2
 end
 function s.filter(c)
 	return c:IsAbleToDeck()
@@ -51,7 +51,6 @@ end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
 	if tc:IsRelateToEffect(e) then
-		Duel.SendtoDeck(tc,nil,1,REASON_EFFECT)
-		Duel.ShuffleDeck(1-tp)
+		Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
 	end
 end

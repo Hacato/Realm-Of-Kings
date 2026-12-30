@@ -19,23 +19,18 @@ end
 function s.lcheck(g,lc)
 	return g:GetClassCount(Card.GetCode)==g:GetCount()
 end
-function s.imfilter(c)
-	return c:IsFaceup() and c:GetMutualLinkedGroupCount()>0
-end
 function s.rmcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetLinkedGroup():FilterCount(s.imfilter, nil)==2
+ return e:GetHandler():GetMutualLinkedGroupCount()==2
 end
-function s.rmfilter(c)
-	return c:IsAbleToRemove() and c:IsType(TYPE_MONSTER)
+function s.rmfilter(c,tp)
+ return c:IsAbleToRemove(tp,POS_FACEDOWN)
 end
 function s.rmtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return true end
-	local g=Duel.GetMatchingGroup(Card.IsAbleToRemove,tp,0,LOCATION_GRAVE,nil)
-	Duel.SetOperationInfo(0,CATEGORY_TODECK,g,g:GetCount(),0,0)
+ if chk==0 then return Duel.IsExistingMatchingCard(s.rmfilter,tp,0,LOCATION_GRAVE,1,nil,tp) end
+ local g=Duel.GetMatchingGroup(s.rmfilter,tp,0,LOCATION_GRAVE,nil,tp)
+ Duel.SetOperationInfo(0,CATEGORY_REMOVE,g,#g,0,0)
 end
 function s.rmop(e,tp,eg,ep,ev,re,r,rp)
-	local g=Duel.GetMatchingGroup(Card.IsAbleToRemove,tp,0,LOCATION_GRAVE,nil)
-	if g:GetCount()>0 then
-		Duel.Remove(g,POS_FACEDOWN,REASON_EFFECT)
-	end
+ local g=Duel.GetFieldGroup(tp,0,LOCATION_GRAVE)
+ if #g>0 then Duel.Remove(g,POS_FACEDOWN,REASON_EFFECT) end
 end
