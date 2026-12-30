@@ -1,0 +1,60 @@
+--Cat Partner - Happy
+local s,id=GetID()
+function s.initial_effect(c)
+ c:EnableReviveLimit()
+ Xyz.AddProcedure(c,nil,1,2)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_SINGLE)
+ e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCode(EFFECT_CANNOT_BE_BATTLE_TARGET)
+ e:SetCondition(function(e) return e:GetHandler():IsLinked() end)
+ e:SetValue(1)
+ c:RegisterEffect(e)
+ local e1=e:Clone()
+ e1:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
+ e1:SetValue(aux.tgoval)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_FIELD)
+ e2:SetCode(EFFECT_CHANGE_DAMAGE)
+ e2:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+ e2:SetRange(LOCATION_MZONE)
+ e2:SetTargetRange(1,0)
+ e2:SetValue(s.damval)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetDescription(aux.Stringid(id,0))
+ e3:SetType(EFFECT_TYPE_IGNITION)
+ e3:SetRange(LOCATION_MZONE)
+ e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e3:SetCountLimit(1)
+ e3:SetCost(Cost.DetachFromSelf(1))
+ e3:SetTarget(s.tg)
+ e3:SetOperation(s.op)
+ c:RegisterEffect(e3)
+end
+function s.filter(c)
+ return c:IsFaceup() and c:IsType(TYPE_LINK) and c:IsRace(RACE_DRAGON)
+end
+function s.damval(e,re,val,r,rp,rc)
+ local a,d=Duel.GetAttacker(),Duel.GetAttackTarget()
+ if (r&REASON_BATTLE)~=0 and ((a and s.filter(a)) or (d and s.filter(d))) then return 0 end
+ return val
+end
+function s.tg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and s.filter(chkc) end
+ if chk==0 then return Duel.IsExistingTarget(s.filter,tp,LOCATION_MZONE,0,1,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+ Duel.SelectTarget(tp,s.filter,tp,LOCATION_MZONE,0,1,1,nil)
+end
+function s.op(e,tp,eg,ep,ev,re,r,rp)
+ local tc=Duel.GetFirstTarget()
+ if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() then return end
+ local e1=Effect.CreateEffect(e:GetHandler())
+ e1:SetType(EFFECT_TYPE_SINGLE)
+ e1:SetCode(EFFECT_EXTRA_ATTACK_MONSTER)
+ e1:SetValue(1)
+ e1:SetReset(RESETS_STANDARD_PHASE_END)
+ tc:RegisterEffect(e1)
+end

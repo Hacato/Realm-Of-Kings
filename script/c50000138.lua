@@ -1,0 +1,62 @@
+--Cat Partner - Panther Lily
+local s,id=GetID()
+function s.initial_effect(c)
+ c:EnableReviveLimit()
+ Xyz.AddProcedure(c,nil,3,2)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_SINGLE)
+ e:SetCode(EFFECT_CANNOT_BE_BATTLE_TARGET)
+ e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCondition(function(e) return e:GetHandler():IsLinked() end)
+ e:SetValue(1)
+ c:RegisterEffect(e)
+ local e1=e:Clone()
+ e1:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
+ e1:SetValue(aux.tgoval)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
+ e2:SetCode(EVENT_BATTLE_DESTROYING)
+ e2:SetCondition(aux.bdocon)
+ e2:SetOperation(s.rankop)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetCategory(CATEGORY_ATKCHANGE)
+ e3:SetType(EFFECT_TYPE_IGNITION)
+ e3:SetRange(LOCATION_MZONE)
+ e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e3:SetCountLimit(1)
+ e3:SetCost(Cost.DetachFromSelf(1))
+ e3:SetTarget(s.atktg)
+ e3:SetOperation(s.atkop)
+ c:RegisterEffect(e3)
+end
+function s.rankop(e,tp)
+ local c=e:GetHandler()
+ if c:IsRelateToEffect(e) and c:IsFaceup() then
+  local e1=Effect.CreateEffect(c)
+  e1:SetType(EFFECT_TYPE_SINGLE)
+  e1:SetCode(EFFECT_UPDATE_RANK)
+  e1:SetValue(1)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
+  c:RegisterEffect(e1)
+ end
+end
+function s.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(1-tp) and chkc:IsFaceup() end
+ if chk==0 then return Duel.IsExistingTarget(Card.IsFaceup,tp,0,LOCATION_MZONE,1,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
+ Duel.SelectTarget(tp,Card.IsFaceup,tp,0,LOCATION_MZONE,1,1,nil)
+end
+function s.atkop(e,tp)
+ local tc=Duel.GetFirstTarget()
+ if tc:IsRelateToEffect(e) and tc:IsFaceup() then
+  local e1=Effect.CreateEffect(e:GetHandler())
+  e1:SetType(EFFECT_TYPE_SINGLE)
+  e1:SetCode(EFFECT_UPDATE_ATTACK)
+  e1:SetValue(-800)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
+  tc:RegisterEffect(e1)
+ end
+end

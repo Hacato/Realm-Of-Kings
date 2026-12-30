@@ -22,16 +22,14 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 function s.sumfilter(c)
-	return c:IsFaceup() and c:GetSequence()>=5
+	return c:GetSequence()>=5
 end
-function s.ntcon(e,c,minc)
-	if c==nil then return true end
-	local tp=e:GetHandler():GetControler()
+function s.ntcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and Duel.IsExistingMatchingCard(s.sumfilter,tp,LOCATION_MZONE,0,1,nil)
 end
 function s.filter(c,e,tp)
-	return c:IsSetCard(0xd) and c:IsType(TYPE_NORMAL) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+	return c:IsSetCard(0xd) and c:IsType(TYPE_NORMAL) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_DEFENSE)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -46,6 +44,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if ft<=0 then return end
 	local c=e:GetHandler()
 	if ft>5 then ft=5 end
+	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	local sg=Duel.GetMatchingGroup(s.filter,tp,LOCATION_HAND+LOCATION_DECK,0,nil,e,tp)
 	local g=aux.SelectUnselectGroup(sg,e,tp,1,ft,s.rescon,1,tp,HINTMSG_SPSUMMON)
 	if #g>0 then
@@ -53,10 +52,10 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.mvfilter(c)
-	return c:IsSetCard(0x706) and c:GetSequence()>=5
+	return c:IsFaceup() and c:IsMonster() and c:IsSetCard(0x706) and c:GetSequence()>=5
 end
 function s.mvtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) end
+	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and s.mvfilter(chkc) end
 	if chk==0 then return Duel.IsExistingTarget(s.mvfilter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.GetLocationCount(tp,LOCATION_MZONE,tp,LOCATION_REASON_CONTROL)>0 end
 	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,1))
@@ -64,8 +63,8 @@ function s.mvtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function s.mvop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
-	if not tc:IsRelateToEffect(e) or tc:IsControler(1-tp) or tc:IsImmuneToEffect(e) or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	if not tc or not tc:IsRelateToEffect(e) or not s.mvfilter(tc) or tc:IsControler(1-tp) or tc:IsImmuneToEffect(e) or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOZONE)
 	Duel.MoveSequence(tc,math.log(Duel.SelectDisableField(tp,1,LOCATION_MZONE,0,0),2))
-	Duel.Damage(1-tp,tc:GetRank()*200,REASON_EFFECT)
+	if tc:GetSequence()<5 then Duel.Damage(1-tp,tc:GetRank()*200,REASON_EFFECT) end
 end

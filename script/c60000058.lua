@@ -3,7 +3,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--Activate
 	local e1=Effect.CreateEffect(c)
-	e1:SetCategory(CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON)
+	e1:SetCategory(0)
 	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
@@ -15,10 +15,10 @@ function s.initial_effect(c)
 end
 function s.condition(e,tp,eg,ep,ev,re,r,rp)
 	local ph=Duel.GetCurrentPhase()
-	return ph>=PHASE_BATTLE_START and ph<=PHASE_BATTLE and (ph~=PHASE_DAMAGE or not Duel.IsDamageCalculated())
+	return Duel.IsBattlePhase()
 end
 function s.desfilter(c)
-	return c:IsFaceup() and c:IsSetCard(0x705)
+	return c:IsFaceup() and c:IsMonster() and c:IsSetCard(0x705)
 end
 function s.spfilter(c)
 	return c:IsSetCard(0x705) and c:IsType(TYPE_MONSTER)
@@ -33,9 +33,10 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	e:SetLabelObject(g1:GetFirst())
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	local tc1,tc2=Duel.GetFirstTarget()
-	if tc1~=e:GetLabelObject() then tc1,tc2=tc2,tc1 end
-	if tc1:IsControler(tp) and tc1:IsRelateToEffect(e) and tc2:IsRelateToEffect(e) then
-		tc1:CopyEffect(tc2:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_BATTLE)
+	local tc1=e:GetLabelObject()
+	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+	local tc2=g and g:Filter(function(c) return c~=tc1 end,nil):GetFirst()
+	if tc1 and tc2 and tc1:IsFaceup() and tc1:IsControler(tp) and tc1:IsLocation(LOCATION_MZONE) and tc1:IsRelateToEffect(e) and tc2:IsRelateToEffect(e) and tc2:IsLocation(LOCATION_GRAVE) then
+		tc1:CopyEffect(tc2:GetOriginalCode(),RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_BATTLE,1)
 	end
 end
