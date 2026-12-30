@@ -37,24 +37,24 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function s.tgval(e,re,rp)
-	return rp~=e:GetHandlerPlayer() and re:IsActiveType(TYPE_SPELL+TYPE_TRAP)
+	return rp~=e:GetHandlerPlayer() and re:IsSpellTrapEffect()
 end
 function s.cttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	local tc=Duel.GetAttackTarget()
-	if chk==0 then return Duel.GetAttacker()==c and tc end
-	Duel.SetTargetCard(tc)
+	if chk==0 then return Duel.GetAttacker()==c and tc and tc:IsControler(1-tp) end
+	e:SetLabelObject(tc)
 end
 function s.ctop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	if tc and tc:IsFaceup() and tc:IsRelateToEffect(e) and not tc:IsImmuneToEffect(e) then
+	local tc=e:GetLabelObject()
+	if tc and tc:IsFaceup() and tc:IsRelateToBattle() and not tc:IsImmuneToEffect(e) then
 		local atk=tc:GetAttack()
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_SET_ATTACK_FINAL)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-		e1:SetValue(math.ceil(atk/2))
+		e1:SetValue(math.floor(atk/2))
 		tc:RegisterEffect(e1)
 	end
 end
@@ -79,7 +79,7 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
 	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
-	local sg=g:Filter(Card.IsRelateToEffect,nil,e)
+	local sg=g:Filter(function(c) return c:IsRelateToEffect(e) and s.filter(c,e,tp) end,nil)
 	if #sg==0 or ft<#sg or (#sg>1 and Duel.IsPlayerAffectedByEffect(tp,CARD_BLUEEYES_SPIRIT)) then return end
 	local tc=sg:GetFirst()
 	while tc do

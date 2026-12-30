@@ -1,0 +1,103 @@
+--Archanean Hero-King Marth
+local s,id=GetID()
+function s.initial_effect(c)
+ c:EnableReviveLimit()
+ c:SetUniqueOnField(1,0,id)
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_FIELD)
+ e1:SetCode(EFFECT_IMMUNE_EFFECT)
+ e1:SetRange(LOCATION_MZONE)
+ e1:SetTargetRange(LOCATION_MZONE,0)
+ e1:SetTarget(function(e,c) return c~=e:GetHandler() and c:IsRace(RACE_WARRIOR) end)
+ e1:SetValue(s.immval)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetDescription(aux.Stringid(id,0))
+ e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_ATKCHANGE+CATEGORY_DESTROY)
+ e2:SetType(EFFECT_TYPE_QUICK_O)
+ e2:SetCode(EVENT_FREE_CHAIN)
+ e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e2:SetRange(LOCATION_MZONE)
+ e2:SetCountLimit(1,{id,0})
+ e2:SetTarget(s.sptg)
+ e2:SetOperation(s.spop)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetDescription(aux.Stringid(id,1))
+ e3:SetType(EFFECT_TYPE_QUICK_O)
+ e3:SetCode(EVENT_FREE_CHAIN)
+ e3:SetRange(LOCATION_MZONE)
+ e3:SetCountLimit(1,{id,1})
+ e3:SetCost(s.cost)
+ e3:SetOperation(s.buff)
+ c:RegisterEffect(e3)
+end
+s.listed_names={50000664}
+function s.immval(e,te)
+ return te:GetOwnerPlayer()~=e:GetHandlerPlayer()
+end
+function s.spfilter(c,e,tp)
+ return c:IsRace(RACE_WARRIOR) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_DEFENSE)
+end
+function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and s.spfilter(chkc,e,tp) end
+ if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingTarget(s.spfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+ local g=Duel.SelectTarget(tp,s.spfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
+ Duel.SetPossibleOperationInfo(0,CATEGORY_DESTROY,nil,1,1-tp,LOCATION_ONFIELD)
+end
+function s.spop(e,tp,eg,ep,ev,re,r,rp)
+ local c=e:GetHandler()
+ local tc=Duel.GetFirstTarget()
+ if not tc or not tc:IsRelateToEffect(e) or Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_DEFENSE)==0 then return end
+ local lv=tc:GetLevel()
+ if lv>0 and c:IsRelateToEffect(e) and c:IsFaceup() then
+  local e1=Effect.CreateEffect(c)
+  e1:SetType(EFFECT_TYPE_SINGLE)
+  e1:SetCode(EFFECT_UPDATE_ATTACK)
+  e1:SetValue(lv*200)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
+  c:RegisterEffect(e1)
+ end
+ if tc:IsType(TYPE_SYNCHRO) and Duel.IsExistingMatchingCard(aux.TRUE,tp,0,LOCATION_ONFIELD,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+  local g=Duel.SelectMatchingCard(tp,aux.TRUE,tp,0,LOCATION_ONFIELD,1,1,nil)
+  Duel.Destroy(g,REASON_EFFECT)
+ end
+end
+function s.cfilter(c)
+ return c:IsCode(50000664) and c:IsAbleToRemoveAsCost()
+end
+function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND|LOCATION_GRAVE,0,1,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+ local g=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_HAND|LOCATION_GRAVE,0,1,1,nil)
+ Duel.Remove(g,POS_FACEUP,REASON_COST)
+end
+function s.buff(e,tp)
+ local c=e:GetHandler()
+ local e0=Effect.CreateEffect(c)
+ e0:SetType(EFFECT_TYPE_FIELD)
+ e0:SetCode(EFFECT_CANNOT_ATTACK)
+ e0:SetTargetRange(LOCATION_MZONE,0)
+ e0:SetTarget(function(e,tc) return tc~=c end)
+ e0:SetReset(RESET_PHASE|PHASE_END)
+ Duel.RegisterEffect(e0,tp)
+ if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_SINGLE)
+ e1:SetCode(EFFECT_IMMUNE_EFFECT)
+ e1:SetValue(s.immval)
+ e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
+ c:RegisterEffect(e1)
+ local e2=e1:Clone()
+ e2:SetCode(EFFECT_ATTACK_ALL)
+ e2:SetValue(1)
+ c:RegisterEffect(e2)
+ local e3=e1:Clone()
+ e3:SetCode(EFFECT_CHANGE_BATTLE_DAMAGE)
+ e3:SetValue(aux.ChangeBattleDamage(1,DOUBLE_DAMAGE))
+ e3:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
+ c:RegisterEffect(e3)
+end
