@@ -19,7 +19,7 @@ function s.initial_effect(c)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_GRAVE)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
-	e2:SetCountLimit(1,id+1000)
+	e2:SetCountLimit(1,{id,1})
 	e2:SetTarget(s.sptg)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
@@ -76,7 +76,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
 	local tc=g:GetFirst()
 	if tc==mc then tc=g:GetNext() end
-	if not mc:IsRelateToEffect(e) then return end
-	if not tc:IsRelateToEffect(e) then return end
+	if not mc:IsRelateToEffect(e) or not s.rmfilter(mc) or mc:IsImmuneToEffect(e) then return end
+	if not tc or not tc:IsRelateToEffect(e) then return end
 	Duel.Overlay(mc,Group.FromCards(tc))
 end
