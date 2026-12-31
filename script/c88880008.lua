@@ -53,14 +53,22 @@ function s.freeop(e,tp)
  e1:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
  e1:SetCode(EFFECT_OVERLAY_REMOVE_REPLACE)
  e1:SetCondition(s.freecon)
- e1:SetOperation(function(e,tp,eg,ep,ev) return math.max(ev&0xffff,ev>>16) end)
+ e1:SetOperation(s.freepay)
  e1:SetReset(RESET_PHASE|PHASE_END)
  Duel.RegisterEffect(e1,tp)
 end
 function s.freecon(e,tp,eg,ep,ev,re,r,rp)
  if (r&REASON_COST)==0 or not re or not re:IsActivated() or not re:IsActiveType(TYPE_XYZ) or ep~=e:GetOwnerPlayer() then return false end
  local c=re:GetHandler()
- return c:IsControler(ep) and c:IsLocation(LOCATION_MZONE) and (s.crexyz(c) or s.hascre(c))
+ return c:IsControler(ep) and c:IsLocation(LOCATION_MZONE) and c:GetFlagEffect(id)==0 and (s.crexyz(c) or s.hascre(c))
+end
+function s.freepay(e,tp,eg,ep,ev,re,r,rp)
+ local c=re and re:GetHandler()
+ if not c or c:GetFlagEffect(id)~=0 then return 0 end
+ -- One free detach payment per eligible Xyz Monster for this turn, even
+ -- if multiple Manipulators resolve or the same card leaves and returns.
+ c:RegisterFlagEffect(id,RESET_PHASE|PHASE_END,0,1)
+ return math.max(ev&0xffff,ev>>16)
 end
 function s.doubop(e,tp)
  local c=e:GetHandler()
