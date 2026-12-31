@@ -8,7 +8,7 @@ function s.initial_effect(c)
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_HAND)
-	e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
+	e1:SetCountLimit(1,id)
 	e1:SetCondition(s.spcon)
 	e1:SetTarget(s.sptg)
 	e1:SetOperation(s.spop)
@@ -45,60 +45,23 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 
 --Special Summon operation and level modification if needed
-function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) then return end
-	
-	-- Get the Eclipse Dragon monster that met the condition
-	local g=Duel.GetMatchingGroup(s.cfilter,tp,LOCATION_MZONE,0,nil)
-	if #g==0 then return end
-	
-	if Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)>0 then
-		-- Make the condition monster Level 7, and this card Level 1 for Synchro
-		if #g>0 then
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
-			local tc=g:Select(tp,1,1,nil):GetFirst()
-			if tc then
-				-- Make the target monster Level 7
-				local e1=Effect.CreateEffect(c)
-				e1:SetType(EFFECT_TYPE_SINGLE)
-				e1:SetCode(EFFECT_CHANGE_LEVEL)
-				e1:SetValue(7)
-				e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-				tc:RegisterEffect(e1)
-				
-				-- Make this card Level 1 for Synchro
-				local e2=Effect.CreateEffect(c)
-				e2:SetType(EFFECT_TYPE_SINGLE)
-				e2:SetCode(EFFECT_SYNCHRO_LEVEL)
-				e2:SetValue(1)
-				e2:SetReset(RESET_EVENT+RESETS_STANDARD)
-				c:RegisterEffect(e2)
-				
-				-- Visual indicators
-				local e3=Effect.CreateEffect(c)
-				e3:SetDescription(aux.Stringid(id,2))
-				e3:SetProperty(EFFECT_FLAG_CLIENT_HINT)
-				e3:SetReset(RESET_EVENT+RESETS_STANDARD)
-				c:RegisterEffect(e3)
-				
-				local e4=Effect.CreateEffect(c)
-				e4:SetDescription(aux.Stringid(id,4))
-				e4:SetProperty(EFFECT_FLAG_CLIENT_HINT)
-				e4:SetReset(RESET_EVENT+RESETS_STANDARD)
-				tc:RegisterEffect(e4)
-			end
-		end
-	end
+function s.spop(e,tp)
+ local c=e:GetHandler()
+ if not c:IsRelateToEffect(e) then return end
+ local g=Duel.GetMatchingGroup(s.cfilter,tp,LOCATION_MZONE,0,nil)
+ if #g==0 then return end
+ local has7=g:IsExists(Card.IsLevel,1,nil,7)
+ if Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)>0 and has7 then
+  local ex=Effect.CreateEffect(c);ex:SetType(EFFECT_TYPE_SINGLE);ex:SetCode(EFFECT_SYNCHRO_LEVEL);ex:SetValue(1);ex:SetReset(RESET_EVENT|RESETS_STANDARD);c:RegisterEffect(ex)
+ end
 end
 
 --Check if used as Synchro material for DARK/LIGHT Dragon
 function s.matcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local rc=c:GetReasonCard()
-	return r==REASON_SYNCHRO and rc:IsRace(RACE_DRAGON) 
+	return rc and (r&REASON_SYNCHRO)~=0 and rc:IsRace(RACE_DRAGON) 
 		and (rc:IsAttribute(ATTRIBUTE_DARK) or rc:IsAttribute(ATTRIBUTE_LIGHT))
-		and Duel.GetFlagEffect(e:GetHandlerPlayer(),id)==0
 end
 
 --Grant indestructible effect
@@ -124,8 +87,6 @@ function s.matop(e,tp,eg,ep,ev,re,r,rp)
 	e2:SetReset(RESET_EVENT+RESETS_STANDARD)
 	rc:RegisterEffect(e2)
 	
-	-- Register the flag effect to prevent multiple applications
-	Duel.RegisterFlagEffect(tp,id,RESET_PHASE+PHASE_END,0,1)
 end
 
 -- Value function for indestructible effect, 1 = cannot be destroyed, 0 = can be destroyed

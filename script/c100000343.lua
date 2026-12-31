@@ -22,7 +22,6 @@ function s.initial_effect(c)
     e2:SetTargetRange(LOCATION_MZONE,0)
     e2:SetTarget(s.indtg)
     e2:SetValue(s.indval)
-    e2:SetCountLimit(1)
     c:RegisterEffect(e2)
     
     --Place "Eclipse" Pendulum Monster in Pendulum Zone
@@ -38,6 +37,8 @@ function s.initial_effect(c)
     
     --Must be Special Summoned by Tributing
     c:EnableReviveLimit()
+    local ns=Effect.CreateEffect(c);ns:SetType(EFFECT_TYPE_SINGLE);ns:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE);ns:SetCode(EFFECT_CANNOT_SUMMON);c:RegisterEffect(ns)
+    local ms=ns:Clone();ms:SetCode(EFFECT_CANNOT_MSET);c:RegisterEffect(ms)
     local e4=Effect.CreateEffect(c)
     e4:SetType(EFFECT_TYPE_SINGLE)
     e4:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
@@ -89,7 +90,7 @@ function s.indtg(e,c)
     return (c:IsAttribute(ATTRIBUTE_DARK) or c:IsAttribute(ATTRIBUTE_LIGHT)) and 
            (c:IsRace(RACE_DRAGON) or c:IsRace(RACE_CYBERSE)) and 
            (c:IsType(TYPE_RITUAL) or c:IsType(TYPE_FUSION) or c:IsType(TYPE_SYNCHRO) or 
-           c:IsType(TYPE_XYZ) or c:IsType(TYPE_PENDULUM) or c:IsType(TYPE_LINK) or c:IsType(TYPE_QUANTUM))
+           c:IsType(TYPE_XYZ) or c:IsType(TYPE_PENDULUM) or c:IsType(TYPE_LINK) or ((TYPE_QUANTUM or 0)~=0 and c:IsType(TYPE_QUANTUM)))
 end
 
 --Protection value (once per turn)
@@ -132,7 +133,7 @@ end
 
 --Special Summon condition
 function s.splimitmon(e,se,sp,st)
-    return st&SUMMON_TYPE_PENDULUM==SUMMON_TYPE_PENDULUM or e:GetHandler():GetLocation()~=LOCATION_HAND
+    return (st&SUMMON_TYPE_PENDULUM)==SUMMON_TYPE_PENDULUM
 end
 
 --Tribute filter
@@ -145,13 +146,12 @@ end
 function s.spcon(e,c)
     if c==nil then return true end
     local tp=c:GetControler()
-    return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and
-           Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_MZONE,0,1,nil)
+    return Duel.IsExistingMatchingCard(function(tc) return s.spfilter(tc) and Duel.GetMZoneCount(tp,tc)>0 end,tp,LOCATION_MZONE,0,1,nil)
 end
 
 --Special Summon target
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,c)
-    local g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_MZONE,0,1,1,nil)
+    local g=Duel.SelectMatchingCard(tp,function(tc) return s.spfilter(tc) and Duel.GetMZoneCount(tp,tc)>0 end,tp,LOCATION_MZONE,0,1,1,nil)
     if #g>0 then
         g:KeepAlive()
         e:SetLabelObject(g)

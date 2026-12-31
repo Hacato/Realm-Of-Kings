@@ -87,16 +87,11 @@ function s.initial_effect(c)
 	e8:SetCode(EVENT_REMOVE)
 	c:RegisterEffect(e8)
 	local e9=e7:Clone()
-	e9:SetCode(EVENT_CUSTOM+90000001)
+	e9:SetCode(EVENT_TO_DECK)
+	e9:SetCondition(s.regcon)
 	c:RegisterEffect(e9)
 	
-	--Register when added to Extra Deck face-up
-	local e10=Effect.CreateEffect(c)
-	e10:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
-	e10:SetCode(EVENT_TO_DECK)
-	e10:SetCondition(s.regcon)
-	e10:SetOperation(s.regop)
-	c:RegisterEffect(e10)
+
 end
 
 s.listed_names={CARD_POLYMERIZATION}
@@ -110,7 +105,8 @@ end
 
 --Fusion Summon condition
 function s.fuscon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsExistingMatchingCard(nil,tp,LOCATION_PZONE,0,1,e:GetHandler())
+	local side=Duel.GetFieldCard(tp,LOCATION_PZONE,0)==e:GetHandler() and 1 or 0
+ return Duel.GetFieldCard(tp,LOCATION_PZONE,side)~=nil
 end
 
 --Fusion filter
@@ -146,34 +142,18 @@ end
 
 --Battle damage redirect condition
 function s.damcon(e,tp,eg,ep,ev,re,r,rp)
-	if ep~=tp or ev<=0 or e:GetHandler():HasFlagEffect(id+1) then return false end
+	if ep~=tp or ev<=0 or Duel.GetFlagEffect(tp,id+1)>0 then return false end
 	local a=Duel.GetAttacker()
 	local d=Duel.GetAttackTarget()
 	if not a or not d then return false end
-	local bc=nil
-	-- Check if attacking monster is yours and qualifies
-	if a:IsControler(tp) then
-		if a:IsSetCard(0x04B2) or a:IsSetCard(0x50) then -- Eclipse or Venom (any type)
-			bc=a
-		elseif a:IsSetCard(0xf8) and a:IsType(TYPE_FUSION) then -- Supreme King Fusion
-			bc=a
-		end
-	end
-	-- Check if defending monster is yours and qualifies
-	if not bc and d and d:IsControler(tp) then
-		if d:IsSetCard(0x04B2) or d:IsSetCard(0x50) then -- Eclipse or Venom (any type)
-			bc=d
-		elseif d:IsSetCard(0xf8) and d:IsType(TYPE_FUSION) then -- Supreme King Fusion
-			bc=d
-		end
-	end
-	return bc~=nil
+	local bc=a:IsControler(tp) and a or d:IsControler(tp) and d or nil
+ return bc and bc:IsType(TYPE_FUSION) and bc:IsSetCard({0x04B2,0x50,0xf8})
 end
 
 function s.damop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if Duel.SelectEffectYesNo(tp,c,aux.Stringid(id,1)) then
-		c:RegisterFlagEffect(id+1,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,1)
+		Duel.RegisterFlagEffect(tp,id+1,RESET_PHASE|PHASE_END,0,1)
 		Duel.Hint(HINT_CARD,0,id)
 		Duel.ChangeBattleDamage(tp,0)
 		Duel.Damage(1-tp,ev,REASON_EFFECT)
@@ -193,7 +173,7 @@ end
 
 --Spell effect filter
 function s.spellfilter(c)
-	return (c:IsCode(CARD_POLYMERIZATION) or aux.IsCodeListed(c,CARD_POLYMERIZATION)) 
+	return c:IsSetCard(0x46) 
 		and c:IsType(TYPE_SPELL) and c:IsAbleToDeck()
 end
 
@@ -207,7 +187,7 @@ end
 
 function s.spellop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
-	if tc and tc:IsRelateToEffect(e) and Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)>0 
+	if tc and tc:IsRelateToEffect(e) and aux.nvfilter(tc) and Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)>0 
 		and tc:IsLocation(LOCATION_DECK) then
 		local te=tc:GetActivateEffect()
 		if te then

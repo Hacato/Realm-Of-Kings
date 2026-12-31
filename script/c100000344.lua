@@ -25,6 +25,7 @@ function s.initial_effect(c)
     e2:SetOperation(s.penop)
     c:RegisterEffect(e2)
     
+    c:EnableReviveLimit()
     --Special Summon restriction
     local e3=Effect.CreateEffect(c)
     e3:SetType(EFFECT_TYPE_SINGLE)
@@ -63,7 +64,6 @@ function s.initial_effect(c)
     e6:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
     e6:SetCode(EVENT_BATTLE_DAMAGE)
     e6:SetRange(LOCATION_MZONE)
-    e6:SetCountLimit(1,{id,1})
     e6:SetCondition(s.atkcon)
     e6:SetOperation(s.atkop)
     c:RegisterEffect(e6)
@@ -86,6 +86,7 @@ function s.initial_effect(c)
     e8:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
     e8:SetProperty(EFFECT_FLAG_DELAY)
     e8:SetCode(EVENT_DESTROYED)
+    e8:SetCountLimit(1,{id,3})
     e8:SetCondition(s.pencon2)
     e8:SetTarget(s.pentg2)
     e8:SetOperation(s.penop2)
@@ -133,7 +134,7 @@ end
 
 --Special Summon condition
 function s.splimitmon(e,se,sp,st)
-    return st&SUMMON_TYPE_PENDULUM==SUMMON_TYPE_PENDULUM
+    return (st&SUMMON_TYPE_PENDULUM)==SUMMON_TYPE_PENDULUM or not e:GetHandler():IsLocation(LOCATION_HAND)
 end
 
 --Tribute filter for Special Summon
@@ -147,13 +148,12 @@ end
 function s.spcon(e,c)
     if c==nil then return true end
     local tp=c:GetControler()
-    return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and
-           Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_MZONE,0,1,nil)
+    return Duel.IsExistingMatchingCard(function(tc) return s.spfilter(tc) and Duel.GetMZoneCount(tp,tc)>0 end,tp,LOCATION_MZONE,0,1,nil)
 end
 
 --Special Summon target
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,c)
-    local g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_MZONE,0,1,1,nil)
+    local g=Duel.SelectMatchingCard(tp,function(tc) return s.spfilter(tc) and Duel.GetMZoneCount(tp,tc)>0 end,tp,LOCATION_MZONE,0,1,1,nil)
     if #g>0 then
         g:KeepAlive()
         e:SetLabelObject(g)
@@ -196,7 +196,7 @@ end
 
 --Target for copy effect
 function s.cpfilter(c)
-    return c:IsMonster()
+    return c:IsMonster() and c:IsAbleToDeck()
 end
 
 --Target for copy effect
@@ -212,8 +212,9 @@ end
 function s.cpop(e,tp,eg,ep,ev,re,r,rp)
     local c=e:GetHandler()
     local tc=Duel.GetFirstTarget()
-    if tc and tc:IsRelateToEffect(e) and c:IsRelateToEffect(e) and c:IsFaceup() then
-        if Duel.SendtoDeck(tc,nil,2,REASON_EFFECT)~=0 and tc:IsLocation(LOCATION_DECK+LOCATION_EXTRA) then
+    if tc and tc:IsRelateToEffect(e) and aux.nvfilter(tc) and c:IsRelateToEffect(e) and c:IsFaceup() then
+        local was_tuner=tc:IsType(TYPE_TUNER)
+        if Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)~=0 and tc:IsLocation(LOCATION_DECK+LOCATION_EXTRA) then
             --Copy name
             local e1=Effect.CreateEffect(c)
             e1:SetType(EFFECT_TYPE_SINGLE)
@@ -228,7 +229,7 @@ function s.cpop(e,tp,eg,ep,ev,re,r,rp)
             c:CopyEffect(code,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,1)
             
             --Become Tuner if applicable
-            if tc:IsType(TYPE_TUNER) then
+            if was_tuner then
                 local e3=Effect.CreateEffect(c)
                 e3:SetType(EFFECT_TYPE_SINGLE)
                 e3:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
@@ -258,7 +259,7 @@ end
 function s.pentg2(e,tp,eg,ep,ev,re,r,rp,chk)
     if chk==0 then 
         local pc=Duel.GetFieldCard(tp,LOCATION_PZONE,0) or Duel.GetFieldCard(tp,LOCATION_PZONE,1)
-        return pc and (Duel.CheckLocation(tp,LOCATION_PZONE,0) or Duel.CheckLocation(tp,LOCATION_PZONE,1))
+        return pc and Duel.IsExistingMatchingCard(Card.IsDestructable,tp,LOCATION_PZONE,0,1,nil)
     end
     local g=Duel.GetFieldGroup(tp,LOCATION_PZONE,0)
     Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)

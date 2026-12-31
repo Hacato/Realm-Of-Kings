@@ -6,6 +6,8 @@ local SETCODE_ECLIPSE=0x04B2
 function s.initial_effect(c)
 	--Pendulum attributes
 	Pendulum.AddProcedure(c)
+    local pa=c:GetActivateEffect()
+    if pa then pa:SetOperation(function(e,tp) c:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1) end) end
 	
 	--Can only Pendulum Summon "Eclipse" monsters
 	local e1=Effect.CreateEffect(c)
@@ -24,6 +26,7 @@ function s.initial_effect(c)
 	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
 	e2:SetCode(EVENT_PHASE+PHASE_END)
 	e2:SetRange(LOCATION_PZONE)
+	e2:SetCountLimit(1,id)
 	e2:SetCondition(s.thcon)
 	e2:SetTarget(s.thtg)
 	e2:SetOperation(s.thop)
@@ -47,7 +50,7 @@ function s.initial_effect(c)
 	e4:SetType(EFFECT_TYPE_SINGLE)
 	e4:SetCode(EFFECT_CHANGE_BATTLE_DAMAGE)
 	e4:SetCondition(s.damcon2)
-	e4:SetValue(DOUBLE_DAMAGE)
+	e4:SetValue(aux.ChangeBattleDamage(1,DOUBLE_DAMAGE))
 	c:RegisterEffect(e4)
 end
 
@@ -58,7 +61,7 @@ end
 
 --Check if it's your End Phase
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsTurnPlayer(tp) and Duel.IsPhase(PHASE_END)
+	return Duel.IsTurnPlayer(tp) and e:GetHandler():GetFlagEffect(id)>0
 end
 
 --Filter for Eclipse Pendulum Monster search
@@ -70,8 +73,7 @@ end
 --Target for the End Phase effect
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():IsDestructable()
-		and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) and Duel.GetFlagEffect(tp,id+1)==0 end
-	Duel.RegisterFlagEffect(tp,id+1,RESET_PHASE+PHASE_END,0,1)
+		and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) end
 	Duel.SetOperationInfo(0,CATEGORY_DESTROY,e:GetHandler(),1,0,0)
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end

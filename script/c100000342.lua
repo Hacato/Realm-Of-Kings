@@ -6,7 +6,7 @@ function s.initial_effect(c)
 		handler=c,
 		lvtype=RITPROC_GREATER,
 		filter=s.ritualfil,
-		extrafil=s.extrafil,
+		extrafil=nil,
 		extraop=nil,
 		matfilter=nil,
 		stage2=nil,
@@ -25,7 +25,7 @@ function s.initial_effect(c)
 	e2:SetRange(LOCATION_GRAVE)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetCondition(s.thcon)
-	e2:SetCost(aux.bfgcost)
+	e2:SetCost(Cost.SelfBanish)
 	e2:SetTarget(s.thtg)
 	e2:SetOperation(s.thop)
 	e2:SetCountLimit(1,id)
@@ -63,7 +63,7 @@ end
 --Add DARK monster to hand
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToEffect(e) then
-		Duel.SendtoHand(tc,nil,REASON_EFFECT)
+	if tc:IsRelateToEffect(e) and aux.nvfilter(tc) then
+		if Duel.SendtoHand(tc,nil,REASON_EFFECT)>0 and tc:IsLocation(LOCATION_HAND) then Duel.ConfirmCards(1-tp,tc) end
 	end
 end

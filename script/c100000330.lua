@@ -11,25 +11,13 @@ function s.initial_effect(c)
 	e1:SetTarget(s.sptg)
 	e1:SetOperation(s.spop)
 	c:RegisterEffect(e1)
-	--Can only control 1
-	local e2=Effect.CreateEffect(c)
-	e2:SetType(EFFECT_TYPE_SINGLE)
-	e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e2:SetCode(EFFECT_CANNOT_SUMMON)
-	e2:SetCondition(s.limit)
-	c:RegisterEffect(e2)
-	local e3=e2:Clone()
-	e3:SetCode(EFFECT_CANNOT_FLIP_SUMMON)
-	c:RegisterEffect(e3)
-	local e4=e2:Clone()
-	e4:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
-	c:RegisterEffect(e4)
+	c:SetUniqueOnField(1,0,id,LOCATION_MZONE)
 	--Increase ATK when battling
 	local e5=Effect.CreateEffect(c)
 	e5:SetDescription(aux.Stringid(id,0))
 	e5:SetCategory(CATEGORY_ATKCHANGE)
 	e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-	e5:SetCode(EVENT_PRE_DAMAGE_CALCULATE)
+	e5:SetCode(EVENT_BATTLE_START)
 	e5:SetCondition(s.atkcon)
 	e5:SetOperation(s.atkop)
 	e5:SetCountLimit(1,id)
@@ -52,7 +40,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e7)
 end
 s.listed_names={id}
-s.listed_series={0x1234} --Replace with actual Eclipse archetype setcode
+s.listed_series={0x04B2}
 
 --Special Summon procedure
 function s.spfilter(c)
@@ -99,7 +87,7 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
 		e1:SetValue(c:GetLevel()*200)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE_CAL)
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
 		c:RegisterEffect(e1)
 	end
 end
@@ -107,12 +95,12 @@ end
 --Equip conditions
 function s.eqcon1(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return c:IsPreviousPosition(POS_FACEUP) and c:IsPreviousLocation(LOCATION_ONFIELD) 
+	return c:IsPreviousLocation(LOCATION_ONFIELD) 
 		and c:IsReason(REASON_EFFECT)
 end
 function s.eqcon2(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return c:IsPreviousPosition(POS_FACEUP) and c:IsPreviousLocation(LOCATION_ONFIELD) 
+	return c:IsPreviousLocation(LOCATION_ONFIELD) 
 		and c:IsReason(REASON_EFFECT)
 end
 
@@ -132,11 +120,8 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if not c:IsRelateToEffect(e) then return end
 	local tc=Duel.GetFirstTarget()
-	if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 or not tc:IsRelateToEffect(e) or tc:IsFacedown() then
-		Duel.SendtoGrave(c,REASON_EFFECT)
-		return
-	end
-	Duel.Equip(tp,c,tc)
+	if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 or not tc:IsRelateToEffect(e) or tc:IsFacedown() or not aux.nvfilter(c) then return end
+	if not Duel.Equip(tp,c,tc) then return end
 	
 	--Equip rules
 	local e1=Effect.CreateEffect(c)
@@ -147,14 +132,13 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	c:RegisterEffect(e1)
 	
-	--Negate effects if not "Eclipse"
-	if not tc:IsSetCard(0x04B2) then 
-		local e2=Effect.CreateEffect(c)
-		e2:SetType(EFFECT_TYPE_EQUIP)
-		e2:SetCode(EFFECT_DISABLE)
-		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
-		c:RegisterEffect(e2)
-	end
+	local e2=Effect.CreateEffect(c)
+    e2:SetType(EFFECT_TYPE_EQUIP)
+    e2:SetCode(EFFECT_DISABLE)
+    e2:SetCondition(function(e) local tc=e:GetHandler():GetEquipTarget();return tc and not tc:IsSetCard(0x04B2) end)
+    e2:SetReset(RESET_EVENT|RESETS_STANDARD)
+    c:RegisterEffect(e2)
+    local e3=e2:Clone();e3:SetCode(EFFECT_DISABLE_EFFECT);c:RegisterEffect(e3)
 end
 function s.eqlimit(e,c)
 	return c:IsType(TYPE_MONSTER) and c:IsSummonLocation(LOCATION_EXTRA)

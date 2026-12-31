@@ -72,13 +72,7 @@ function s.initial_effect(c)
 	e6:SetValue(s.rlevel)
 	c:RegisterEffect(e6)
 
-	--Must first be Ritual Summoned
-	local e7=Effect.CreateEffect(c)
-	e7:SetType(EFFECT_TYPE_SINGLE)
-	e7:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e7:SetCode(EFFECT_SPSUMMON_CONDITION)
-	e7:SetValue(s.splimit2)
-	c:RegisterEffect(e7)
+	c:EnableReviveLimit()
 
 	--Double battle damage
 	local e8=Effect.CreateEffect(c)
@@ -114,7 +108,7 @@ function s.indestg(e,c)
 	return (c:IsRace(RACE_DRAGON) or c:IsRace(RACE_CYBERSE))
 		and (c:IsAttribute(ATTRIBUTE_DARK) or c:IsAttribute(ATTRIBUTE_LIGHT))
 		and (c:IsType(TYPE_RITUAL) or c:IsType(TYPE_FUSION) or c:IsType(TYPE_SYNCHRO)
-			or c:IsType(TYPE_XYZ) or c:IsType(TYPE_PENDULUM) or c:IsType(TYPE_LINK))
+			or c:IsType(TYPE_XYZ) or c:IsType(TYPE_PENDULUM) or c:IsType(TYPE_LINK) or ((TYPE_QUANTUM or 0)~=0 and c:IsType(TYPE_QUANTUM)))
 end
 
 function s.indesval(e,re,r,rp)
@@ -234,5 +228,5 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 end
 
 function s.synlv(e,c,sc)
-	return 7
+	return (7<<16)|e:GetHandler():GetLevel()
 end

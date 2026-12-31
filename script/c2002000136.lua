@@ -55,10 +55,10 @@ function s.extraval(chk,summon_type,e,...)
 end
 function s.condition(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return not eg:IsContains(c) and #(aux.zptgroup(eg,nil,c))>=2
+	return not eg:IsContains(c) and eg:FilterCount(function(x) return c:GetLinkedGroup():IsContains(x) end,nil)>=2
 end
 function s.ctfilter(c)
-	return c:IsType(TYPES) and c:IsSetCard(0x99) 
+	return c:IsFaceup() and c:IsType(TYPES) and c:IsSetCard(0x99) 
 end
 local function getcount(tp)
 	local tottype=0
@@ -96,22 +96,19 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local ct=getcount(tp)
-	if chk==0 then return ct>0 end
+	if chk==0 then return ct>0 and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,0,0)
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local ct=getcount(tp)
-	local g=Duel.GetMatchingGroup(Card.IsAbleToHand,tp,0,LOCATION_ONFIELD,nil)
+	local g=Duel.GetMatchingGroup(Card.IsAbleToHand,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil)
 	local sg=Group.CreateGroup()
 	if #g<1 or ct<1 then 
 		return 
 	else
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
-		sg=g:Select(tp,1,ct,nil)
+		sg=g:Select(tp,1,math.min(ct,#g),nil)
 		Duel.HintSelection(sg)
-		if Duel.SendtoHand(sg,nil,REASON_EFFECT)~=0 then
-			Duel.ShuffleHand(1-tp)
-		end
-		Duel.DisableShuffleCheck()
+		Duel.SendtoHand(sg,nil,REASON_EFFECT)
 	end
 end

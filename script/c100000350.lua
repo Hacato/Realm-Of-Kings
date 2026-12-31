@@ -3,14 +3,6 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--Ritual monster
 	c:EnableReviveLimit()
-	--Ritual Summon by "Eclipse Ritual"
-	local e0=Effect.CreateEffect(c)
-	e0:SetType(EFFECT_TYPE_SINGLE)
-	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e0:SetCode(EFFECT_SPSUMMON_CONDITION)
-	e0:SetValue(aux.ritlimit)
-	c:RegisterEffect(e0)
-	
 	--Effect 1: Change opponent's Level 5+ monster ATK to 0
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -18,7 +10,7 @@ function s.initial_effect(c)
 	e1:SetType(EFFECT_TYPE_TRIGGER_O+EFFECT_TYPE_SINGLE)
 	e1:SetCode(EVENT_SPSUMMON_SUCCESS)
 	e1:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
-	e1:SetCountLimit(1,id)
+	e1:SetCountLimit(1,100000341)
 	e1:SetCondition(s.atkcon)
 	e1:SetTarget(s.atktg)
 	e1:SetOperation(s.atkop)
@@ -31,7 +23,7 @@ function s.initial_effect(c)
 	e2:SetType(EFFECT_TYPE_TRIGGER_O+EFFECT_TYPE_SINGLE)
 	e2:SetCode(EVENT_TO_GRAVE)
 	e2:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
-	e2:SetCountLimit(1,id+100)
+	e2:SetCountLimit(1,{100000341,1})
 	e2:SetCondition(s.ctrlcon)
 	e2:SetTarget(s.ctrltg)
 	e2:SetOperation(s.ctrlop)
@@ -88,7 +80,7 @@ end
 function s.ctrlop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
 	if tc and tc:IsRelateToEffect(e) and tc:IsFaceup() then
-		if Duel.GetControl(tc,tp,PHASE_END,2) then
+		if Duel.GetControl(tc,tp,PHASE_END,2)>0 then
 			--Negate effects
 			local e1=Effect.CreateEffect(e:GetHandler())
 			e1:SetType(EFFECT_TYPE_SINGLE)
@@ -110,17 +102,19 @@ function s.ctrlop(e,tp,eg,ep,ev,re,r,rp)
 			--Change ATK to 2500
 			local e4=Effect.CreateEffect(e:GetHandler())
 			e4:SetType(EFFECT_TYPE_SINGLE)
-			e4:SetCode(EFFECT_SET_ATTACK)
+			e4:SetCode(EFFECT_SET_ATTACK_FINAL)
 			e4:SetValue(2500)
 			e4:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,2)
 			tc:RegisterEffect(e4)
 			--Change DEF to 2000
 			local e5=Effect.CreateEffect(e:GetHandler())
 			e5:SetType(EFFECT_TYPE_SINGLE)
-			e5:SetCode(EFFECT_SET_DEFENSE)
+			e5:SetCode(EFFECT_SET_DEFENSE_FINAL)
 			e5:SetValue(2000)
 			e5:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,2)
 			tc:RegisterEffect(e5)
 		end
 	end
 end
+s.listed_series={0x4b2}
+s.listed_names={100000342}

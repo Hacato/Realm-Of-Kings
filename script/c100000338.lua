@@ -7,18 +7,18 @@ function s.initial_effect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetCode(EFFECT_SPSUMMON_PROC)
-	e1:SetProperty(EFFECT_FLAG_UNCOPYABLE)
+	e1:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_SPSUM_PARAM)
 	e1:SetRange(LOCATION_HAND)
 	e1:SetCountLimit(1,{id,0},EFFECT_COUNT_CODE_OATH)
 	e1:SetCondition(s.spcon)
-	e1:SetValue(POS_FACEUP_DEFENSE)
+	e1:SetTargetRange(POS_FACEUP_DEFENSE,0)
 	c:RegisterEffect(e1)
 	
 	--Activate 1 of 2 effects when Summoned
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
 	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-	e2:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_DAMAGE_STEP)
+	e2:SetProperty(EFFECT_FLAG_DELAY|EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_CARD_TARGET)
 	e2:SetCode(EVENT_SUMMON_SUCCESS)
 	e2:SetCountLimit(1,{id,1})
 	e2:SetTarget(s.tg)
@@ -53,7 +53,7 @@ end
 
 -- Target selection for Level change
 function s.lvfilter(c)
-	return c:IsFaceup() and c:IsAttribute(ATTRIBUTE_DARK)
+	return c:IsFaceup() and c:IsAttribute(ATTRIBUTE_DARK) and c:HasLevel()
 end
 
 -- Target selection for Special Summon from GY
@@ -104,11 +104,11 @@ function s.op(e,tp,eg,ep,ev,re,r,rp)
 		local lv=tc:GetLevel()
 		-- Clear options
 		Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,8)) -- "Choose to increase or decrease level"
-		local lvop=Duel.SelectOption(tp,aux.Stringid(id,4),aux.Stringid(id,5)) -- "Increase Level" or "Decrease Level"
+		local lvop=lv>1 and Duel.SelectOption(tp,aux.Stringid(id,4),aux.Stringid(id,5)) or 0 -- "Increase Level" or "Decrease Level"
 		
 		-- Ask for level change amount (1 or 2)
 		Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,9)) -- "Choose level change amount"
-		local lvval=Duel.AnnounceLevel(tp,1,2)
+		local lvval=lvop==1 and lv==2 and 1 or Duel.AnnounceLevel(tp,1,2)
 		
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetType(EFFECT_TYPE_SINGLE)
@@ -143,7 +143,7 @@ end
 -- Condition for granting effect to Synchro monster
 function s.efcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return r==REASON_SYNCHRO and c:GetReasonCard():IsAttribute(ATTRIBUTE_DARK) and c:GetReasonCard():IsRace(RACE_DRAGON)
+	local rc=c:GetReasonCard();return c:IsPreviousLocation(LOCATION_MZONE) and (r&REASON_SYNCHRO)~=0 and rc and rc:IsAttribute(ATTRIBUTE_DARK) and rc:IsRace(RACE_DRAGON)
 end
 
 -- Operation to grant effect to Synchro monster
