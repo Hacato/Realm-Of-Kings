@@ -13,9 +13,11 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	--counter
 	local e2=Effect.CreateEffect(c)
-	e2:SetCategory(CATEGORY_COUNTER)
+	e2:SetDescription(aux.Stringid(id,0))
+	e2:SetCategory(CATEGORY_RECOVER)
 	e2:SetType(EFFECT_TYPE_QUICK_O)
 	e2:SetCode(EVENT_CHAINING)
+	e2:SetProperty(EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DAMAGE_CAL)
 	e2:SetRange(LOCATION_MZONE)
 	e2:SetCountLimit(1,id)
 	e2:SetCondition(aux.damcon1)
@@ -29,7 +31,7 @@ function s.initial_effect(c)
 	e3:SetType(EFFECT_TYPE_IGNITION)
 	e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e3:SetRange(LOCATION_GRAVE)
-	e3:SetCountLimit(1,id+100)
+	e3:SetCountLimit(1,{id,1})
 	e3:SetCondition(aux.exccon)
 	e3:SetCost(aux.bfgcost)
 	e3:SetTarget(s.sptg2)
@@ -37,13 +39,14 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function s.ctfilter(c)
-	return c:IsFaceup() and c:IsType(TYPE_MONSTER) and c:IsRace(RACE_ZOMBIE) and not c:IsPreviousLocation(0x80+LOCATION_SZONE) and not c:IsType(TYPE_TOKEN)
+	return c:IsFaceup() and c:IsType(TYPE_MONSTER) and c:IsRace(RACE_ZOMBIE) and not c:IsType(TYPE_TOKEN)
 end
 function s.recop(e,tp,eg,ep,ev,re,r,rp)
 	local ct=eg:FilterCount(s.ctfilter,nil)
 	if ct>0 then
-		Duel.Recover(tp,200,REASON_EFFECT)
-		Duel.Recover(1-tp,200,REASON_EFFECT)
+		Duel.Recover(tp,200,REASON_EFFECT,true)
+		Duel.Recover(1-tp,200,REASON_EFFECT,true)
+		Duel.RDComplete()
 	end
 end
 function s.atcost(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -64,7 +67,7 @@ function s.ctop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.refcon(e,re,r,rp,rc)
 	local cc=Duel.GetCurrentChain()
-	if cc==0 or (r&REASON_EFFECT)==0 then return end
+	if cc==0 or (r&REASON_EFFECT)==0 then return false end
 	local cid=Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
 	return cid==e:GetLabel()
 end
@@ -94,3 +97,5 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 		Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP_DEFENSE)
 	end
 end
+
+

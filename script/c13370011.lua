@@ -27,7 +27,7 @@ function s.initial_effect(c)
 	e4:SetDescription(aux.Stringid(id,0))
 	e4:SetType(EFFECT_TYPE_IGNITION)
 	e4:SetRange(LOCATION_GRAVE)
-	e4:SetCountLimit(1,id+100)
+	e4:SetCountLimit(1,{id,1})
 	e4:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e4:SetCost(aux.bfgcost)
 	e4:SetTarget(s.lvtg)
@@ -48,7 +48,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	aux.ToHandOrElse(tc,tp)
 end
 function s.lvfilter(c)
-	return c:IsFaceup() and c:IsLevelBelow(4) and c:IsRace(RACE_ZOMBIE)
+	return c:IsFaceup() and c:HasLevel() and c:IsLevelBelow(4) and c:IsRace(RACE_ZOMBIE)
 end
 function s.lvtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and s.lvfilter(chkc) end

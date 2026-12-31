@@ -20,22 +20,21 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 function s.looktg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetMatchingGroupCount(aux.NOT(Card.IsPublic),tp,0,LOCATION_HAND,nil)>0 end
+	if chk==0 then return Duel.GetFieldGroupCount(tp,0,LOCATION_HAND)>0 end
 end
 function s.cffilter(c)
 	return c:IsType(TYPE_MONSTER) and c:IsRace(RACE_ZOMBIE)
 end
 function s.lookop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local g=Duel.GetMatchingGroup(aux.NOT(Card.IsPublic),tp,0,LOCATION_HAND,nil)
+	local g=Duel.GetFieldGroup(tp,0,LOCATION_HAND)
 	if #g>0 then
 		Duel.ConfirmCards(tp,g)
 		local sg=g:Filter(s.cffilter,nil)
 		if #sg>0 then
 			local lv=Duel.SelectOption(tp,aux.Stringid(id,1),aux.Stringid(id,2),aux.Stringid(id,3),aux.Stringid(id,4))
 			local e1=Effect.CreateEffect(c)
-			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-			e1:SetType(EFFECT_TYPE_SINGLE)
+						e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(EFFECT_UPDATE_LEVEL)
 			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 			e1:SetValue(lv+1)
@@ -48,7 +47,8 @@ function s.lookop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.efcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return r==REASON_XYZ and c:GetReasonCard():IsRace(RACE_ZOMBIE)
+	local rc=c:GetReasonCard()
+	return r==REASON_XYZ and rc and rc:IsRace(RACE_ZOMBIE) and rc:IsType(TYPE_XYZ)
 end
 function s.efop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
@@ -59,6 +59,7 @@ function s.efop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetCode(EFFECT_PUBLIC)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetTargetRange(0,LOCATION_HAND)
+	e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 	rc:RegisterEffect(e1,true)
 	if not rc:IsType(TYPE_EFFECT) then
 		local e2=Effect.CreateEffect(c)
@@ -69,3 +70,4 @@ function s.efop(e,tp,eg,ep,ev,re,r,rp)
 		rc:RegisterEffect(e2,true)
 	end
 end
+

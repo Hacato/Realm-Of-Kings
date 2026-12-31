@@ -50,7 +50,7 @@ function s.rev(e,re,r,rp,rc)
 	return (r&REASON_EFFECT)~=0
 end
 function s.cfilter(c,tp)
-	return c:IsOnField() and c:IsControler(tp) and c:IsType(TYPE_MONSTER) and c:IsRace(RACE_ZOMBIE)
+	return c:IsLocation(LOCATION_MZONE) and c:IsControler(tp) and c:IsType(TYPE_MONSTER) and c:IsRace(RACE_ZOMBIE)
 end
 function s.spcon2(e,tp,eg,ep,ev,re,r,rp)
 	local ex,tg,tc=Duel.GetOperationInfo(ev,CATEGORY_DESTROY)
@@ -75,11 +75,11 @@ function s.rectg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chk==0 then return Duel.IsExistingTarget(s.recfilter,tp,LOCATION_REMOVED,0,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
 	local g=Duel.SelectTarget(tp,s.recfilter,tp,LOCATION_REMOVED,0,1,1,nil)
-	Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,g:GetFirst():GetBaseAttack()/2)
+	Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,math.floor(g:GetFirst():GetBaseAttack()/2))
 end
 function s.recop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
 	if tc:IsRelateToEffect(e) and tc:GetBaseAttack()>0 then
-		Duel.Recover(tp,tc:GetBaseAttack()/2,REASON_EFFECT)
+		Duel.Recover(tp,math.floor(tc:GetBaseAttack()/2),REASON_EFFECT)
 	end
 end

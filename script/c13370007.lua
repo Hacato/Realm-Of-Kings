@@ -44,7 +44,8 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.efcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return r==REASON_XYZ and c:GetReasonCard():IsRace(RACE_ZOMBIE)
+	local rc=c:GetReasonCard()
+	return r==REASON_XYZ and rc and rc:IsRace(RACE_ZOMBIE) and rc:IsType(TYPE_XYZ)
 end
 function s.efop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
@@ -68,3 +69,4 @@ function s.efop(e,tp,eg,ep,ev,re,r,rp)
 		rc:RegisterEffect(e2,true)
 	end
 end
+
