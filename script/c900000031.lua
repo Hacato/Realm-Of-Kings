@@ -1,91 +1,72 @@
 --Veidos' Ashened Raign
---Counter Trap Card
 local s,id=GetID()
+s.listed_names={8540986,78783557,800000021,900000029}
+s.listed_series={0x1a5,0xf29}
 function s.initial_effect(c)
-	--Negate activation that targets
-	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0))
-	e1:SetCategory(CATEGORY_NEGATE+CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON+CATEGORY_TOKEN)
-	e1:SetType(EFFECT_TYPE_ACTIVATE)
-	e1:SetCode(EVENT_CHAINING)
-	e1:SetCondition(s.negcon)
-	e1:SetTarget(s.negtg)
-	e1:SetOperation(s.negop)
-	c:RegisterEffect(e1)
+ local e1=Effect.CreateEffect(c)
+ e1:SetDescription(aux.Stringid(id,0))
+ e1:SetCategory(CATEGORY_NEGATE+CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON+CATEGORY_TOKEN)
+ e1:SetType(EFFECT_TYPE_ACTIVATE)
+ e1:SetCode(EVENT_CHAINING)
+ e1:SetCondition(s.negcon)
+ e1:SetTarget(s.negtg)
+ e1:SetOperation(s.negop)
+ c:RegisterEffect(e1)
 end
-s.listed_names={8540986,78783557} --Veidos card IDs (replace with actual IDs)
---Add token ID to listed names if it has a specific card ID
-function s.cfilter(c)
-	return c:IsFaceup() and (c:IsCode(8540986) or c:IsCode(78783557)) --Check for either Veidos card
+function s.veidos(c)
+ return c:IsFaceup() and c:IsMonster() and (c:IsCode(8540986,78783557,800000021) or c:IsSetCard(0xf29))
 end
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsChainNegatable(ev) and re:IsHasProperty(EFFECT_FLAG_CARD_TARGET)
-		and Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil)
+ local tg=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)
+ return Duel.IsChainNegatable(ev) and re:IsHasProperty(EFFECT_FLAG_CARD_TARGET) and tg and #tg>0
+  and Duel.IsExistingMatchingCard(s.veidos,tp,LOCATION_MZONE,0,1,nil)
 end
 function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return true end
-	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
-	if re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then
-		Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
-	end
+ if chk==0 then return true end
+ Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
+ local rc=re:GetHandler()
+ if rc:IsDestructable() and rc:IsRelateToEffect(re) then
+  Duel.SetOperationInfo(0,CATEGORY_DESTROY,Group.FromCards(rc),1,0,0)
+ end
 end
 function s.ashfilter(c,e,tp)
-	return c:IsSetCard(0x1a5) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) --Ashened archetype
-		and (c:IsLocation(LOCATION_GRAVE) or c:IsFaceup())
+ return c:IsMonster() and c:IsSetCard(0x1a5) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+  and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup())
 end
-function s.fusfilter(c,e,tp,mg)
-	return c:IsType(TYPE_FUSION) and c:IsRace(RACE_PYRO) 
-		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)
-		and c:CheckFusionMaterial(mg,nil,tp)
+function s.fusfilter(c)
+ return c:IsType(TYPE_FUSION) and c:IsRace(RACE_PYRO)
 end
+function s.fextra(e,tp,mg)
+ return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsFaceup),tp,0,LOCATION_MZONE,nil)
+end
+function s.ownmat(c)
+ return c:IsLocation(LOCATION_MZONE) and c:IsAbleToGrave()
+end
+local params={fusfilter=s.fusfilter,matfilter=s.ownmat,extrafil=s.fextra}
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
-	local rc=re:GetHandler()
-	if Duel.NegateActivation(ev) and rc:IsRelateToEffect(re) then
-		--Check card type before destruction
-		local is_monster=rc:IsType(TYPE_MONSTER)
-		local is_trap=rc:IsType(TYPE_TRAP)
-		local is_spell=rc:IsType(TYPE_SPELL)
-		
-		if Duel.Destroy(rc,REASON_EFFECT)>0 then
-			--Apply effects in sequence based on destroyed card type
-			
-			--Monster effect: Special Summon Cast Token to opponent's field
-			if is_monster and Duel.GetLocationCount(1-tp,LOCATION_MZONE)>0
-				and Duel.IsPlayerCanSpecialSummonMonster(tp,900000029,0,TYPES_TOKEN,0,0,1,RACE_PYRO,ATTRIBUTE_DARK,POS_FACEUP,1-tp) then
-				local token=Duel.CreateToken(tp,900000029) --Cast Token ID (replace with actual token ID)
-				Duel.SpecialSummon(token,0,tp,1-tp,false,false,POS_FACEUP)
-			end
-			
-			--Trap effect: Special Summon Ashened monster from GY or banished
-			if is_trap and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 then
-				local g=Duel.GetMatchingGroup(s.ashfilter,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e,tp)
-				if #g>0 then
-					Duel.BreakEffect()
-					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-					local sg=g:Select(tp,1,1,nil)
-					Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)
-				end
-			end
-			
-			--Spell effect: Fusion Summon Pyro Fusion Monster using monsters from either field
-			if is_spell then
-				--Get fusion material from both fields
-				local mg=Duel.GetMatchingGroup(Card.IsCanBeFusionMaterial,tp,LOCATION_MZONE,LOCATION_MZONE,nil)
-				local fg=Duel.GetMatchingGroup(s.fusfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg)
-				if #fg>0 and #mg>0 then
-					Duel.BreakEffect()
-					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-					local fc=fg:Select(tp,1,1,nil):GetFirst()
-					if fc then
-						local mat=Duel.SelectFusionMaterial(tp,fc,mg,nil,tp)
-						fc:SetMaterial(mat)
-						Duel.SendtoGrave(mat,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-						Duel.BreakEffect()
-						Duel.SpecialSummon(fc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
-						fc:CompleteProcedure()
-					end
-				end
-			end
-		end
-	end
+ local rc=re:GetHandler()
+ -- Effects of the card being negated, including Pendulum/Trap monsters, are
+ -- distinguished by the type of the activation that was destroyed.
+ local monster=re:IsActiveType(TYPE_MONSTER)
+ local trap=re:IsActiveType(TYPE_TRAP)
+ local spell=re:IsActiveType(TYPE_SPELL)
+ if not Duel.NegateActivation(ev) or not rc:IsRelateToEffect(re) then return end
+ if Duel.Destroy(rc,REASON_EFFECT)==0 or not Duel.GetOperatedGroup():IsContains(rc) then return end
+ Duel.BreakEffect()
+ if monster and Duel.GetLocationCount(1-tp,LOCATION_MZONE)>0
+  and Duel.IsPlayerCanSpecialSummonMonster(tp,900000029,0,TYPES_TOKEN,0,0,1,RACE_PYRO,ATTRIBUTE_DARK,POS_FACEUP,1-tp) then
+  local token=Duel.CreateToken(tp,900000029)
+  Duel.SpecialSummon(token,0,tp,1-tp,false,false,POS_FACEUP)
+ end
+ if trap and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 then
+  local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.ashfilter),tp,LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e,tp)
+  if #g>0 then
+   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+   Duel.SpecialSummon(g:Select(tp,1,1,nil),0,tp,tp,false,false,POS_FACEUP)
+  end
+ end
+ if spell then
+  local ft=Fusion.SummonEffTG(params)
+  if ft(e,tp,eg,ep,ev,re,r,rp,0) then Fusion.SummonEffOP(params)(e,tp,eg,ep,ev,re,r,rp) end
+ end
 end

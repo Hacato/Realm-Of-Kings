@@ -14,7 +14,7 @@ function s.initial_effect(c)
 	e2:SetCode(EFFECT_TRAP_ACT_IN_SET_TURN)
 	e2:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
 	e2:SetRange(LOCATION_SZONE)
-	e2:SetTargetRange(LOCATION_SZONE,0)
+	e2:SetTargetRange(LOCATION_SZONE,LOCATION_SZONE)
 	e2:SetTarget(s.acttg)
 	c:RegisterEffect(e2)
 	local e3=e2:Clone()
@@ -40,7 +40,7 @@ end
 
 --Target for allowing same-turn activation
 function s.acttg(e,c)
-	return c:IsSetCard(0x1a5) and not c:IsCode(id)
+	return s.mentions(c) and not c:IsCode(id)
 end
 
 --Condition: Only during opponent's turn
@@ -48,20 +48,25 @@ function s.setcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetTurnPlayer()~=tp
 end
 
---Filter: Ashened Spell/Trap
+-- All currently printed Ashened-mentioned Spell/Trap cards, plus the native listed-series/name metadata.
+s.listed_series={0x1a5}
+s.listed_names={3055018,30453613,900000031}
+function s.mentions(c)
+ return c:IsSpellTrap() and (c:IsSetCard(0x1a5) or c:IsCode(30453613,900000031)
+  or c:ListsArchetype(0x1a5) or c:ListsCodeWithArchetype(0x1a5))
+end
 function s.setfilter(c)
-	return c:IsSetCard(0x1a5) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsSSetable()
+ return s.mentions(c) and c:IsSSetable()
 end
 
 --Target for setting from deck
 function s.settg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0
-		and Duel.IsExistingMatchingCard(s.setfilter,tp,LOCATION_DECK,0,1,nil) end
+	if chk==0 then return Duel.IsExistingMatchingCard(s.setfilter,tp,LOCATION_DECK,0,1,nil) end
 end
 
 --Operation: Set the card
 function s.setop(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
+	if not e:GetHandler():IsRelateToEffect(e) then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
 	local g=Duel.SelectMatchingCard(tp,s.setfilter,tp,LOCATION_DECK,0,1,1,nil)
 	if #g>0 then

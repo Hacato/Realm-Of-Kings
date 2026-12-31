@@ -37,69 +37,48 @@ end
 --Condition: Sent from field to GY
 function s.tkcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousControler(tp)
+	return c:IsPreviousLocation(LOCATION_ONFIELD)
 end
 
---Target for Token Summon
+--How many free legal Monster Zones exist for the current summoning player?
+function s.slots(tp,p)
+	if not Duel.IsPlayerCanSpecialSummonMonster(tp,900000029,0,TYPES_TOKEN,0,0,1,RACE_PYRO,ATTRIBUTE_DARK,POS_FACEUP,p) then return 0 end
+	return math.max(0,Duel.GetLocationCount(p,LOCATION_MZONE,tp))
+end
+function s.maxcount(tp)
+	local max=math.min(2,s.slots(tp,tp)+s.slots(tp,1-tp))
+	if max>1 and not Duel.IsPlayerCanSpecialSummonCount(tp,2) then max=1 end
+	return max
+end
 function s.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then 
-		local ft1=Duel.GetLocationCount(tp,LOCATION_MZONE)
-		local ft2=Duel.GetLocationCount(1-tp,LOCATION_MZONE,tp)
-		return (ft1>0 or ft2>0) and Duel.IsPlayerCanSpecialSummonMonster(tp,900000029,0,TYPES_TOKEN,0,0,1,RACE_PYRO,ATTRIBUTE_DARK)
-	end
-	Duel.SetOperationInfo(0,CATEGORY_TOKEN,nil,2,0,0)
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,2,tp,0)
+	local max=s.maxcount(tp)
+	if chk==0 then return max>0 end
+	Duel.SetOperationInfo(0,CATEGORY_TOKEN,nil,max,0,0)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,max,tp,0)
 end
-
---Operation: Special Summon Cast Tokens
 function s.tkop(e,tp,eg,ep,ev,re,r,rp)
-	if not Duel.IsPlayerCanSpecialSummonMonster(tp,900000029,0,TYPES_TOKEN,0,0,1,RACE_PYRO,ATTRIBUTE_DARK) then return end
-	
-	local ft1=Duel.GetLocationCount(tp,LOCATION_MZONE)
-	local ft2=Duel.GetLocationCount(1-tp,LOCATION_MZONE,tp)
-	
-	if ft1+ft2<=0 then return end
-	
-	--Determine how many tokens can be summoned (max 2 total)
-	local max=math.min(2,ft1+ft2)
-	
-	--Ask how many tokens to summon
-	local count=1
-	if max>1 then
-		local options={}
-		for i=1,max do
-			table.insert(options,i)
-		end
-		count=Duel.AnnounceNumber(tp,table.unpack(options))
-	end
-	
-	--Distribute tokens between fields
+	local max=s.maxcount(tp)
+	if max==0 then return end
+	local count=max>1 and Duel.AnnounceNumber(tp,1,2) or 1
 	for i=1,count do
-		local b1=Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		local b2=Duel.GetLocationCount(1-tp,LOCATION_MZONE,tp)>0
-		
+		local b1=s.slots(tp,tp)>0
+		local b2=s.slots(tp,1-tp)>0
+		if not (b1 or b2) then break end
 		local p=tp
 		if b1 and b2 then
 			p=Duel.SelectOption(tp,aux.Stringid(id,2),aux.Stringid(id,3))==0 and tp or 1-tp
-		elseif b2 then
-			p=1-tp
-		end
-		
+		elseif b2 then p=1-tp end
 		local token=Duel.CreateToken(tp,900000029)
 		if Duel.SpecialSummonStep(token,0,tp,p,false,false,POS_FACEUP) then
-			--Cannot be destroyed by card effects
 			local e1=Effect.CreateEffect(e:GetHandler())
 			e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
-			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_CLIENT_HINT)
-			e1:SetDescription(aux.Stringid(id,4))
+			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 			e1:SetValue(1)
-			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+			e1:SetReset(RESET_EVENT|RESETS_STANDARD)
 			token:RegisterEffect(e1,true)
-			
-			--When this token leaves the field, its controller must destroy 1 card
 			local e2=Effect.CreateEffect(e:GetHandler())
-			e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
+			e2:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
 			e2:SetCode(EVENT_LEAVE_FIELD)
 			e2:SetOperation(s.destroyop)
 			token:RegisterEffect(e2,true)
@@ -124,5 +103,5 @@ end
 
 --Filter: Cards that can be destroyed (exclude tokens)
 function s.desfilter(c)
-	return not c:IsType(TYPE_TOKEN)
+	return not c:IsType(TYPE_TOKEN) and c:IsDestructable()
 end

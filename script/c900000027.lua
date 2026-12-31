@@ -46,13 +46,13 @@ function s.initial_effect(c)
 	e3:SetTarget(s.sptg)
 	e3:SetOperation(s.spop)
 	c:RegisterEffect(e3)
-	
-	--Grant protection effects to equipped monster
+
+	--Grant on any successful equip, including one performed by another card.
 	local e4=Effect.CreateEffect(c)
-	e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e4:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
 	e4:SetCode(EVENT_EQUIP)
 	e4:SetRange(LOCATION_SZONE)
-	e4:SetOperation(s.protectop)
+	e4:SetOperation(s.on_equip)
 	c:RegisterEffect(e4)
 end
 
@@ -78,92 +78,36 @@ function s.eqlimit(e,c)
 	return c:IsAttribute(ATTRIBUTE_DARK) and c:IsRace(RACE_PYRO)
 end
 
---Protection effects operation
-function s.protectop(e,tp,eg,ep,ev,re,r,rp)
+--The initial protection is temporary; the Quick Effect is available only while this Sword is equipped.
+function s.on_equip(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=c:GetEquipTarget()
-	if not tc or eg:GetFirst()~=c then return end
-	
-	--Cannot leave the field (complete protection)
-	local e1=Effect.CreateEffect(c)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_CANNOT_RELEASE)
-	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-	tc:RegisterEffect(e1)
-	--Cannot be tributed
-	local e2=e1:Clone()
-	e2:SetCode(EFFECT_UNRELEASABLE_SUM)
-	e2:SetValue(1)
-	tc:RegisterEffect(e2)
-	local e3=e1:Clone()
-	e3:SetCode(EFFECT_UNRELEASABLE_NONSUM)
-	e3:SetValue(1)
-	tc:RegisterEffect(e3)
-	--Cannot be used as material
-	local e4=e1:Clone()
-	e4:SetCode(EFFECT_CANNOT_BE_FUSION_MATERIAL)
-	e4:SetValue(1)
-	tc:RegisterEffect(e4)
-	local e5=e1:Clone()
-	e5:SetCode(EFFECT_CANNOT_BE_SYNCHRO_MATERIAL)
-	e5:SetValue(1)
-	tc:RegisterEffect(e5)
-	local e6=e1:Clone()
-	e6:SetCode(EFFECT_CANNOT_BE_XYZ_MATERIAL)
-	e6:SetValue(1)
-	tc:RegisterEffect(e6)
-	local e7=e1:Clone()
-	e7:SetCode(EFFECT_CANNOT_BE_LINK_MATERIAL)
-	e7:SetValue(1)
-	tc:RegisterEffect(e7)
-	--Cannot be destroyed by battle
-	local e8=e1:Clone()
-	e8:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
-	e8:SetValue(1)
-	tc:RegisterEffect(e8)
-	--Cannot be destroyed by effect
-	local e9=e1:Clone()
-	e9:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
-	e9:SetValue(1)
-	tc:RegisterEffect(e9)
-	--Cannot be banished
-	local e10=e1:Clone()
-	e10:SetCode(EFFECT_CANNOT_REMOVE)
-	e10:SetValue(1)
-	tc:RegisterEffect(e10)
-	--Cannot be targeted
-	local e11=e1:Clone()
-	e11:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
-	e11:SetValue(1)
-	tc:RegisterEffect(e11)
-	--Cannot be sent to GY (except by this card's own effect)
-	local e12=e1:Clone()
-	e12:SetCode(EFFECT_CANNOT_TO_GRAVE)
-	e12:SetValue(1)
-	tc:RegisterEffect(e12)
-	--Cannot be returned to hand/deck
-	local e13=e1:Clone()
-	e13:SetCode(EFFECT_CANNOT_TO_HAND)
-	e13:SetValue(1)
-	tc:RegisterEffect(e13)
-	local e14=e1:Clone()
-	e14:SetCode(EFFECT_CANNOT_TO_DECK)
-	e14:SetValue(1)
-	tc:RegisterEffect(e14)
-	
-	--Grant Quick Effect to the equipped monster
-	local e15=Effect.CreateEffect(c)
-	e15:SetDescription(aux.Stringid(id,2))
-	e15:SetCategory(CATEGORY_DESTROY+CATEGORY_HANDES)
-	e15:SetType(EFFECT_TYPE_QUICK_O)
-	e15:SetCode(EVENT_CHAINING)
-	e15:SetRange(LOCATION_MZONE)
-	e15:SetCountLimit(1)
-	e15:SetCondition(s.qecon)
-	e15:SetTarget(s.qetg)
-	e15:SetOperation(s.qeop)
-	e15:SetReset(RESET_EVENT+RESETS_STANDARD)
-	tc:RegisterEffect(e15)
+	if tc and eg:IsContains(c) then s.grant(c,tc) end
+end
+function s.grant(c,tc)
+	for _,code in ipairs({EFFECT_CANNOT_RELEASE,EFFECT_UNRELEASABLE_SUM,EFFECT_UNRELEASABLE_NONSUM,
+		EFFECT_CANNOT_BE_MATERIAL,EFFECT_INDESTRUCTABLE_BATTLE,EFFECT_INDESTRUCTABLE_EFFECT,
+		EFFECT_CANNOT_REMOVE,EFFECT_CANNOT_TO_GRAVE,EFFECT_CANNOT_TO_HAND,EFFECT_CANNOT_TO_DECK}) do
+		local e=Effect.CreateEffect(c)
+		e:SetType(EFFECT_TYPE_SINGLE)
+		e:SetCode(code)
+		e:SetValue(1)
+		e:SetReset(RESET_EVENT|(RESETS_STANDARD&~RESET_TURN_SET)|RESET_PHASE|PHASE_END,2)
+		tc:RegisterEffect(e)
+	end
+	local e=Effect.CreateEffect(c)
+	e:SetDescription(aux.Stringid(id,2))
+	e:SetCategory(CATEGORY_DESTROY|CATEGORY_HANDES)
+	e:SetType(EFFECT_TYPE_QUICK_O)
+	e:SetCode(EVENT_CHAINING)
+	e:SetRange(LOCATION_MZONE)
+	e:SetCountLimit(1,{id,2})
+	e:SetLabelObject(c)
+	e:SetCondition(s.qecon)
+	e:SetTarget(s.qetg)
+	e:SetOperation(s.qeop)
+	e:SetReset(RESET_EVENT|RESETS_STANDARD)
+	tc:RegisterEffect(e)
 end
 
 --Condition: Ashened Fusion Monster summoned
@@ -172,7 +116,7 @@ function s.equipcon(e,tp,eg,ep,ev,re,r,rp)
 end
 
 function s.cfilter(c,tp)
-	return c:IsSetCard(0x1a5) and c:IsType(TYPE_FUSION) and c:IsControler(tp) and c:IsFaceup()
+	return c:IsSetCard(0x1a5) and c:IsType(TYPE_FUSION) and c:IsFaceup()
 end
 
 --Filter for equip target (DARK AND PYRO)
@@ -233,33 +177,41 @@ end
 
 --Condition: Opponent activates Spell/Trap that affects monster on field
 function s.qecon(e,tp,eg,ep,ev,re,r,rp)
-	if not re:IsActiveType(TYPE_SPELL+TYPE_TRAP) or rp==tp then return false end
+	local sword=e:GetLabelObject()
+	if not (sword:IsFaceup() and sword:GetEquipTarget()==e:GetHandler()) then return false end
+	if not re:IsActiveType(TYPE_SPELL|TYPE_TRAP) or rp==tp then return false end
 	
-	--Check if it targets a monster
+	--Targeted effects must actually select a monster in a Monster Zone.
 	if re:IsHasProperty(EFFECT_FLAG_CARD_TARGET) then
 		local tg=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)
-		if tg and tg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE) then
-			return true
+		if tg and tg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE) then return true end
+	end
+	--Do not mistake an effect which only affects cards in the hand, GY or backrow
+	--for a monster-affecting effect simply because it has a broad category.
+	for _,cat in ipairs({CATEGORY_DESTROY,CATEGORY_REMOVE,CATEGORY_TOHAND,CATEGORY_TODECK,CATEGORY_TOGRAVE,
+		CATEGORY_CONTROL,CATEGORY_DISABLE,CATEGORY_NEGATE,CATEGORY_POSITION,CATEGORY_ATKCHANGE,
+		CATEGORY_DEFCHANGE,CATEGORY_RELEASE,CATEGORY_SET,CATEGORY_EQUIP,CATEGORY_DISABLE_SUMMON}) do
+		for _,get in ipairs({Duel.GetOperationInfo,Duel.GetPossibleOperationInfo}) do
+			local ex,g,ct,pl,loc=get(ev,cat)
+			if ex and g and g:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE) then return true end
+			--For non-targeting removal, some official scripts specify only a location.
+			--Do not interpret position/stat parameters as location masks.
+			local removal=cat==CATEGORY_DESTROY or cat==CATEGORY_REMOVE or cat==CATEGORY_TOHAND
+				or cat==CATEGORY_TODECK or cat==CATEGORY_TOGRAVE or cat==CATEGORY_RELEASE
+			if ex and not g and removal and loc and (loc&LOCATION_MZONE)~=0 then
+				if pl==PLAYER_ALL and Duel.GetFieldGroupCount(tp,LOCATION_MZONE,LOCATION_MZONE)>0 then return true end
+				if (pl==0 or pl==1) and Duel.GetFieldGroupCount(pl,LOCATION_MZONE,0)>0 then return true end
+			end
 		end
 	end
-	
-	--Check if it affects monsters without targeting
-	if re:IsHasCategory(CATEGORY_DESTROY) or re:IsHasCategory(CATEGORY_REMOVE) 
-		or re:IsHasCategory(CATEGORY_TOHAND) or re:IsHasCategory(CATEGORY_TODECK)
-		or re:IsHasCategory(CATEGORY_TOGRAVE) or re:IsHasCategory(CATEGORY_CONTROL)
-		or re:IsHasCategory(CATEGORY_DISABLE) or re:IsHasCategory(CATEGORY_NEGATE)
-		or re:IsHasCategory(CATEGORY_POSITION) or re:IsHasCategory(CATEGORY_ATKCHANGE)
-		or re:IsHasCategory(CATEGORY_DEFCHANGE) then
-		return true
-	end
-	
+
 	return false
 end
 
 --Target for Quick Effect
 function s.qetg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.GetFieldGroupCount(tp,0,LOCATION_HAND)>0
-	local b2=Duel.IsExistingMatchingCard(nil,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil)
+	local b2=Duel.IsExistingMatchingCard(Card.IsDestructable,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil)
 	if chk==0 then return b1 or b2 end
 	local op=0
 	if b1 and b2 then
@@ -287,7 +239,7 @@ function s.qeop(e,tp,eg,ep,ev,re,r,rp)
 		end
 	else
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-		local g=Duel.SelectMatchingCard(tp,nil,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil)
+		local g=Duel.SelectMatchingCard(tp,Card.IsDestructable,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil)
 		if #g>0 then
 			Duel.Destroy(g,REASON_EFFECT)
 		end
