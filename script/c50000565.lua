@@ -2,7 +2,7 @@
 local s,id=GetID()
 function s.initial_effect(c)
 	--Activate
-	local e1=Fusion.CreateSummonEff(c,aux.FilterBoolFunction(Card.IsSetCard,0x716),nil,s.fextra)
+	local e1=Fusion.CreateSummonEff(c,aux.FilterBoolFunction(Card.IsSetCard,0x716),s.matfilter,s.fextra)
 	e1:SetCountLimit(1,id)
 	c:RegisterEffect(e1)
 	--Destroy replace
@@ -15,8 +15,11 @@ function s.initial_effect(c)
 	e2:SetOperation(s.repop)
 	c:RegisterEffect(e2)
 end
+function s.matfilter(c,e,tp)
+ return c:IsMonster() and c:IsLocation(LOCATION_HAND|LOCATION_MZONE) and c:IsControler(tp) and c:IsAbleToGrave()
+end
 function s.fextra(e,tp,mg)
-	return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsFaceup),tp,0,LOCATION_ONFIELD,nil)
+	return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(function(c) return c:IsFaceup() and c:IsAbleToGrave() end),tp,0,LOCATION_MZONE,nil)
 end
 function s.repfilter(c,tp)
 	return c:IsControler(tp) and c:IsLocation(LOCATION_SZONE) and c:GetSequence()<5
@@ -24,10 +27,14 @@ function s.repfilter(c,tp)
 end
 function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():IsAbleToRemove() and eg:IsExists(s.repfilter,1,nil,tp) end
-	return Duel.SelectEffectYesNo(tp,e:GetHandler(),96)
+	if not Duel.SelectEffectYesNo(tp,e:GetHandler(),96) then return false end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESREPLACE)
+ local g=eg:FilterSelect(tp,s.repfilter,1,1,nil,tp)
+ e:SetLabelObject(g:GetFirst())
+ return true
 end
 function s.repval(e,c)
-	return s.repfilter(c,e:GetHandlerPlayer())
+	return c==e:GetLabelObject()
 end
 function s.repop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Remove(e:GetHandler(),POS_FACEUP,REASON_EFFECT)
