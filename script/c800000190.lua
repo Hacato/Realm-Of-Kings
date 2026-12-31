@@ -145,7 +145,7 @@ function s.uop(e,tp)
  if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() or not s.unfilter(tc) then Duel.SendtoGrave(c,REASON_EFFECT) return end
  if Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.Equip(tp,c,tc,true) then
   aux.SetUnionState(c)
-  if tc:IsAttackPos() and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then Duel.ChangePosition(tc,POS_FACEUP_DEFENSE) end
+  if tc:IsAttackPos() and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then Duel.ChangePosition(tc,POS_FACEUP_DEFENSE) end
  end
 end
 function s.untg(e,tp,eg,ep,ev,re,r,rp,chk)
