@@ -53,7 +53,6 @@ function s.initial_effect(c)
     c:RegisterEffect(e5)
     local e6=e5:Clone()
     e6:SetCode(EVENT_TO_GRAVE)
-    e6:SetCondition(s.thcon)
     c:RegisterEffect(e6)
 end
 
@@ -64,19 +63,14 @@ end
 
 --Scale change condition
 function s.sccon(e)
-    local tp=e:GetHandlerPlayer()
-    local seq=e:GetHandler():GetSequence()
-    if seq==0 then
-        return not Duel.GetFieldCard(tp,LOCATION_PZONE,1)
-    else
-        return not Duel.GetFieldCard(tp,LOCATION_PZONE,0)
-    end
+    local c=e:GetHandler()
+    local tp=c:GetControler()
+    local side=Duel.GetFieldCard(tp,LOCATION_PZONE,0)==c and 1 or 0
+    return not Duel.GetFieldCard(tp,LOCATION_PZONE,side)
 end
 
 --Damage reduction condition
 function s.damcon(e,tp,eg,ep,ev,re,r,rp)
-    if not Duel.IsChainNegatable(ev) then return false end
-    if not (re:IsActiveType(TYPE_MONSTER) or re:IsHasType(EFFECT_TYPE_ACTIVATE)) then return false end
     if not Duel.IsExistingMatchingCard(s.eclipsefilter,tp,LOCATION_PZONE,0,1,e:GetHandler()) then return false end
     if not Duel.IsExistingMatchingCard(s.eclipsemonfilter,tp,LOCATION_MZONE,0,1,nil) then return false end
     
@@ -144,8 +138,7 @@ end
 --Add to hand operation
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
     local tc=Duel.GetFirstTarget()
-    if tc:IsRelateToEffect(e) then
-        Duel.SendtoHand(tc,nil,REASON_EFFECT)
+    if tc:IsRelateToEffect(e) and aux.nvfilter(tc) and Duel.SendtoHand(tc,nil,REASON_EFFECT)>0 and tc:IsLocation(LOCATION_HAND) then
         Duel.ConfirmCards(1-tp,tc)
     end
 end

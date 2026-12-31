@@ -123,8 +123,7 @@ end
 
 --Must have no card in your other Pendulum Zone
 function s.plcon(e,tp,eg,ep,ev,re,r,rp)
-	local seq=e:GetHandler():GetSequence()
-	local otherseq=1-seq
+	local otherseq=Duel.GetFieldCard(tp,LOCATION_PZONE,0)==e:GetHandler() and 1 or 0
 	return Duel.CheckLocation(tp,LOCATION_PZONE,otherseq)
 end
 
@@ -145,8 +144,7 @@ end
 function s.plop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if not c:IsRelateToEffect(e) then return end
-	local seq=c:GetSequence()
-	local otherseq=1-seq
+	local otherseq=Duel.GetFieldCard(tp,LOCATION_PZONE,0)==c and 1 or 0
 	if not Duel.CheckLocation(tp,LOCATION_PZONE,otherseq) then return end
 
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)

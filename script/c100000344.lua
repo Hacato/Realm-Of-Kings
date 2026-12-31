@@ -103,7 +103,7 @@ end
 
 --Check if other pendulum zone is empty
 function s.pencon(e,tp,eg,ep,ev,re,r,rp)
-    return not Duel.GetFieldCard(tp,LOCATION_PZONE,1-e:GetHandler():GetSequence())
+    return Duel.CheckLocation(tp,LOCATION_PZONE,Duel.GetFieldCard(tp,LOCATION_PZONE,0)==e:GetHandler() and 1 or 0)
 end
 
 --Eclipse Pendulum Monster target
@@ -121,8 +121,8 @@ end
 --Operation for placing Eclipse monster
 function s.penop(e,tp,eg,ep,ev,re,r,rp)
     if not e:GetHandler():IsRelateToEffect(e) then return end
-    local pc=Duel.GetFieldCard(tp,LOCATION_PZONE,1-e:GetHandler():GetSequence())
-    if pc then return end
+    local side=Duel.GetFieldCard(tp,LOCATION_PZONE,0)==e:GetHandler() and 1 or 0
+    if not Duel.CheckLocation(tp,LOCATION_PZONE,side) then return end
     
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
     local g=Duel.SelectMatchingCard(tp,s.penfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,1,nil)

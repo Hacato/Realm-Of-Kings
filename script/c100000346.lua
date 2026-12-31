@@ -48,21 +48,12 @@ function s.initial_effect(c)
 	e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
 	e4:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DELAY)
 	e4:SetRange(LOCATION_HAND)
-	e4:SetCode(EVENT_TO_GRAVE)
+	e4:SetCode(EVENT_LEAVE_FIELD)
 	e4:SetCountLimit(1,{id,2})
 	e4:SetCondition(s.spcon)
 	e4:SetTarget(s.sptg)
 	e4:SetOperation(s.spop)
 	c:RegisterEffect(e4)
-	local e5=e4:Clone()
-	e5:SetCode(EVENT_REMOVE)
-	c:RegisterEffect(e5)
-	local e6=e4:Clone()
-	e6:SetCode(EVENT_TO_HAND)
-	c:RegisterEffect(e6)
-	local e7=e4:Clone()
-	e7:SetCode(EVENT_TO_DECK)
-	c:RegisterEffect(e7)
 end
 
 --Cannot Pendulum Summon non-DARK monsters
@@ -72,8 +63,10 @@ end
 
 --Check if there's no card in the other Pendulum Zone
 function s.sccon(e)
-	local tp=e:GetHandlerPlayer()
-	return not Duel.GetFieldCard(tp,LOCATION_PZONE,1-e:GetHandler():GetSequence())
+    local c=e:GetHandler()
+    local tp=c:GetControler()
+    local side=Duel.GetFieldCard(tp,LOCATION_PZONE,0)==c and 1 or 0
+    return not Duel.GetFieldCard(tp,LOCATION_PZONE,side)
 end
 
 --Damage reduction condition
@@ -83,13 +76,14 @@ function s.damcon(e,tp,eg,ep,ev,re,r,rp)
 	local d=Duel.GetAttackTarget()
 	
 	local p=e:GetHandlerPlayer()
-	local tc=Duel.GetFieldCard(p,LOCATION_PZONE,1-e:GetHandler():GetSequence())
+	local side=Duel.GetFieldCard(p,LOCATION_PZONE,0)==e:GetHandler() and 1 or 0
+	local tc=Duel.GetFieldCard(p,LOCATION_PZONE,side)
 	
-	if not tc or not tc:IsSetCard(SETCODE_ECLIPSE) then return false end
+	if not tc or not tc:IsFaceup() or not tc:IsSetCard(SETCODE_ECLIPSE) then return false end
 	
 	-- Handle direct attacks
 	if a and not d then
-		return a:IsControler(1-p) and Duel.GetBattleDamage(p)>0
+		return false
 	end
 	
 	-- Handle battles between monsters
@@ -107,18 +101,19 @@ function s.damop(e,tp,eg,ep,ev,re,r,rp)
 	if not e:GetHandler():IsRelateToEffect(e) then return end
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_FIELD)
-	e1:SetCode(EFFECT_AVOID_BATTLE_DAMAGE)
+	e1:SetCode(EFFECT_CHANGE_BATTLE_DAMAGE)
 	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
 	e1:SetTargetRange(1,0)
+	e1:SetValue(0)
 	e1:SetReset(RESET_PHASE+PHASE_DAMAGE)
 	Duel.RegisterEffect(e1,tp)
 end
 
 --Check if "Eclipse" monster left the field by opponent's effect
 function s.cfilter(c,tp)
-	return c:IsPreviousPosition(POS_FACEUP) and c:IsPreviousControler(tp)
-		and c:IsSetCard(SETCODE_ECLIPSE) and c:IsType(TYPE_MONSTER)
-		and c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()==1-tp
+    return c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousControler(tp)
+        and c:IsPreviousSetCard(SETCODE_ECLIPSE)
+        and c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()==1-tp
 end
 
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
@@ -128,13 +123,14 @@ end
 --Filter for face-up "Eclipse" Pendulum Monster in Extra Deck
 function s.pendfilter(c,e,tp)
 	return c:IsFaceup() and c:IsSetCard(SETCODE_ECLIPSE) and c:IsType(TYPE_PENDULUM)
-		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+		and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0
 end
 
 --Target for Special Summon - MODIFIED TO ONLY REQUIRE CARD TO BE SUMMONABLE
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false) end
+		and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false)
+        and Duel.IsExistingMatchingCard(s.pendfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) end
 	
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)
 	
@@ -151,7 +147,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	
 	if Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)~=0 then
 		-- Check if there's space for another monster and if there are valid targets
-		if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+		-- Extra Deck Pendulum monsters use linked Main or Extra Monster Zones.
 		
 		-- Check if there are any valid "Eclipse" Pendulum Monsters to summon
 		if Duel.IsExistingMatchingCard(s.pendfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp) then
