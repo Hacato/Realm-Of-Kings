@@ -29,7 +29,7 @@ def changed_requests(before, after):
 
 def read_request(path, root=ROOT):
     data = json.loads(path.read_text(encoding="utf-8"))
-    if set(data) - {"card_id", "text", "database", "text_only"} or not {"card_id", "text"}.issubset(data):
+    if set(data) - {"card_id", "text", "database", "text_only", "message_id"} or not {"card_id", "text"}.issubset(data):
         raise ValueError("Expected card_id and text, with optional database or text_only")
     if "text_only" in data and data["text_only"] is not True:
         raise ValueError("text_only must be explicitly true")
@@ -47,8 +47,14 @@ def read_request(path, root=ROOT):
         row = db.execute("SELECT texts.name FROM texts JOIN datas USING(id) WHERE id=? AND (ot & 32) != 0", (int(card_id),)).fetchone()
     if not row:
         raise ValueError("Card not found in the custom database")
-    matches = [root / "pics" / (card_id + ext) for ext in (".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG", ".JPEG", ".WEBP")]
+    message_id = data.get("message_id")
+    if message_id is not None and (not isinstance(message_id, str) or not re.fullmatch(r"[1-9][0-9]{16,20}", message_id)):
+        raise ValueError("Invalid Discord message ID")
+    matches = [root / folder / (card_id + ext) for folder in ("announcements/cards", "pics")
+               for ext in (".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG", ".JPEG", ".WEBP")]
     image = next((p for p in matches if p.is_file()), None)
+    if message_id and (image is None or image.parent.name != "cards"):
+        raise ValueError("An announcement edit requires a complete card image")
     if image is None and data.get("text_only") is not True:
         raise ValueError("Missing card image")
     if image is not None and image.stat().st_size > 10 * 1024 * 1024:
@@ -58,7 +64,7 @@ def read_request(path, root=ROOT):
         payload["content"] = text
     else:
         payload["embeds"] = [{"description": text}]
-    return card_id, row[0], image, payload
+    return card_id, row[0], image, payload, message_id
 
 def multipart(image, payload):
     boundary = uuid.uuid4().hex
@@ -80,23 +86,33 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 def send(item, webhook):
-    card_id, name, image, payload = item
+    card_id, name, image, payload, message_id = item
     u = urllib.parse.urlsplit(webhook)
     if (u.scheme != "https" or u.netloc != "discord.com" or
         not re.fullmatch(r"/api(?:/v[0-9]+)?/webhooks/[0-9]+/[A-Za-z0-9_.-]+", u.path)):
         raise ValueError("Repository secret is not a valid Discord webhook URL")
-    url = urllib.parse.urlunsplit((u.scheme, u.netloc, u.path, "wait=true", ""))
+    path = u.path + ("/messages/" + message_id if message_id else "")
+    url = urllib.parse.urlunsplit((u.scheme, u.netloc, path, "" if message_id else "wait=true", ""))
+    if message_id and image is not None:
+        payload["attachments"] = [{"id": 0, "filename": image.name}]
     if image is None:
         data, content_type = json.dumps(payload, ensure_ascii=False).encode(), "application/json"
     else:
         data, content_type = multipart(image, payload)
-    req = urllib.request.Request(url, data=data, headers={"Content-Type": content_type, "User-Agent": "Realm-of-Kings-card-updates/1.0"}, method="POST")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": content_type, "User-Agent": "Realm-of-Kings-card-updates/1.0"}, method="PATCH" if message_id else "POST")
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
             result = json.load(response)
         if not result.get("id"):
             raise RuntimeError("Discord did not confirm a message ID")
-        print(f"Announced card {card_id}; Discord message ID {result['id']}")
+        if message_id and result["id"] != message_id:
+            raise RuntimeError("Discord returned an unexpected message ID")
+        if message_id:
+            if not any(a.get("filename") == image.name for a in result.get("attachments", [])):
+                raise RuntimeError("Discord edit did not confirm the replacement card image")
+            print(f"Updated card {card_id}; Discord message ID {result['id']}")
+        else:
+            print(f"Announced card {card_id}; Discord message ID {result['id']}")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"Discord returned HTTP {e.code} for card {card_id}") from None
     except (urllib.error.URLError, TimeoutError):
