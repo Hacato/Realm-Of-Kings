@@ -1,0 +1,73 @@
+--Black Luster Soldier - Super Knight
+local s,id=GetID()
+function s.initial_effect(c)
+ c:EnableReviveLimit()
+ local e1=Effect.CreateEffect(c)
+ e1:SetDescription(aux.Stringid(id,0))
+ e1:SetCategory(CATEGORY_TOHAND|CATEGORY_SEARCH)
+ e1:SetType(EFFECT_TYPE_IGNITION)
+ e1:SetRange(LOCATION_HAND)
+ e1:SetCountLimit(1,id)
+ e1:SetCost(s.cost)
+ e1:SetTarget(s.thtg)
+ e1:SetOperation(s.thop)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
+ e2:SetCode(EVENT_SPSUMMON_SUCCESS)
+ e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+ e2:SetCondition(s.ritspellcon)
+ e2:SetOperation(function(e) e:GetHandler():RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD,0,1) end)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetType(EFFECT_TYPE_SINGLE)
+ e3:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e3:SetRange(LOCATION_MZONE)
+ e3:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
+ e3:SetCondition(function(e) return e:GetHandler():HasFlagEffect(id) end)
+ e3:SetValue(1)
+ c:RegisterEffect(e3)
+ local e4=e3:Clone()
+ e4:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
+ c:RegisterEffect(e4)
+end
+s.listed_names={45948430,6628343,32013448}
+function s.ritspellcon(e)
+ local re=e:GetHandler():GetReasonEffect()
+ return re and re:IsSpellEffect() and re:IsActiveType(TYPE_RITUAL)
+end
+function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return true end
+ Duel.ConfirmCards(1-tp,e:GetHandler())
+ Duel.ShuffleHand(tp)
+end
+function s.thfilter(c)
+ return (c:IsRitualSpell() or c:IsCode(6628343,32013448)) and c:IsAbleToHand()
+end
+function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) end
+ Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+end
+function s.thop(e,tp)
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+ local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil)
+ if #g>0 and Duel.SendtoHand(g,nil,REASON_EFFECT)>0 then Duel.ConfirmCards(1-tp,g) end
+ local c=e:GetHandler()
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+ e1:SetCode(EVENT_SPSUMMON_SUCCESS)
+ e1:SetOperation(function(e,tp,eg)
+  if eg:IsExists(function(sc,p) return sc:IsSummonPlayer(p) and sc:IsSummonType(SUMMON_TYPE_RITUAL) end,1,nil,tp) then Duel.RegisterFlagEffect(tp,id,RESET_PHASE|PHASE_END,0,1) end
+ end)
+ e1:SetReset(RESET_PHASE|PHASE_END)
+ Duel.RegisterEffect(e1,tp)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+ e2:SetCode(EVENT_PHASE|PHASE_END)
+ e2:SetCountLimit(1)
+ e2:SetOperation(function(e,tp)
+  if Duel.GetFlagEffect(tp,id)==0 then Duel.Hint(HINT_CARD,0,id) Duel.Damage(tp,2000,REASON_EFFECT) end
+ end)
+ e2:SetReset(RESET_PHASE|PHASE_END)
+ Duel.RegisterEffect(e2,tp)
+end
