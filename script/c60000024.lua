@@ -21,7 +21,7 @@ function s.initial_effect(c)
 	e2:SetType(EFFECT_TYPE_QUICK_O)
 	e2:SetRange(LOCATION_MZONE)
 	e2:SetCode(EVENT_FREE_CHAIN)
-	e2:SetCountLimit(1)
+	e2:SetCountLimit(1,id)
 	e2:SetCost(s.cost2)
 	e2:SetTarget(s.destg)
 	e2:SetOperation(s.desop)
@@ -29,7 +29,7 @@ function s.initial_effect(c)
 	--negate activate
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,0))
-	e3:SetCategory(CATEGORY_NEGATE+CATEGORY_DAMAGE)
+	e3:SetCategory(CATEGORY_NEGATE)
 	e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
 	e3:SetType(EFFECT_TYPE_QUICK_O)
 	e3:SetRange(LOCATION_MZONE)
@@ -46,14 +46,14 @@ function s.refcon(e)
 	return ph>=PHASE_BATTLE_START and ph<=PHASE_BATTLE
 end
 function s.aclimit(e,re,tp)
-	return not re:GetHandler():IsImmuneToEffect(e) and (re:GetHandler():IsType(TYPE_SPELL) or re:GetHandler():IsType(TYPE_TRAP))
+	return re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:IsActiveType(TYPE_SPELL|TYPE_TRAP)
 end
 function s.cost2(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():CheckRemoveOverlayCard(tp,1,REASON_COST) end
 	e:GetHandler():RemoveOverlayCard(tp,1,1,REASON_COST)
 end
 function s.desfilter(c)
-	return c:IsType(TYPE_SPELL+TYPE_TRAP)
+	return c:IsLocation(LOCATION_SZONE|LOCATION_FZONE) and c:IsSpellTrap()
 end
 function s.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end
@@ -62,9 +62,10 @@ function s.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(s.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil)
-	Duel.Destroy(g,REASON_EFFECT)
-	if Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
-		local tc=g:Select(tp,1,1,nil):GetFirst()
+	if Duel.Destroy(g,REASON_EFFECT)<=0 then return end
+ local dg=Duel.GetOperatedGroup():Filter(function(c) return c:IsSpellTrap() and c:IsSSetable() and (c:IsType(TYPE_FIELD) or Duel.GetLocationCount(tp,LOCATION_SZONE)>0) end,nil)
+ if #dg>0 and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
+  local tc=dg:Select(tp,1,1,nil):GetFirst()
 		if (tc:IsType(TYPE_FIELD) or Duel.GetLocationCount(tp,LOCATION_SZONE)>0) and tc:IsSSetable() then
 			Duel.BreakEffect()
 			Duel.SSet(tp,tc)
@@ -85,7 +86,6 @@ end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
 	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
-	Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,800)
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	Duel.NegateActivation(ev)

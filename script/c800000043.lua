@@ -20,7 +20,7 @@ function s.initial_effect(c)
 	e2:SetTarget(s.reptg)
 	e2:SetValue(s.repval)
 	e2:SetOperation(s.repop)
-	e2:SetCountLimit(1,id+100)
+	e2:SetCountLimit(1,{id,1})
 	c:RegisterEffect(e2)
 end
 
@@ -30,11 +30,11 @@ function s.thfilter(c)
 end
 
 function s.setfilter(c)
-	return (c:IsCode(50000149) or c:IsCode(60000023)) and not c:IsForbidden()
+	return (c:IsCode(50000149) or c:IsCode(60000023)) and c:IsSSetable()
 end
 
 function s.repfilter(c,tp)
-	return c:IsSetCard(0x707) and c:IsLocation(LOCATION_MZONE) and c:IsControler(tp)
+	return c:IsFaceup() and c:IsMonster() and c:IsSetCard(0x707) and c:IsLocation(LOCATION_MZONE) and c:IsControler(tp)
 		and c:IsReason(REASON_BATTLE+REASON_EFFECT) and not c:IsReason(REASON_REPLACE)
 end
 
@@ -72,12 +72,16 @@ end
 function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	if chk==0 then return c:IsAbleToRemove() and eg:IsExists(s.repfilter,1,nil,tp) end
-	return Duel.SelectEffectYesNo(tp,c,96)
+	if not Duel.SelectEffectYesNo(tp,c,96) then return false end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESREPLACE)
+ local g=eg:FilterSelect(tp,s.repfilter,1,1,nil,tp)
+ e:SetLabelObject(g:GetFirst())
+ return true
 end
 
 --Replacement effect value
 function s.repval(e,c)
-	return s.repfilter(c,e:GetHandlerPlayer())
+	return c==e:GetLabelObject()
 end
 
 --Replacement effect operation

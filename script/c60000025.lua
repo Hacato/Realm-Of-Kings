@@ -46,15 +46,17 @@ function s.repfilter(c,tp)
 end
 function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
-	local g=c:GetLinkedGroup()
 	if chk==0 then return eg:IsExists(s.repfilter,1,nil,tp) and c:CheckRemoveOverlayCard(tp,1,REASON_EFFECT) end
 	if Duel.SelectEffectYesNo(tp,c,96) then
-		c:RemoveOverlayCard(tp,1,1,REASON_EFFECT)
-		return true
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESREPLACE)
+  local g=eg:FilterSelect(tp,s.repfilter,1,1,nil,tp)
+  e:SetLabelObject(g:GetFirst())
+  c:RemoveOverlayCard(tp,1,1,REASON_EFFECT)
+  return true
 	else return false end
 end
 function s.repval(e,c)
-	return s.repfilter(c,e:GetHandlerPlayer())
+	return c==e:GetLabelObject()
 end
 function s.descon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetOverlayGroup():IsExists(Card.IsCode,1,nil,50000161)
@@ -75,11 +77,11 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local g2=Duel.GetMatchingGroup(s.posfilter,tp,0,LOCATION_MZONE,nil)
 	if g2:GetCount()>0 then
-		Duel.ChangePosition(g2,POS_FACEDOWN_DEFENSE)
+		if Duel.ChangePosition(g2,POS_FACEDOWN_DEFENSE)==0 then return end
 		local e2=Effect.CreateEffect(c)
 		e2:SetType(EFFECT_TYPE_SINGLE)
 		e2:SetCode(EFFECT_PIERCE)
-		e2:SetReset(RESET_EVENT+0x1ff0000+RESET_PHASE+PHASE_END)
+		e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
 		c:RegisterEffect(e2)
 	end
 end

@@ -29,12 +29,12 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3,false,1)
 	--disable attack
 	local e4=Effect.CreateEffect(c)
-	e4:SetDescription(aux.Stringid(50000152,0))
+	e4:SetDescription(aux.Stringid(id,1))
 	e4:SetCategory(CATEGORY_DAMAGE)
 	e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
 	e4:SetRange(LOCATION_MZONE)
 	e4:SetCode(EVENT_ATTACK_ANNOUNCE)
-	e4:SetCountLimit(1,id+100)
+	e4:SetCountLimit(1,{id,1})
 	e4:SetCondition(s.spcon)
 	e4:SetCost(s.atkcost)
 	e4:SetOperation(s.atkop)
@@ -69,6 +69,5 @@ function s.atkcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	e:GetHandler():RemoveOverlayCard(tp,1,1,REASON_COST)
 end
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
-	Duel.NegateAttack()
-	Duel.Damage(1-tp,500,REASON_EFFECT)
+	if Duel.NegateAttack() then Duel.Damage(1-tp,500,REASON_EFFECT) end
 end
