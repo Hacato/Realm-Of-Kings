@@ -1,5 +1,6 @@
 --Shiny Tatsugiri
 local s,id=GetID()
+local HAND_FLAG=id+1000
 function s.initial_effect(c)
 	--(1) Quick Effect: equip from hand to Level 8+ Tatsugiri you control, negate opponent monsters
 	local e1=Effect.CreateEffect(c)
@@ -10,6 +11,8 @@ function s.initial_effect(c)
 	e1:SetRange(LOCATION_HAND)
 	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e1:SetCondition(s.eqcon)
+ e1:SetCountLimit(1)
+ e1:SetCost(s.handcost)
 	e1:SetTarget(s.eqtg)
 	e1:SetOperation(s.eqop)
 	c:RegisterEffect(e1)
@@ -40,6 +43,13 @@ end
 -- ────────────────────────────────────────────────────────────────
 -- Effect (1): Quick Effect equip from hand
 -- ────────────────────────────────────────────────────────────────
+function s.handcost(e,tp,eg,ep,ev,re,r,rp,chk)
+ local c=e:GetHandler()
+ if chk==0 then return c:GetFlagEffect(HAND_FLAG)==0 end
+ -- Each physical copy can activate the hand effect only once this turn,
+ -- even while a chain is building or if it returns to the hand.
+ c:RegisterFlagEffect(HAND_FLAG,RESET_PHASE|PHASE_END,0,1)
+end
 function s.eqcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsLocation(LOCATION_HAND) and e:GetHandler():IsControler(tp)
 end
