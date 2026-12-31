@@ -18,7 +18,7 @@ function s.initial_effect(c)
 	e2:SetCode(EVENT_FREE_CHAIN)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetRange(LOCATION_GRAVE)
-	e2:SetCountLimit(1,id)
+	e2:SetCountLimit(1)
 	e2:SetCost(aux.bfgcost) -- banish this card from GY as cost
 	e2:SetTarget(s.prottg)
 	e2:SetOperation(s.protop)
@@ -41,12 +41,11 @@ end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)
 	-- Opponent draws 2
-	if Duel.IsPlayerCanDraw(p,2) then
-		Duel.Draw(p,2,REASON_EFFECT)
-	end
+	if Duel.Draw(p,2,REASON_EFFECT)~=2 then return end
 	-- Then you may add 1 "Dovakin" from deck to hand
 	if Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil)
 		and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+		Duel.BreakEffect()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 		local g=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_DECK,0,1,1,nil)
 		if #g>0 then

@@ -31,7 +31,7 @@ s.listed_series={0x2411}
 
 --Condition: control no monsters or only FIRE monsters
 function s.cfilter(c)
-	return not c:IsAttribute(ATTRIBUTE_FIRE)
+	return c:IsFacedown() or not c:IsAttribute(ATTRIBUTE_FIRE)
 end
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
 	return not Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil)
@@ -72,7 +72,7 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetCode(EFFECT_CANNOT_BE_FUSION_MATERIAL)
 		e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 		e1:SetValue(1)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+		e1:SetReset(RESET_EVENT|(RESETS_STANDARD&~RESET_TURN_SET))
 		tc:RegisterEffect(e1)
 	end
 	Duel.SpecialSummonComplete()

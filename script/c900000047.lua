@@ -22,7 +22,7 @@ function s.initial_effect(c)
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,0))
 	e2:SetCategory(CATEGORY_DISABLE+CATEGORY_REMOVE+CATEGORY_DAMAGE)
-	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
 	e2:SetProperty(EFFECT_FLAG_DELAY)
 	e2:SetCode(EVENT_SPSUMMON_SUCCESS)
 	e2:SetTarget(s.smtg)
@@ -51,49 +51,49 @@ function s.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 
--- On summon: negate opponent’s face-up cards, banish your field (except itself), burn 600 per banished
+-- On summon: mandatory negation, then banish your cards except named copies.
+function s.rmfilter(c) return not c:IsCode(id) end
 function s.smtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local g1=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_ONFIELD,nil)
-	local g2=Duel.GetMatchingGroup(aux.TRUE,tp,LOCATION_ONFIELD,0,e:GetHandler())
-	if chk==0 then return #g1>0 or #g2>0 end
-	Duel.SetOperationInfo(0,CATEGORY_DISABLE,g1,#g1,0,0)
-	Duel.SetOperationInfo(0,CATEGORY_REMOVE,g2,#g2,0,0)
-	Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,#g2*600)
+ if chk==0 then return true end
+ local g1=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_ONFIELD,nil)
+ local g2=Duel.GetMatchingGroup(s.rmfilter,tp,LOCATION_ONFIELD,0,nil)
+ Duel.SetOperationInfo(0,CATEGORY_DISABLE,g1,#g1,0,0)
+ Duel.SetPossibleOperationInfo(0,CATEGORY_REMOVE,g2,#g2,0,0)
+ Duel.SetPossibleOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,#g2*600)
+end
+function s.negfilter(c,e)
+ return Card.IsNegatable(c) and not c:IsImmuneToEffect(e)
 end
 function s.smop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	-- Negate all opponent’s face-up cards
-	local g1=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_ONFIELD,nil)
-	for tc in aux.Next(g1) do
-		Duel.NegateRelatedChain(tc,RESET_TURN_SET)
-		local e1=Effect.CreateEffect(c)
-		e1:SetType(EFFECT_TYPE_SINGLE)
-		e1:SetCode(EFFECT_DISABLE)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-		tc:RegisterEffect(e1)
-		local e2=Effect.CreateEffect(c)
-		e2:SetType(EFFECT_TYPE_SINGLE)
-		e2:SetCode(EFFECT_DISABLE_EFFECT)
-		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
-		tc:RegisterEffect(e2)
-	end
-	-- Banish all you control except this card and damage
-	local g2=Duel.GetMatchingGroup(aux.TRUE,tp,LOCATION_ONFIELD,0,c)
-	if #g2>0 then
-		if Duel.Remove(g2,POS_FACEUP,REASON_EFFECT)~=0 then
-			local ct=#g2
-			if ct>0 then
-				Duel.Damage(1-tp,ct*600,REASON_EFFECT)
-			end
-		end
-	end
+ local c=e:GetHandler()
+ local g1=Duel.GetMatchingGroup(s.negfilter,tp,0,LOCATION_ONFIELD,nil,e)
+ if #g1==0 then return end
+ for tc in aux.Next(g1) do
+  Duel.NegateRelatedChain(tc,RESET_TURN_SET)
+  local e1=Effect.CreateEffect(c)
+  e1:SetType(EFFECT_TYPE_SINGLE)
+  e1:SetCode(EFFECT_DISABLE)
+  e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+  tc:RegisterEffect(e1)
+  local e2=e1:Clone()
+  e2:SetCode(EFFECT_DISABLE_EFFECT)
+  e2:SetValue(RESET_TURN_SET)
+  tc:RegisterEffect(e2)
+ end
+ Duel.BreakEffect()
+ local g2=Duel.GetMatchingGroup(s.rmfilter,tp,LOCATION_ONFIELD,0,nil)
+ if #g2==0 then return end
+ if Duel.Remove(g2,POS_FACEUP,REASON_EFFECT)>0 then
+  local ct=Duel.GetOperatedGroup():FilterCount(Card.IsLocation,nil,LOCATION_REMOVED)
+  if ct>0 then Duel.Damage(1-tp,ct*600,REASON_EFFECT) end
+ end
 end
 
 -- Battle destruction burn (FIXED: always half original ATK)
 function s.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local bc=e:GetHandler():GetBattleTarget()
 	if chk==0 then return bc~=nil end
-	local at=bc:GetTextAttack()
+	local at=bc:GetBaseAttack()
 	if at<0 then at=0 end
 	local dam=math.floor(at/2)
 	Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,dam)
@@ -101,7 +101,7 @@ end
 function s.damop(e,tp,eg,ep,ev,re,r,rp)
 	local bc=e:GetHandler():GetBattleTarget()
 	if bc then
-		local at=bc:GetTextAttack()
+		local at=bc:GetBaseAttack()
 		if at<0 then at=0 end
 		local dam=math.floor(at/2)
 		Duel.Damage(1-tp,dam,REASON_EFFECT)
@@ -111,7 +111,7 @@ end
 -- Leave field by opponent → burn 1000
 function s.lfcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	return rp~=tp and c:IsPreviousControler(tp)
+	return c:IsPreviousControler(tp) and c:IsPreviousLocation(LOCATION_MZONE) and rp==1-tp and (c:IsReason(REASON_EFFECT) or c:IsReason(REASON_BATTLE))
 end
 function s.lftg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end

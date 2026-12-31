@@ -15,7 +15,7 @@ function s.initial_effect(c)
     e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
     e1:SetType(EFFECT_TYPE_IGNITION)
     e1:SetRange(LOCATION_SZONE)
-    e1:SetCountLimit(1,id)
+    e1:SetCountLimit(1)
     e1:SetCost(s.spcost)
     e1:SetTarget(s.sptg)
     e1:SetOperation(s.spop)
@@ -29,10 +29,11 @@ function s.initial_effect(c)
     e2:SetProperty(EFFECT_FLAG_DELAY)
     e2:SetCode(EVENT_LEAVE_FIELD)
     e2:SetRange(LOCATION_SZONE)
-    e2:SetCountLimit(1,id+100) -- once per duel
+    e2:SetCountLimit(1,{id,1},EFFECT_COUNT_CODE_DUEL) -- once per Duel
     e2:SetCondition(s.fuscon)
-    e2:SetTarget(s.fustg)
-    e2:SetOperation(s.fusop)
+    local params={fusfilter=s.fusfilter,matfilter=s.handfieldmat,extrafil=s.extrafil,extraop=s.usegrave}
+    e2:SetTarget(Fusion.SummonEffTG(params))
+    e2:SetOperation(Fusion.SummonEffOP(params))
     c:RegisterEffect(e2)
 end
 
@@ -43,10 +44,15 @@ end
 
 -- (1) discard cost
 function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
-    if chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil) end
-    Duel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_COST+REASON_DISCARD)
+    if chk==0 then return Duel.IsExistingMatchingCard(s.disfilter,tp,LOCATION_HAND,0,1,nil,e,tp) end
+    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
+    local g=Duel.SelectMatchingCard(tp,s.disfilter,tp,LOCATION_HAND,0,1,1,nil,e,tp)
+    Duel.SendtoGrave(g,REASON_COST+REASON_DISCARD)
 end
 
+function s.disfilter(c,e,tp)
+ return c:IsDiscardable() and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,1,c,e,tp)
+end
 -- (1) target
 function s.spfilter(c,e,tp)
     return c:IsSetCard(0x2411) and c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
@@ -80,10 +86,10 @@ end
 
 -- (2) condition: check if any "Dovakin" you controlled left the field because of opponent's card effect
 function s.cfilter(c,tp)
-    return c:IsSetCard(0x2411)
+    return c:IsPreviousSetCard(0x2411)
         and c:GetPreviousControler()==tp
         and c:IsPreviousLocation(LOCATION_ONFIELD)
-        and bit.band(c:GetReason(),REASON_EFFECT)~=0
+        and c:IsReason(REASON_EFFECT)
         and c:GetReasonPlayer() and c:GetReasonPlayer()~=tp
 end
 
@@ -91,43 +97,18 @@ function s.fuscon(e,tp,eg,ep,ev,re,r,rp)
     return eg and eg:IsExists(s.cfilter,1,nil,tp)
 end
 
--- (2) Fusion target: check Extra Deck for a Dovakin Fusion that can be summoned
-function s.fusfilter(c,e,tp)
-    return c:IsSetCard(0x2411) and c:IsType(TYPE_FUSION) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)
+-- Standard Fusion effect: material pool hand/field/GY with actual requirements.
+function s.fusfilter(c)
+ return c:IsSetCard(0x2411) and c:IsType(TYPE_FUSION)
 end
-
-function s.fustg(e,tp,eg,ep,ev,re,r,rp,chk)
-    if chk==0 then
-        local mg=Duel.GetMatchingGroup(Card.IsCanBeFusionMaterial,tp,LOCATION_MZONE+LOCATION_HAND+LOCATION_GRAVE,0,nil)
-        return Duel.IsExistingMatchingCard(s.fusfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp)
-            and #mg>0
-    end
-    Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
+function s.handfieldmat(c)
+ return c:IsMonster() and c:IsLocation(LOCATION_HAND+LOCATION_MZONE)
 end
-
-function s.fusop(e,tp,eg,ep,ev,re,r,rp)
-    local mg=Duel.GetMatchingGroup(Card.IsCanBeFusionMaterial,tp,LOCATION_MZONE+LOCATION_HAND+LOCATION_GRAVE,0,nil)
-    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-    local sg=Duel.GetMatchingGroup(s.fusfilter,tp,LOCATION_EXTRA,0,nil,e,tp)
-    if #sg==0 then return end
-    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-    local fc=sg:Select(tp,1,1,nil):GetFirst()
-    if not fc then return end
-    local mat=nil
-    if fc.CheckFusionMaterial then
-        if not fc:CheckFusionMaterial(mg,nil,tp) then
-            Duel.Hint(HINT_MESSAGE,tp,aux.Stringid(id,2) or "No valid fusion materials.")
-            return
-        end
-        mat=fc:SelectFusionMaterial(tp,mg,nil,tp)
-    else
-        Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SELECT)
-        mat=mg:Select(tp,1,99,nil)
-    end
-    if not mat or #mat==0 then return end
-    Duel.SendtoGrave(mat,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-    Duel.BreakEffect()
-    if Duel.SpecialSummon(fc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)~=0 then
-        fc:CompleteProcedure()
-    end
+function s.extrafil(e,tp,mg)
+ return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(aux.TRUE),tp,LOCATION_GRAVE,0,nil)
+end
+function s.usegrave(e,tc,tp,sg)
+ -- Printed effect names no new destination for monsters already in the GY;
+ -- preserve the existing grave-material behavior, without inventing a banish cost.
+ sg:Remove(Card.IsLocation,nil,LOCATION_GRAVE)
 end
