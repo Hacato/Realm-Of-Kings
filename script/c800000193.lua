@@ -57,7 +57,7 @@ end
 function s.eqfilter(c)
 	return c:IsFaceup()
 		and c:IsSetCard(0x24A2)
-		and c:IsLevelAbove(7)
+		and (c:IsLevelAbove(7) or (c:IsCode(800000372) and c:IsFaceup() and c:IsSummonType(SUMMON_TYPE_XYZ)))
 end
 
 function s.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
@@ -115,7 +115,7 @@ end
 -- Effect (2): Union procedure (Dondozo)
 -- ────────────────────────────────────────────────────────────────
 function s.unfilter(c)
-	return c:IsFaceup() and c:IsCode(800000189)
+	return c:IsFaceup() and c:IsSetCard(0x14A2)
 end
 
 -- ────────────────────────────────────────────────────────────────

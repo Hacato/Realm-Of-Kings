@@ -43,7 +43,7 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if #mg==0 then
 		cond=true
 	else
-		cond=mg:IsExists(function(c) return c:IsFaceup() and c:IsSetCard(0x24A2) and c:IsLevelAbove(8) end,1,nil)
+		cond=mg:IsExists(function(c) return c:IsFaceup() and c:IsSetCard(0x24A2) and (c:IsLevelAbove(8) or (c:IsCode(800000372) and c:IsFaceup() and c:IsSummonType(SUMMON_TYPE_XYZ))) end,1,nil)
 	end
 	if chk==0 then
 		return cond and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -59,7 +59,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if #mg==0 then
 		cond=true
 	else
-		cond=mg:IsExists(function(c) return c:IsFaceup() and c:IsSetCard(0x24A2) and c:IsLevelAbove(8) end,1,nil)
+		cond=mg:IsExists(function(c) return c:IsFaceup() and c:IsSetCard(0x24A2) and (c:IsLevelAbove(8) or (c:IsCode(800000372) and c:IsFaceup() and c:IsSummonType(SUMMON_TYPE_XYZ))) end,1,nil)
 	end
 	if not cond or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 

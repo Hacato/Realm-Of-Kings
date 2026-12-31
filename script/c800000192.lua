@@ -37,12 +37,12 @@ end
 
 --Union target
 function s.unfilter(c)
-	return c:IsLevel(8) and c:IsAttribute(ATTRIBUTE_WATER)
+	return (c:IsLevel(8) or (c:IsCode(800000372) and c:IsFaceup() and c:IsSummonType(SUMMON_TYPE_XYZ))) and c:IsAttribute(ATTRIBUTE_WATER)
 end
 
 --Hand summon condition
 function s.cfilter(c)
-	return c:IsFaceup() and c:IsLevel(8) and c:IsAttribute(ATTRIBUTE_WATER)
+	return c:IsFaceup() and (c:IsLevel(8) or (c:IsCode(800000372) and c:IsFaceup() and c:IsSummonType(SUMMON_TYPE_XYZ))) and c:IsAttribute(ATTRIBUTE_WATER)
 end
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil)
