@@ -47,7 +47,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 end
 
 function s.filter2(c)
-	return c:IsFaceup() and c:IsRace(RACE_DINOSAUR) and not c:IsHasEffect(EFFECT_PIERCE)
+	return c:IsFaceup() and c:IsRace(RACE_DINOSAUR)
 end
 
 function s.desfilter(c)
