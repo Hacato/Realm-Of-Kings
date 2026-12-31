@@ -1,3 +1,4 @@
+Duel.LoadScript("msmm-later.lua")
 --MSMM Timeless Soul Cage
 --Scripted by Raivost
 function c99950160.initial_effect(c)
@@ -30,6 +31,7 @@ function c99950160.acop(e,tp,eg,ep,ev,re,r,rp)
   if tc:IsRelateToEffect(e) and Duel.SendtoDeck(tc,nil,2,REASON_EFFECT)~=0 then
     c:CancelToGrave()
     local code=tc:GetOriginalCode()
+    MSMM_LATER.copy_spell(c,code)
     --(1.1) Kaname Madoka
     if code==99950020 then
       --Gain LP 1

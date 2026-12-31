@@ -1,3 +1,4 @@
+Duel.LoadScript("msmm-later.lua")
 --MSMM Delusional Dreams
 --Scripted by Raivost
 function c99950080.initial_effect(c)
@@ -43,6 +44,7 @@ function c99950080.spop1(e,tp,eg,ep,ev,re,r,rp)
   if tc:IsRelateToEffect(e) and Duel.SpecialSummon(tc,0,tp,tp,true,true,POS_FACEUP)~=0 then
     c:CancelToGrave()
     local code=tc:GetOriginalCode()
+    MSMM_LATER.copy_spell(c,code)
     --(1.1) Kaname Madoka
     if code==99950020 then
       --Gain LP
