@@ -1,7 +1,7 @@
 --Tatsugiri Feeding Zone
 local s,id=GetID()
 function s.initial_effect(c)
-	c:EnableReviveLimit()
+	
 
 	--(1) On activation: add 1 "Tatsugiri" monster from Deck to hand
 	local e1=Effect.CreateEffect(c)
@@ -9,6 +9,7 @@ function s.initial_effect(c)
 	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
+ e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
 	e1:SetTarget(s.actg)
 	e1:SetOperation(s.actop)
 	c:RegisterEffect(e1)
@@ -28,8 +29,9 @@ function s.initial_effect(c)
 	e3:SetDescription(aux.Stringid(id,1))
 	e3:SetCategory(CATEGORY_EQUIP)
 	e3:SetType(EFFECT_TYPE_IGNITION)
+ e3:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e3:SetRange(LOCATION_FZONE)
-	e3:SetCountLimit(1,id)
+	e3:SetCountLimit(1)
 	e3:SetTarget(s.eqtg)
 	e3:SetOperation(s.eqop)
 	c:RegisterEffect(e3)
@@ -44,13 +46,14 @@ end
 
 function s.actg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
-		return Duel.IsExistingMatchingCard(s.tatfilter,tp,LOCATION_DECK,0,1,nil)
+		return true
 	end
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+	if Duel.IsExistingMatchingCard(s.tatfilter,tp,LOCATION_DECK,0,1,nil) then Duel.SetPossibleOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK) end
 end
 
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	if not Duel.IsExistingMatchingCard(s.tatfilter,tp,LOCATION_DECK,0,1,nil) or not Duel.SelectYesNo(tp,aux.Stringid(id,0)) then return end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 	local g=Duel.SelectMatchingCard(tp,s.tatfilter,tp,LOCATION_DECK,0,1,1,nil)
 	if #g>0 then
 		Duel.SendtoHand(g,nil,REASON_EFFECT)
@@ -63,9 +66,9 @@ end
 --────────────────────────────
 function s.watercond(e,tp,eg,ep,ev,re,r,rp)
 	local p=e:GetHandlerPlayer()
-	local mg=Duel.GetMatchingGroup(Card.IsFaceup,p,LOCATION_MZONE,0,nil)
+	local mg=Duel.GetFieldGroup(p,LOCATION_MZONE,0)
 	if #mg==0 then return false end
-	return mg:FilterCount(Card.IsAttribute,nil,ATTRIBUTE_WATER)==#mg
+	return mg:FilterCount(aux.FaceupFilter(Card.IsAttribute,ATTRIBUTE_WATER),nil)==#mg
 end
 
 --────────────────────────────
@@ -76,7 +79,7 @@ function s.tatmzfilter(c)
 end
 
 function s.uniongyfilter(c)
-	return c:IsAttribute(ATTRIBUTE_WATER) and c:IsType(TYPE_UNION)
+	return c:IsAttribute(ATTRIBUTE_WATER) and c:IsType(TYPE_UNION) and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup())
 end
 
 function s.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
@@ -105,18 +108,13 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	local uc=g:GetFirst()
 	if not uc then return end
 
-	if Duel.MoveToField(uc,tp,tp,LOCATION_SZONE,POS_FACEUP,true) then
-		if Duel.Equip(tp,uc,tc,true) then
-
-			--Equip limit (prevents destruction)
-			local e1=Effect.CreateEffect(e:GetHandler())
-			e1:SetType(EFFECT_TYPE_SINGLE)
-			e1:SetCode(EFFECT_EQUIP_LIMIT)
-			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-			e1:SetValue(function(e,c) return c==tc end)
-			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-			uc:RegisterEffect(e1)
-
-		end
-	end
+ if Duel.Equip(tp,uc,tc,true) then
+  local e1=Effect.CreateEffect(uc)
+  e1:SetType(EFFECT_TYPE_SINGLE)
+  e1:SetCode(EFFECT_EQUIP_LIMIT)
+  e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+  e1:SetValue(function(e,c) return c==tc end)
+  e1:SetReset(RESET_EVENT|RESETS_STANDARD)
+  uc:RegisterEffect(e1)
+ end
 end

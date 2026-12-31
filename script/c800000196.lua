@@ -38,12 +38,12 @@ function s.tatfilter(c,e,tp)
 end
 
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local mg=Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,0,nil)
+	local mg=Duel.GetFieldGroup(tp,LOCATION_MZONE,0)
 	local cond=false
 	if #mg==0 then
 		cond=true
 	else
-		cond=mg:IsExists(function(c) return c:IsSetCard(0x24A2) and c:IsLevelAbove(8) end,1,nil)
+		cond=mg:IsExists(function(c) return c:IsFaceup() and c:IsSetCard(0x24A2) and c:IsLevelAbove(8) end,1,nil)
 	end
 	if chk==0 then
 		return cond and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
@@ -54,12 +54,12 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	local mg=Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,0,nil)
+	local mg=Duel.GetFieldGroup(tp,LOCATION_MZONE,0)
 	local cond=false
 	if #mg==0 then
 		cond=true
 	else
-		cond=mg:IsExists(function(c) return c:IsSetCard(0x24A2) and c:IsLevelAbove(8) end,1,nil)
+		cond=mg:IsExists(function(c) return c:IsFaceup() and c:IsSetCard(0x24A2) and c:IsLevelAbove(8) end,1,nil)
 	end
 	if not cond or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 
@@ -75,8 +75,8 @@ end
 --(2) GY damage effect
 --────────────────────────────
 function s.damfilter(c,tp)
-	return c:IsSetCard(0x24A2) and c:IsMonster() and c:IsReason(REASON_BATTLE+REASON_EFFECT) and c:GetPreviousControler()==tp
-		and (c:IsReason(REASON_BATTLE) or (c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()==1-tp))
+	return c:IsPreviousSetCard(0x24A2) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsReason(REASON_BATTLE+REASON_EFFECT) and c:GetPreviousControler()==tp
+		and ((c:IsReason(REASON_BATTLE) and c:IsReason(REASON_DESTROY)) or (c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()==1-tp))
 end
 
 function s.damcon(e,tp,eg,ep,ev,re,r,rp)

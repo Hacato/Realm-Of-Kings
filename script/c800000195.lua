@@ -34,7 +34,7 @@ function s.dondozofilter(c)
 end
 
 function s.tatsugirifilter(c)
-	return c:IsLevel(4) and c:IsSetCard(0x24A2) and c:IsAbleToGrave()
+	return c:IsCode(800000190,800000191,800000192) and c:IsAbleToGrave()
 end
 
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
@@ -59,7 +59,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local sc=g:GetFirst()
 	if not sc then return end
 
-	if Duel.SendtoGrave(sc,REASON_EFFECT)==0 then return end
+	if Duel.SendtoGrave(sc,REASON_EFFECT)==0 or not sc:IsLocation(LOCATION_GRAVE) then return end
 
 	local id=sc:GetOriginalCode()
 
@@ -90,7 +90,7 @@ end
 --(2) GY Special Summon
 --────────────────────────────
 function s.spfilter(c,e,tp)
-	return c:IsCode(800000189) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+	return c:IsCode(800000189) and (not c:IsLocation(LOCATION_REMOVED) or c:IsFaceup()) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)

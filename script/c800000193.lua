@@ -15,7 +15,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e1)
 	
 	--(2) Union procedure (Dondozo)
-	aux.AddUnionProcedure(c,s.unfilter)
+	s.addunion(c)
 	
 	--(3) Equipped monster cannot be destroyed by card effects
 	local e2=Effect.CreateEffect(c)
@@ -69,7 +69,7 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
 	if not c:IsRelateToEffect(e) then return end
-	if not tc or not tc:IsFaceup() then return end
+	if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() then return end
 	if Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
 	if Duel.Equip(tp,c,tc,true) then
 		local elim=Effect.CreateEffect(c)
@@ -79,7 +79,7 @@ function s.eqop(e,tp,eg,ep,ev,re,r,rp)
 		elim:SetReset(RESET_EVENT+RESETS_STANDARD)
 		elim:SetValue(function(ef,cc) return cc==tc end)
 		c:RegisterEffect(elim)
-		local g=tc:GetEquipGroup():Filter(Card.IsSetCard,nil,0x24A2)
+		local g=tc:GetEquipGroup():Filter(function(c) return c:IsSetCard(0x24A2) and c:IsOriginalType(TYPE_MONSTER) end,nil)
 		local ct=#g
 		if ct==0 then return end
 		local og=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_MZONE,nil)
@@ -112,14 +112,69 @@ end
 -- Effect (4): GY trigger — bottom of deck, draw 1
 -- ────────────────────────────────────────────────────────────────
 function s.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return true end
+	if chk==0 then return e:GetHandler():IsAbleToDeck() and Duel.IsPlayerCanDraw(tp,1) end
 	Duel.SetOperationInfo(0,CATEGORY_TODECK,e:GetHandler(),1,0,0)
 	Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
 end
 
 function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if Duel.SendtoDeck(c,nil,SEQ_DECKBOTTOM,REASON_EFFECT)>0 then
+	if c:IsRelateToEffect(e) and Duel.SendtoDeck(c,nil,SEQ_DECKBOTTOM,REASON_EFFECT)>0 and c:IsLocation(LOCATION_DECK) then
 		Duel.Draw(tp,1,REASON_EFFECT)
 	end
+end
+function s.addunion(c)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCategory(CATEGORY_EQUIP)
+ e:SetDescription(1068)
+ e:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e:SetTarget(s.utg)
+ e:SetOperation(s.uop)
+ c:RegisterEffect(e)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_IGNITION)
+ e2:SetRange(LOCATION_SZONE)
+ e2:SetDescription(2)
+ e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
+ e2:SetCondition(function(e) return e:GetHandler():GetEquipTarget()~=nil end)
+ e2:SetTarget(s.untg)
+ e2:SetOperation(s.unop)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetType(EFFECT_TYPE_SINGLE)
+ e3:SetCode(EFFECT_UNION_LIMIT)
+ e3:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+ e3:SetValue(aux.UnionLimit(s.unfilter))
+ c:RegisterEffect(e3)
+ 
+end
+function s.utg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ local c=e:GetHandler()
+ if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and chkc~=c and chkc:IsFaceup() and s.unfilter(chkc) end
+ if chk==0 then return c:GetFlagEffect(id)==0 and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.IsExistingTarget(aux.FaceupFilter(s.unfilter),tp,LOCATION_MZONE,0,1,c) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
+ Duel.SelectTarget(tp,aux.FaceupFilter(s.unfilter),tp,LOCATION_MZONE,0,1,1,c)
+ Duel.SetOperationInfo(0,CATEGORY_EQUIP,c,1,0,0)
+ c:RegisterFlagEffect(id,RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD&~RESET_LEAVE)|RESET_PHASE|PHASE_END,0,1)
+end
+function s.uop(e,tp)
+ local c,tc=e:GetHandler(),Duel.GetFirstTarget()
+ if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+ if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() or not s.unfilter(tc) then Duel.SendtoGrave(c,REASON_EFFECT) return end
+ if Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.Equip(tp,c,tc,true) then
+  aux.SetUnionState(c)
+  
+ end
+end
+function s.untg(e,tp,eg,ep,ev,re,r,rp,chk)
+ local c=e:GetHandler()
+ if chk==0 then return c:GetFlagEffect(id)==0 and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,tp,true,false) end
+ c:RegisterFlagEffect(id,RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD&~RESET_LEAVE)|RESET_PHASE|PHASE_END,0,1)
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0)
+end
+function s.unop(e,tp)
+ local c=e:GetHandler()
+ if c:IsRelateToEffect(e) and c:GetEquipTarget() then Duel.SpecialSummon(c,0,tp,tp,true,false,POS_FACEUP) end
 end

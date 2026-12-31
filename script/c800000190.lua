@@ -5,7 +5,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 
 	--Union procedure (WATER monster with 3000+ DEF)
-	aux.AddUnionProcedure(c,s.unfilter)
+	s.addunion(c)
 
 	--Special Summon from hand
 	local e1=Effect.CreateEffect(c)
@@ -18,14 +18,6 @@ function s.initial_effect(c)
 	e1:SetTarget(s.sptg)
 	e1:SetOperation(s.spop)
 	c:RegisterEffect(e1)
-
-	--Force equipped monster to Defense Position
-	local e2=Effect.CreateEffect(c)
-	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-	e2:SetCode(EVENT_ADJUST)
-	e2:SetRange(LOCATION_SZONE)
-	e2:SetOperation(s.posop)
-	c:RegisterEffect(e2)
 
 	--Equip DEF boost
 	local e3=Effect.CreateEffect(c)
@@ -89,15 +81,6 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
---Force DEF position while equipped
-function s.posop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	local tc=c:GetEquipTarget()
-	if tc and tc:IsFaceup() and not tc:IsPosition(POS_FACEUP_DEFENSE) then
-		Duel.ChangePosition(tc,POS_FACEUP_DEFENSE)
-	end
-end
-
 --Search effect
 function s.thfilter(c)
 	return c:IsSetCard(0x24A2)
@@ -119,4 +102,59 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.SendtoHand(g,nil,REASON_EFFECT)
 		Duel.ConfirmCards(1-tp,g)
 	end
+end
+function s.addunion(c)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCategory(CATEGORY_EQUIP)
+ e:SetDescription(1068)
+ e:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e:SetTarget(s.utg)
+ e:SetOperation(s.uop)
+ c:RegisterEffect(e)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_IGNITION)
+ e2:SetRange(LOCATION_SZONE)
+ e2:SetDescription(2)
+ e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
+ e2:SetCondition(function(e) return e:GetHandler():GetEquipTarget()~=nil end)
+ e2:SetTarget(s.untg)
+ e2:SetOperation(s.unop)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetType(EFFECT_TYPE_SINGLE)
+ e3:SetCode(EFFECT_UNION_LIMIT)
+ e3:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+ e3:SetValue(aux.UnionLimit(s.unfilter))
+ c:RegisterEffect(e3)
+ 
+end
+function s.utg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ local c=e:GetHandler()
+ if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and chkc~=c and chkc:IsFaceup() and s.unfilter(chkc) end
+ if chk==0 then return c:GetFlagEffect(id)==0 and Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.IsExistingTarget(aux.FaceupFilter(s.unfilter),tp,LOCATION_MZONE,0,1,c) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
+ Duel.SelectTarget(tp,aux.FaceupFilter(s.unfilter),tp,LOCATION_MZONE,0,1,1,c)
+ Duel.SetOperationInfo(0,CATEGORY_EQUIP,c,1,0,0)
+ c:RegisterFlagEffect(id,RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD&~RESET_LEAVE)|RESET_PHASE|PHASE_END,0,1)
+end
+function s.uop(e,tp)
+ local c,tc=e:GetHandler(),Duel.GetFirstTarget()
+ if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+ if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() or not s.unfilter(tc) then Duel.SendtoGrave(c,REASON_EFFECT) return end
+ if Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.Equip(tp,c,tc,true) then
+  aux.SetUnionState(c)
+  if tc:IsAttackPos() and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then Duel.ChangePosition(tc,POS_FACEUP_DEFENSE) end
+ end
+end
+function s.untg(e,tp,eg,ep,ev,re,r,rp,chk)
+ local c=e:GetHandler()
+ if chk==0 then return c:GetFlagEffect(id)==0 and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,tp,true,false) end
+ c:RegisterFlagEffect(id,RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD&~RESET_LEAVE)|RESET_PHASE|PHASE_END,0,1)
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0)
+end
+function s.unop(e,tp)
+ local c=e:GetHandler()
+ if c:IsRelateToEffect(e) and c:GetEquipTarget() then Duel.SpecialSummon(c,0,tp,tp,true,false,POS_FACEUP) end
 end
