@@ -6,7 +6,7 @@ s.MaximumAttack = 4000
 
 function s.initial_effect(c)
 	-- Maximum Summon Procedure
-	Maximum.AddProcedure(c, nil, s.left_filter, s.right_filter)
+	s.AddMiddleMaximumProcedure(c)
 
 	----------------------------------------------------
 	-- Effect 1: Cannot be destroyed by opponent's Trap
@@ -70,6 +70,94 @@ function s.initial_effect(c)
 	e5:SetOperation(s.bounceop)
 	c:RegisterEffect(e5)
 	c:AddCenterToSideEffectHandler(e5)
+end
+
+----------------------------------------------------
+-- Scoped Maximum procedure: preserve the two outer Main Monster
+-- Zones and Extra Monster Zones. Native stock Maximum helper unchanged.
+----------------------------------------------------
+function s.middlefilter(c)
+ return c:IsLocation(LOCATION_MZONE) and c:GetSequence()>=1 and c:GetSequence()<=3
+end
+function s.middle_condition(e,c,og)
+ if not c then return true end
+ local tp=c:GetControler()
+ if not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_MAXIMUM,tp,false,false,POS_FACEUP_ATTACK) then return false end
+ local middle=Duel.GetMatchingGroup(s.middlefilter,tp,LOCATION_MZONE,0,nil)
+ if Duel.GetMZoneCount(tp,middle,tp,LOCATION_REASON_TOFIELD,0xE)<3 then return false end
+ local g=og and og:Filter(Card.IsLocation,nil,LOCATION_HAND) or Duel.GetFieldGroup(tp,LOCATION_HAND,0)
+ return aux.SelectUnselectGroup(g,e,tp,2,2,Maximum.spcheck({s.left_filter,s.right_filter}),0)
+end
+function s.middle_operation(e,tp,eg,ep,ev,re,r,rp,c,sg,og)
+ if not c then return end
+ local g=og and og:Filter(Card.IsLocation,nil,LOCATION_HAND) or Duel.GetFieldGroup(tp,LOCATION_HAND,0)
+ local tg=aux.SelectUnselectGroup(g,e,tp,2,2,Maximum.spcheck({s.left_filter,s.right_filter}),1,tp,HINTMSG_SPSUMMON,nil,nil,false)
+ if #tg==0 then return end
+ local left=tg:Filter(s.left_filter,nil):GetFirst()
+ local right=tg:Filter(s.right_filter,nil):GetFirst()
+ if not left or not right then return end
+ -- Only these three physical zones are cleared, by rule, exactly as a
+ -- standard Maximum Summon clears its field; no other card is moved.
+ local middle=Duel.GetMatchingGroup(s.middlefilter,tp,LOCATION_MZONE,0,nil)
+ Duel.SendtoGrave(middle,REASON_RULE)
+ c:RegisterFlagEffect(FLAG_MAXIMUM_CENTER,RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD,0,1)
+ for tc in aux.Next(tg) do
+  tc:RegisterFlagEffect(FLAG_MAXIMUM_SIDE,RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD,0,1)
+  tc:RegisterFlagEffect(FLAG_MAXIMUM_SIDE_RELATION+c:GetCardID(),RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD-RESET_TOGRAVE-RESET_LEAVE,0,1)
+ end
+ Duel.MoveToField(c,tp,tp,LOCATION_MZONE,POS_FACEUP_ATTACK,true,0x4)
+ Duel.MoveToField(left,tp,tp,LOCATION_MZONE,POS_FACEUP_ATTACK,true,0x2)
+ Duel.MoveToField(right,tp,tp,LOCATION_MZONE,POS_FACEUP_ATTACK,true,0x8)
+ c:RegisterFlagEffect(FLAG_MAXIMUM_CENTER_PREONFIELD,RESET_EVENT+RESETS_STANDARD-RESET_TOGRAVE-RESET_LEAVE,0,1)
+ for tc in aux.Next(tg) do
+  tc:RegisterFlagEffect(FLAG_MAXIMUM_SIDE_PREONFIELD,RESET_EVENT+RESETS_STANDARD-RESET_TOGRAVE-RESET_LEAVE,0,1)
+ end
+end
+function s.AddMiddleMaximumProcedure(c)
+ -- Identical stock center registration except local Condition/Operation.
+ c:GetMetatable().MaximumSet={s.left_filter,s.right_filter}
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_FIELD)
+ e:SetDescription(1079)
+ e:SetCode(EFFECT_SPSUMMON_PROC)
+ e:SetProperty(EFFECT_FLAG_UNCOPYABLE+EFFECT_FLAG_CANNOT_DISABLE)
+ e:SetRange(LOCATION_HAND)
+ e:SetCondition(s.middle_condition)
+ e:SetOperation(s.middle_operation)
+ e:SetValue(SUMMON_TYPE_MAXIMUM)
+ c:RegisterEffect(e)
+ for _,code in ipairs({EFFECT_CANNOT_CHANGE_POSITION,EFFECT_CANNOT_CHANGE_POS_E}) do
+  local e2=Effect.CreateEffect(c)
+  e2:SetProperty(EFFECT_FLAG_UNCOPYABLE+EFFECT_FLAG_CANNOT_DISABLE)
+  e2:SetType(EFFECT_TYPE_SINGLE)
+  e2:SetCode(code)
+  e2:SetCondition(Maximum.centerCon)
+  c:RegisterEffect(e2)
+ end
+ local e3=Effect.CreateEffect(c)
+ e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+ e3:SetRange(0xff)
+ e3:SetCode(EVENT_RELEASE)
+ e3:SetProperty(EFFECT_FLAG_DELAY)
+ e3:SetCountLimit(1)
+ e3:SetCondition(Maximum.tribcon)
+ e3:SetOperation(Maximum.tribop)
+ c:RegisterEffect(e3)
+ local e4=Effect.CreateEffect(c)
+ e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+ e4:SetRange(0xff)
+ e4:SetCode(EVENT_BATTLE_DESTROYED)
+ e4:SetProperty(EFFECT_FLAG_DELAY)
+ e4:SetCountLimit(1)
+ e4:SetCondition(Maximum.battlecon)
+ e4:SetOperation(Maximum.battleop)
+ c:RegisterEffect(e4)
+ local e5=Effect.CreateEffect(c)
+ e5:SetType(EFFECT_TYPE_SINGLE)
+ e5:SetCode(EFFECT_UPDATE_DEFENSE)
+ e5:SetCondition(Maximum.centerCon)
+ e5:SetValue(-1000000)
+ c:RegisterEffect(e5)
 end
 
 ----------------------------------------------------
