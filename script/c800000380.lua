@@ -1,0 +1,68 @@
+--Fancy HERO Sugar — verified original wiki card
+local s,id=GetID()
+function s.initial_effect(c)
+ local e=Effect.CreateEffect(c)
+ e:SetDescription(aux.Stringid(id,0))
+ e:SetCategory(CATEGORY_SPECIAL_SUMMON)
+ e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_O)
+ e:SetCode(EVENT_DAMAGE)
+ e:SetProperty(EFFECT_FLAG_DAMAGE_STEP)
+ e:SetRange(LOCATION_HAND)
+ e:SetCondition(s.spcon)
+ e:SetTarget(s.sptg)
+ e:SetOperation(s.spop)
+ c:RegisterEffect(e)
+ local e1=Effect.CreateEffect(c)
+ e1:SetDescription(aux.Stringid(id,1))
+ e1:SetCategory(CATEGORY_RECOVER)
+ e1:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_F)
+ e1:SetCode(EVENT_BE_BATTLE_TARGET)
+ e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+ e1:SetTarget(s.lptg)
+ e1:SetOperation(s.lpop)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_SINGLE)
+ e2:SetCode(EFFECT_AVOID_BATTLE_DAMAGE)
+ e2:SetValue(1)
+ c:RegisterEffect(e2)
+ local e4=Effect.CreateEffect(c)
+ e4:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_F)
+ e4:SetDescription(aux.Stringid(id,2))
+ e4:SetCode(EVENT_TO_GRAVE)
+ e4:SetProperty(EFFECT_FLAG_DELAY)
+ e4:SetOperation(s.protect)
+ c:RegisterEffect(e4)
+end
+function s.spcon(e,tp,eg,ep,ev,re,r,rp)
+ return ep==tp and ev>0 and (r&REASON_BATTLE)~=0
+end
+function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)
+end
+function s.spop(e,tp,eg,ep,ev,re,r,rp)
+ local c=e:GetHandler()
+ if c:IsRelateToEffect(e) then Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP_ATTACK) end
+end
+function s.lptg(e,tp,eg,ep,ev,re,r,rp,chk)
+ local a=Duel.GetAttacker()
+ if chk==0 then return a~=nil end
+ Duel.SetTargetPlayer(tp)
+ Duel.SetTargetParam(math.max(0,a:GetAttack())//2)
+ Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,math.max(0,a:GetAttack())//2)
+end
+function s.lpop(e,tp,eg,ep,ev,re,r,rp)
+ local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)
+ Duel.Recover(p,d,REASON_EFFECT)
+end
+function s.protect(e,tp,eg,ep,ev,re,r,rp)
+ local e1=Effect.CreateEffect(e:GetHandler())
+ e1:SetType(EFFECT_TYPE_FIELD)
+ e1:SetCode(EFFECT_CHANGE_DAMAGE)
+ e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+ e1:SetTargetRange(1,0)
+ e1:SetValue(0)
+ e1:SetReset(RESET_PHASE|PHASE_END)
+ Duel.RegisterEffect(e1,tp)
+end
