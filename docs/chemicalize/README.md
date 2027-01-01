@@ -10,3 +10,11 @@ Wave 1 targeted rules/balance changes:
 - Finalize Phoenix's GY revival is proportional to the number of applicable monsters recycled as cost.
 - GY protection and reactive trigger scope clarified, and temporary banished targets must be face-up.
 - Pet inherent Summons and activated effects are hard once per turn; their future Assistant dependency is not fulfilled with invented cards.
+
+Wave 2 plus final named-material dependency (12 cards):
+- Chemicalize Red's GY equip is hard once per turn; Structure Force and Volshield only promote the supported Chemicalize on-field ignition effects, using explicit engine implementations shared with the original ignition's once-per-turn limit.
+- Volcalize Compound is a Quick-Play Spell, with two separately limited modes.
+- Chromatographagas revives itself when a FIRE Fusion leaves the field, and is banished when it subsequently leaves the field.
+- Chemicalize Wing's additional mass destruction/revival requires all three distinct FIRE Types to be recycled.
+- Chemicalize Salamander and Ember the Super Assistant are real supplied cards; the former satisfies Salamandra's named material. The latter is a Normal Monster and needs no script.
+- Wave 2 passed 164 focused native tests, including the three earlier Pet script patches. The two final dependency cards passed 15 tests. These are targeted engine scenarios, not full matchup duels.

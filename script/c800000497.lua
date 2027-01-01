@@ -25,6 +25,13 @@ function s.initial_effect(c)
  e2:SetTarget(s.tg)
  e2:SetOperation(s.op)
  c:RegisterEffect(e2)
+ -- Supported Quick Effect promotion from Chemicalize Structure Force/Volshield.
+ local qe=e2:Clone()
+ qe:SetType(EFFECT_TYPE_QUICK_O)
+ qe:SetCode(EVENT_FREE_CHAIN)
+ qe:SetHintTiming(0,TIMINGS_CHECK_MONSTER|TIMING_MAIN_END)
+ qe:SetCondition(s.quickcon)
+ c:RegisterEffect(qe)
 end
 s.listed_series={CHEM,ASSIST}
 function s.releasefilter(c,tp)
@@ -65,4 +72,11 @@ function s.op(e,tp)
   g=g:Filter(aux.NecroValleyFilter(aux.TRUE),nil)
   if #g>0 then Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND);Duel.SendtoHand(g:Select(tp,1,1,nil),nil,REASON_EFFECT) end
  end
+end
+
+function s.quickcon(e,tp)
+ local c=e:GetHandler()
+ if not Duel.IsMainPhase() or not c:IsSetCard(CHEM) then return false end
+ local g=c:GetEquipGroup()
+ return g:IsExists(function(ec) return ec:IsFaceup() and not ec:IsDisabled() and ec:GetEquipTarget()==c and (ec:IsCode(800000504) or (ec:IsCode(800000501) and c:IsLevel(10))) end,1,nil)
 end
