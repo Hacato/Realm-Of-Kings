@@ -1,0 +1,65 @@
+Astral Accord — Astra Hacato (original design) / Maren Vale (implementation)
+Both builds follow Astra’s blueprint. Her original interactive Main Deck list was not available as readable text, so these are labeled implementation reference builds. The Extra Deck exactly matches her suggested 15-card selection; generic links are provisional.
+
+40-card Main Deck (reference)
+3x Astral Accord — Lyra, Signal Analyst
+3x Astral Accord — Selene, Soul Architect
+3x Astral Accord — Orion, Vanguard
+2x Astral Accord — Vesper, Phase Warden
+2x Astral Accord — Eir, Restoration Specialist
+3x Astral Accord — Noctis, Probability Observer
+2x Astral Accord — Aegis, Sanctuary Keeper
+2x Astral Accord — Astra, Supervising Intelligence
+3x Astral Accord — ATLAS Observatory
+3x Astral Accord — First Contact Protocol
+2x Astral Accord — Astral Shift
+2x Astral Accord — System Reinitialization
+2x Astral Accord — Containment Directive
+2x Astral Accord — Civilian Protection Protocol
+3x Ash Blossom & Joyous Spring
+1x Called by the Grave
+2x Infinite Impermanence
+
+60-card Main Deck (reference)
+3x Astral Accord — Lyra, Signal Analyst
+3x Astral Accord — Selene, Soul Architect
+3x Astral Accord — Orion, Vanguard
+3x Astral Accord — Vesper, Phase Warden
+3x Astral Accord — Eir, Restoration Specialist
+3x Astral Accord — Noctis, Probability Observer
+3x Astral Accord — Aegis, Sanctuary Keeper
+3x Astral Accord — Astra, Supervising Intelligence
+3x Astral Accord — ATLAS Observatory
+3x Astral Accord — First Contact Protocol
+3x Astral Accord — Astral Shift
+3x Astral Accord — System Reinitialization
+3x Astral Accord — Containment Directive
+3x Astral Accord — Civilian Protection Protocol
+3x Cynet Mining
+3x Ash Blossom & Joyous Spring
+3x Infinite Impermanence
+2x Effect Veiler
+2x Ghost Belle & Haunted Mansion
+1x Called by the Grave
+1x Foolish Burial
+1x Monster Reborn
+2x Cosmic Cyclone
+
+15-card Extra Deck (Astra’s recommended list)
+3x Astral Accord — Celestial Relay
+2x Astral Accord — Constellation Nexus
+3x Astral Accord — Equinox Sentinel
+2x Astral Accord — Astra, Guardian of Tomorrow
+1x Splash Mage
+1x Transcode Talker
+1x Decode Talker Heatsoul
+1x Firewall Dragon
+1x Accesscode Talker
+
+Opening probability from exactly 9 primary starters (3 Lyra, 3 Selene, 3 First Contact), without additional searching or disruption:
+40 cards / 5 seen: 74.2%
+40 cards / 6 seen: 80.8%
+60 cards / 5 seen: 57.0%
+60 cards / 6 seen: 64.0%
+
+Game plan: search Observatory with Lyra, or use Selene to find Aegis for the Level 10 Ace. Orion extends while you have a guardian. Build Celestial Relay to maintain infrastructure, then carefully spend Forecast Counters on recovery, protection, or intervention. Preserve the shared counter pool instead of spending every counter immediately. Use temporary Astral Shifting to evade targeted interference, not as your only recovery engine. Test generic Link options rather than treating Accesscode as the primary finisher.
