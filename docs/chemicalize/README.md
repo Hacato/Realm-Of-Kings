@@ -18,3 +18,11 @@ Wave 2 plus final named-material dependency (12 cards):
 - Chemicalize Wing's additional mass destruction/revival requires all three distinct FIRE Types to be recycled.
 - Chemicalize Salamander and Ember the Super Assistant are real supplied cards; the former satisfies Salamandra's named material. The latter is a Normal Monster and needs no script.
 - Wave 2 passed 164 focused native tests, including the three earlier Pet script patches. The two final dependency cards passed 15 tests. These are targeted engine scenarios, not full matchup duels.
+
+Wave 3 final ten:
+- Salamandeus permits a Level 9 or 10 FIRE Fusion material with the actual named Salamander (owner-approved); the actual Salamandra-to-Salamandeus climb and external Level 10 route both work.
+- Maximum Flare Fusion's Deck materials require selection of a controlled Level 7+ FIRE Pyro as actual material; this Spell is also a native Fusion member (0x46).
+- Icelyn Hyper can search native Fusion Spells, and copies only the tested Polymerization and Maximum Flare Fusion, respecting shared restrictions and once-per-turn usage.
+- Super Assistant swarming, Ember Ultra companion attributes, and Ember Hyper revival are bounded to the intended FIRE types. Other source mechanics, stats and original art are retained.
+- Final batch: 183 native assertion-checked scenarios, including 23 Maximum and whole-roster checks, 52 Fusion checks and 108 Assistant checks. Across the four waves, 501 targeted native gameplay/initialization scenario runs passed with no Lua errors. These are not complete competitive matchup duels.
+- All 32 cards are real supplied records, 31 actual scripts and one Normal Monster. No test fixtures or fabricated dependency cards are in the production database.
