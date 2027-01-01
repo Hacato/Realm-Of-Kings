@@ -1,0 +1,30 @@
+--Fancy HERO Freya
+local s,id=GetID()
+function s.initial_effect(c)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_SINGLE)
+ e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCode(EFFECT_IMMUNE_EFFECT)
+ e:SetValue(function(_,re) return re:IsActiveType(TYPE_TRAP) end)
+ c:RegisterEffect(e)
+ local e2=Effect.CreateEffect(c)
+ e2:SetDescription(aux.Stringid(id,0))
+ e2:SetCategory(CATEGORY_DAMAGE)
+ e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
+ e2:SetCode(EVENT_BATTLE_DESTROYED)
+ e2:SetTarget(s.tg)
+ e2:SetOperation(s.op)
+ c:RegisterEffect(e2)
+end
+function s.tg(e,tp,eg,ep,ev,re,r,rp,chk)
+ local dam=Duel.GetBattleDamage(tp)
+ if chk==0 then return dam>0 end
+ Duel.SetTargetPlayer(1-tp)
+ Duel.SetTargetParam(dam)
+ Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,dam)
+end
+function s.op(e,tp,eg,ep,ev,re,r,rp)
+ local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)
+ Duel.Damage(p,d,REASON_EFFECT)
+end
