@@ -1,0 +1,63 @@
+--Big Bang Burst
+local s,id=GetID()
+function s.initial_effect(c)
+ local e=Effect.CreateEffect(c)
+ e:SetDescription(aux.Stringid(id,0))
+ e:SetCategory(CATEGORY_ATKCHANGE)
+ e:SetType(EFFECT_TYPE_ACTIVATE)
+ e:SetCode(EVENT_FREE_CHAIN)
+ e:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e:SetCondition(function(e,tp) return Duel.IsTurnPlayer(tp) and Duel.IsPhase(PHASE_MAIN1) end)
+ e:SetTarget(s.tg)
+ e:SetOperation(s.op)
+ c:RegisterEffect(e)
+end
+s.listed_names={800000385}
+s.listed_series={0x9008}
+function s.lucie(c) return c:IsFaceup() and c:IsCode(800000385) end
+function s.fancy(c) return c:IsFaceup() and c:IsSetCard(0x9008) end
+function s.tg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ if chkc then return false end
+ if chk==0 then return Duel.IsExistingTarget(function(c,tp) return s.lucie(c) and Duel.IsExistingMatchingCard(s.fancy,tp,LOCATION_MZONE,0,1,c) end,tp,LOCATION_MZONE,0,1,nil,tp) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+ local lc=Duel.SelectTarget(tp,s.lucie,tp,LOCATION_MZONE,0,1,1,nil):GetFirst()
+ e:SetLabelObject(lc)
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+ Duel.SelectTarget(tp,s.fancy,tp,LOCATION_MZONE,0,1,1,lc)
+end
+function s.op(e,tp)
+ local lc=e:GetLabelObject()
+ local tc=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(aux.TRUE,lc):GetFirst()
+ if not lc or not lc:IsRelateToEffect(e) or not lc:IsFaceup() or not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() then return end
+ local c=e:GetHandler()
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_SINGLE)
+ e1:SetCode(EFFECT_UPDATE_ATTACK)
+ e1:SetValue(math.max(0,tc:GetAttack()))
+ e1:SetReset(RESETS_STANDARD_PHASE_END)
+ lc:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_FIELD)
+ e2:SetCode(EFFECT_CANNOT_ATTACK)
+ e2:SetTargetRange(LOCATION_MZONE,0)
+ e2:SetTarget(function(e,tc) return tc~=e:GetLabelObject() end)
+ e2:SetLabelObject(lc)
+ e2:SetReset(RESET_PHASE|PHASE_END)
+ Duel.RegisterEffect(e2,tp)
+ local e3=Effect.CreateEffect(c)
+ e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
+ e3:SetCode(EVENT_BATTLE_DESTROYING)
+ e3:SetCondition(function(e) local t=e:GetHandler():GetBattleTarget() return t and t:IsLocation(LOCATION_GRAVE) end)
+ e3:SetOperation(function(e,tp) local t=e:GetHandler():GetBattleTarget() if t then Duel.Damage(1-tp,math.max(0,t:GetPreviousAttackOnField()),REASON_EFFECT) end end)
+ e3:SetReset(RESETS_STANDARD_PHASE_END)
+ lc:RegisterEffect(e3)
+ local e4=Effect.CreateEffect(c)
+ e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+ e4:SetCode(EVENT_PHASE|PHASE_END)
+ e4:SetCountLimit(1)
+ e4:SetLabelObject(lc)
+ e4:SetLabel(lc:GetFieldID())
+ e4:SetOperation(function(e) local tc=e:GetLabelObject() if tc and tc:IsLocation(LOCATION_MZONE) and tc:GetFieldID()==e:GetLabel() then Duel.Destroy(tc,REASON_EFFECT) end end)
+ e4:SetReset(RESET_PHASE|PHASE_END)
+ Duel.RegisterEffect(e4,tp)
+end
