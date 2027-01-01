@@ -12,7 +12,7 @@ function s.initial_effect(c)
  c:RegisterEffect(e)
 end
 s.listed_series={0x9008}
-s.listed_names={800000383,800000389,800000408,800000409}
+s.listed_names={800000383,800000389,800000379,800000408,800000409,800000430}
 function s.trans(c,code,e,tp)
  return c:IsType(TYPE_FUSION) and c.aurelius_base and c.aurelius_base==code and c:IsCanBeSpecialSummoned(e,0,tp,true,false)
 end
@@ -25,7 +25,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
  if chk==0 then return Duel.IsExistingMatchingCard(s.base,tp,LOCATION_MZONE,0,1,nil,e,tp) end
  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
  local tc=Duel.SelectMatchingCard(tp,s.base,tp,LOCATION_MZONE,0,1,1,nil,e,tp):GetFirst()
- local code=tc:IsCode(800000383) and 800000383 or 800000389
+ local code=tc:IsCode(800000383) and 800000383 or tc:IsCode(800000389) and 800000389 or 800000379
  e:SetLabel(code)
  Duel.Remove(tc,POS_FACEUP,REASON_COST)
 end
