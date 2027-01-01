@@ -1,7 +1,7 @@
 --Fancy HERO Polly
 local s,id=GetID()
 function s.initial_effect(c)
- local e=Fusion.CreateSummonEff(c,aux.FilterBoolFunction(Card.IsSetCard,0x1a00))
+ local e=Fusion.CreateSummonEff(c,aux.FilterBoolFunction(Card.IsSetCard,0x9008))
  e:SetType(EFFECT_TYPE_IGNITION)
  e:SetRange(LOCATION_MZONE)
  e:SetDescription(aux.Stringid(id,0))
@@ -18,7 +18,7 @@ function s.initial_effect(c)
  e2:SetOperation(s.op)
  c:RegisterEffect(e2)
 end
-s.listed_series={0x1a00}
+s.listed_series={0x9008}
 s.listed_names={24094653}
 function s.filter(c)
  return c:IsCode(24094653) and c:IsAbleToHand()

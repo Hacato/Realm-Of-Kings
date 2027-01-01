@@ -7,7 +7,7 @@ function s.initial_effect(c)
  e:SetCode(EFFECT_CANNOT_BE_BATTLE_TARGET)
  e:SetTargetRange(LOCATION_MZONE,0)
  e:SetCondition(function(e) return e:GetHandler():IsDefensePos() end)
- e:SetTarget(function(e,tc) return tc:IsFaceup() and tc:IsSetCard(0x1a00) and not tc:IsCode(id) end)
+ e:SetTarget(function(e,tc) return tc:IsFaceup() and tc:IsSetCard(0x9008) and not tc:IsCode(id) end)
  e:SetValue(aux.imval2)
  c:RegisterEffect(e)
  local e2=Effect.CreateEffect(c)
@@ -19,4 +19,4 @@ function s.initial_effect(c)
  e2:SetValue(function(_,_,r) return (r&REASON_BATTLE)~=0 end)
  c:RegisterEffect(e2)
 end
-s.listed_series={0x1a00}
+s.listed_series={0x9008}

@@ -1,6 +1,6 @@
 --Fancy Tower — staged, creator source SWJT023
 local s,id=GetID()
-local FANCY=0x1A00
+local FANCY=0x9008
 local COUNTER_FANCY=0x5f1
 s.listed_series={FANCY}
 s.counter_place_list={COUNTER_FANCY}

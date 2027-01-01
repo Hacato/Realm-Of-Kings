@@ -8,11 +8,11 @@ function s.initial_effect(c)
  e:SetTargetRange(LOCATION_HAND,0)
  e:SetCode(EFFECT_SUMMON_PROC)
  e:SetCondition(s.condition)
- e:SetTarget(aux.FieldSummonProcTg(function(e,tc) return tc:IsLevelAbove(5) and tc:IsSetCard(0x1a00) end))
+ e:SetTarget(aux.FieldSummonProcTg(function(e,tc) return tc:IsLevelAbove(5) and tc:IsSetCard(0x9008) end))
  e:SetOperation(s.operation)
  c:RegisterEffect(e)
 end
-s.listed_series={0x1a00}
+s.listed_series={0x9008}
 function s.condition(e,c,minc)
  if c==nil then return true end
  return e:GetHandler():GetFlagEffect(id)==0 and minc==0 and Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0

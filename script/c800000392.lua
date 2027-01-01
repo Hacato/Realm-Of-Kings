@@ -20,7 +20,7 @@ function s.initial_effect(c)
  e3:SetValue(s.redirect)
  c:RegisterEffect(e3)
 end
-s.listed_series={0x1a00,0x1a01}
+s.listed_series={0x9008,0x1a01}
 s.listed_names={800000391}
 function s.redirect(e,c,r)
  local rc=c:GetReasonCard()

@@ -9,8 +9,8 @@ function s.initial_effect(c)
  e:SetCondition(s.con)
  c:RegisterEffect(e)
 end
-s.listed_series={0x1a00}
+s.listed_series={0x9008}
 function s.con(e)
  local c=e:GetHandler()
- return Duel.IsExistingMatchingCard(function(tc) return tc:IsFaceup() and tc:IsSetCard(0x1a00) and not tc:IsCode(id) end,c:GetControler(),LOCATION_MZONE,0,1,c)
+ return Duel.IsExistingMatchingCard(function(tc) return tc:IsFaceup() and tc:IsSetCard(0x9008) and not tc:IsCode(id) end,c:GetControler(),LOCATION_MZONE,0,1,c)
 end

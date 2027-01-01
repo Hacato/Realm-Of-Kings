@@ -35,7 +35,7 @@ function s.initial_effect(c)
 end
 s.listed_names={80280737,800000392}
 s.assault_mode=800000392
-s.listed_series={0x1a00,0x1a01,0x104f}
+s.listed_series={0x9008,0x1a01,0x104f}
 function s.filter(c,e,tp)
  return c:IsCode(800000392) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end

@@ -1,6 +1,6 @@
 --Fancy Gathering — staged, creator source SWJT022
 local s,id=GetID()
-local FANCY=0x1A00
+local FANCY=0x9008
 s.listed_series={FANCY}
 function s.initial_effect(c)
  local e=Effect.CreateEffect(c)
