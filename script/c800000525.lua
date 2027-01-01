@@ -17,7 +17,7 @@ function s.tg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
  if chk==0 then return Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,1,nil) end
  Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil)
 end
-function s.thfilter(c) return (c:IsCode(800000535) or (c:IsRace(RACE_WYRM) and c:IsType(TYPE_NORMAL))) and c:IsAbleToHand() end
+function s.thfilter(c) return (c:IsCode(800000535) or (c:IsRace(RACE_WYRM) and c:IsType(TYPE_NORMAL)) or (c:IsMonster() and c:IsSetCard(0x1801))) and c:IsAbleToHand() end
 function s.op(e,tp)
  local tc=Duel.GetFirstTarget()
  if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() then return end

@@ -42,7 +42,7 @@ function s.spop(e,tp)
  g:DeleteGroup()
 end
 function s.costfilter(c)
- return c:IsRace(RACE_WYRM) and c:IsType(TYPE_NORMAL) and c:IsAbleToGraveAsCost()
+ return ((c:IsRace(RACE_WYRM) and c:IsType(TYPE_NORMAL)) or (c:IsMonster() and c:IsSetCard(0x1801))) and c:IsAbleToGraveAsCost()
 end
 function s.returnfilter(c)
  return c:IsSpellTrap() and c:IsAbleToHand()
