@@ -34,7 +34,7 @@ def read_request(path, root=ROOT):
     if "text_only" in data and data["text_only"] is not True:
         raise ValueError("text_only must be explicitly true")
     database_name = data.get("database", "Realm Of Kings.cdb")
-    if database_name not in ("Realm Of Kings.cdb", "Best Packs.cdb", "C.Studios.cdb", "saint-seiya.cdb", "Slayers Society.cdb", "Apophis.cdb", "Arcana-Force.cdb", "Blackwing.cdb", "Blue-Eyes.cdb", "Chemicals.cdb", "Crystal-Beast.cdb", "Cubics.cdb", "Cyberdark.cdb", "Dark-Machine.cdb", "Darkness.cdb", "DDM.cdb", "Destiny-HERO.cdb", "Dragon.cdb", "Egyptian-God.cdb", "Exodia.cdb", "Fiend.cdb", "Flamvell.cdb", "Generics.cdb"):
+    if database_name not in ("Realm Of Kings.cdb", "Best Packs.cdb", "C.Studios.cdb", "saint-seiya.cdb", "Slayers Society.cdb", "Apophis.cdb", "Arcana-Force.cdb", "Blackwing.cdb", "Blue-Eyes.cdb", "Chemicals.cdb", "Crystal-Beast.cdb", "Cubics.cdb", "Cyberdark.cdb", "Dark-Machine.cdb", "Darkness.cdb", "DDM.cdb", "Destiny-HERO.cdb", "Dragon.cdb", "Egyptian-God.cdb", "Exodia.cdb", "Fiend.cdb", "Flamvell.cdb", "Generics.cdb", "Genex.cdb", "Guardian.cdb"):
         raise ValueError("Unsupported announcement database")
     card_id = str(data["card_id"])
     if not ID.fullmatch(card_id):
