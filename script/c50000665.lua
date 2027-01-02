@@ -1,0 +1,46 @@
+--Archanean Sword - Falchion
+local s,id=GetID()
+function s.initial_effect(c)
+ c:SetUniqueOnField(1,0,id)
+ aux.AddEquipProcedure(c,nil,s.eqfilter)
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_EQUIP)
+ e1:SetCode(EFFECT_UPDATE_ATTACK)
+ e1:SetValue(500)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_EQUIP)
+ e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
+ e2:SetCondition(function(e) local tc=e:GetHandler():GetEquipTarget() return tc and tc:IsType(TYPE_SYNCHRO|TYPE_RITUAL) end)
+ e2:SetValue(1)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetDescription(aux.Stringid(id,0))
+ e3:SetCategory(CATEGORY_DESTROY)
+ e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+ e3:SetCode(EVENT_BATTLE_START)
+ e3:SetRange(LOCATION_SZONE)
+ e3:SetCondition(s.descon)
+ e3:SetTarget(s.destg)
+ e3:SetOperation(s.desop)
+ c:RegisterEffect(e3)
+end
+function s.eqfilter(c)
+ return c:IsRace(RACE_WARRIOR) and c:IsLevelAbove(8)
+end
+function s.descon(e,tp)
+ local c=e:GetHandler()
+ local tc=c:GetEquipTarget()
+ local bc=tc and tc:GetBattleTarget()
+ return bc and (tc:GetColumnGroup():IsContains(bc) or c:GetColumnGroup():IsContains(bc))
+end
+function s.destg(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return true end
+ local bc=e:GetHandler():GetEquipTarget():GetBattleTarget()
+ e:SetLabelObject(bc)
+ Duel.SetOperationInfo(0,CATEGORY_DESTROY,bc,1,0,0)
+end
+function s.desop(e,tp,eg,ep,ev,re,r,rp)
+ local bc=e:GetLabelObject()
+ if e:GetHandler():IsRelateToEffect(e) and bc and bc:IsRelateToBattle() then Duel.Destroy(bc,REASON_EFFECT) end
+end

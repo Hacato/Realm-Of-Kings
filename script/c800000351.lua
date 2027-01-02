@@ -1,0 +1,95 @@
+--Black Luster Soldier - Chaos Swordsman
+local s,id=GetID()
+function s.initial_effect(c)
+ c:EnableReviveLimit()
+ Synchro.AddProcedure(c,aux.FilterBoolFunction(Card.IsAttribute,ATTRIBUTE_LIGHT|ATTRIBUTE_DARK),1,1,Synchro.NonTuner(nil),1,99)
+ aux.GlobalCheck(s,function()
+  local ge=Effect.CreateEffect(c)
+  ge:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+  ge:SetCode(EVENT_REMOVE)
+  ge:SetOperation(function() Duel.RegisterFlagEffect(0,id,RESET_PHASE|PHASE_END,0,1) end)
+  Duel.RegisterEffect(ge,0)
+ end)
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_SINGLE)
+ e1:SetCode(EFFECT_IMMUNE_EFFECT)
+ e1:SetRange(LOCATION_MZONE)
+ e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e1:SetCondition(function() return Duel.GetFlagEffect(0,id)>0 end)
+ e1:SetValue(function(e,te) return te:GetOwnerPlayer()~=e:GetHandlerPlayer() end)
+ c:RegisterEffect(e1)
+ local e2=Effect.CreateEffect(c)
+ e2:SetDescription(aux.Stringid(id,0))
+ e2:SetCategory(CATEGORY_REMOVE)
+ e2:SetType(EFFECT_TYPE_QUICK_O)
+ e2:SetCode(EVENT_FREE_CHAIN)
+ e2:SetRange(LOCATION_MZONE)
+ e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
+ e2:SetCountLimit(1,id)
+ e2:SetCondition(function() return Duel.IsMainPhase() end)
+ e2:SetCost(s.rmcost)
+ e2:SetTarget(s.rmtg)
+ e2:SetOperation(s.rmop)
+ c:RegisterEffect(e2)
+ local e3=Effect.CreateEffect(c)
+ e3:SetDescription(aux.Stringid(id,1))
+ e3:SetCategory(CATEGORY_SPECIAL_SUMMON)
+ e3:SetType(EFFECT_TYPE_IGNITION)
+ e3:SetRange(LOCATION_GRAVE)
+ e3:SetCountLimit(1,id)
+ e3:SetCondition(function(e) return e:GetHandler():GetTurnID()~=Duel.GetTurnCount() end)
+ e3:SetCost(aux.bfgcost)
+ e3:SetTarget(s.sptg)
+ e3:SetOperation(s.spop)
+ c:RegisterEffect(e3)
+end
+s.listed_series={SET_CHAOS,SET_BLACK_LUSTER_SOLDIER}
+function s.rmcost(e,tp,eg,ep,ev,re,r,rp,chk)
+ local c=e:GetHandler()
+ if chk==0 then return c:GetAttackAnnouncedCount()==0 end
+ local e1=Effect.CreateEffect(c)
+ e1:SetType(EFFECT_TYPE_SINGLE)
+ e1:SetCode(EFFECT_CANNOT_ATTACK)
+ e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_OATH)
+ e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
+ c:RegisterEffect(e1)
+end
+function s.rmfilter(c)
+ return c:IsMonster() and c:IsAbleToRemove()
+end
+function s.rmtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ if chkc then return chkc:IsLocation(LOCATION_MZONE) and s.rmfilter(chkc) end
+ if chk==0 then return Duel.IsExistingTarget(s.rmfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+ local g=Duel.SelectTarget(tp,s.rmfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)
+ Duel.SetOperationInfo(0,CATEGORY_REMOVE,g,1,0,0)
+end
+function s.rmop(e,tp)
+ local tc=Duel.GetFirstTarget()
+ if not tc or not tc:IsRelateToEffect(e) or Duel.Remove(tc,POS_FACEUP,REASON_EFFECT|REASON_TEMPORARY)==0 or not tc:IsLocation(LOCATION_REMOVED) then return end
+ tc:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD,0,1)
+ local e1=Effect.CreateEffect(e:GetHandler())
+ e1:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+ e1:SetCode(EVENT_PHASE|PHASE_STANDBY)
+ e1:SetCountLimit(1)
+ e1:SetLabelObject(tc)
+ e1:SetCondition(function(e) return e:GetLabelObject():GetFlagEffect(id)>0 and e:GetLabelObject():IsLocation(LOCATION_REMOVED) end)
+ e1:SetOperation(function(e) Duel.ReturnToField(e:GetLabelObject()) end)
+ e1:SetReset(RESET_PHASE|PHASE_STANDBY)
+ Duel.RegisterEffect(e1,tp)
+end
+function s.spfilter(c,e,tp)
+ return (c:IsSetCard(SET_BLACK_LUSTER_SOLDIER) or (c:IsSetCard(SET_CHAOS) and c:IsType(TYPE_SYNCHRO)))
+  and c:IsMonster() and c:IsCanBeSpecialSummoned(e,0,tp,true,false)
+end
+function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+  and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK|LOCATION_GRAVE,0,1,e:GetHandler(),e,tp) end
+ Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK|LOCATION_GRAVE)
+end
+function s.spop(e,tp)
+ if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+ local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.spfilter),tp,LOCATION_DECK|LOCATION_GRAVE,0,1,1,nil,e,tp)
+ if #g>0 then Duel.SpecialSummon(g,0,tp,tp,true,false,POS_FACEUP) end
+end

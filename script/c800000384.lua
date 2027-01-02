@@ -1,0 +1,22 @@
+--Fancy HERO Erminguard
+local s,id=GetID()
+function s.initial_effect(c)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_FIELD)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCode(EFFECT_CANNOT_BE_BATTLE_TARGET)
+ e:SetTargetRange(LOCATION_MZONE,0)
+ e:SetCondition(function(e) return e:GetHandler():IsDefensePos() end)
+ e:SetTarget(function(e,tc) return tc:IsFaceup() and tc:IsSetCard(0x9008) and not tc:IsCode(id) end)
+ e:SetValue(aux.imval2)
+ c:RegisterEffect(e)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_SINGLE)
+ e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e2:SetRange(LOCATION_MZONE)
+ e2:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
+ e2:SetCountLimit(1)
+ e2:SetValue(function(_,_,r) return (r&REASON_BATTLE)~=0 end)
+ c:RegisterEffect(e2)
+end
+s.listed_series={0x9008}
