@@ -97,10 +97,11 @@ function s.cpop(e,tp)
  e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END|RESET_OPPO_TURN)
  c:RegisterEffect(e1)
 end
--- Current official Hermos Fusion cards. The archive's duplicate IDs have stock aliases;
--- use the genuine canonical cards and their own local metatable callbacks only.
+-- Scoped catalog of the four canonical Hermos Fusions and restored Big Bang Dragon Blow.
+-- Register stock callbacks locally or call the custom card's own equip function.
+-- Extend this catalog when a new Fusion specifically listing The Claw of Hermos is restored.
 function s.eqfilter(c)
- return c:IsType(TYPE_FUSION) and c:IsOriginalCode(SWORD,BOW,CANNON,HAMMER) and c.material_race and not c:IsForbidden()
+ return c:IsType(TYPE_FUSION) and c:IsOriginalCode(SWORD,BOW,CANNON,HAMMER,210852418) and c.material_race and not c:IsForbidden()
 end
 function s.eqtg(e,tp,eg,ep,ev,re,r,rp,chk)
  if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.IsExistingMatchingCard(s.eqfilter,tp,LOCATION_EXTRA,0,1,nil) end
@@ -111,8 +112,13 @@ function s.eqop(e,tp)
  if not c:IsFaceup() or not c:IsRelateToEffect(e) or Duel.GetLocationCount(tp,LOCATION_SZONE)<=0 then return end
  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
  local tc=Duel.SelectMatchingCard(tp,s.eqfilter,tp,LOCATION_EXTRA,0,1,1,nil):GetFirst()
- if not tc or not Duel.Equip(tp,tc,c,true) then return end
+ if not tc then return end
  local mt=tc:GetMetatable()
+ if tc:IsOriginalCode(210852418) then
+  if mt.equipop then mt.equipop(tc,e,tp,c) end
+  return
+ end
+ if not Duel.Equip(tp,tc,c,true) then return end
  local e1=Effect.CreateEffect(tc)
  e1:SetType(EFFECT_TYPE_SINGLE)
  e1:SetCode(EFFECT_EQUIP_LIMIT)
