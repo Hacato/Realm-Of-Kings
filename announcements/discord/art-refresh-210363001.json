@@ -1,0 +1,6 @@
+{
+  "card_id": 210363001,
+  "database": "Dark-Machine.cdb",
+  "text": "**Metalmorphed Blast Sphere**\n**Type:** Machine/Effect\n**Attribute:** DARK | **Level:** 4\n**ATK:** 1400 | **DEF:** 1400\n\n**Card Effect:**\nIf you control a DARK Machine monster, except \"Metalmorphed Blast Sphere\" (Quick Effect): You can target 1 face-up monster on the field; equip this card from your hand or field to that target. The equipped monster loses 2900 ATK, also, if it has 0 ATK, its effects are negated. If this card is sent to the GY because the equipped monster is destroyed: You can toss a coin twice and inflict damage to your opponent equal to half the original ATK of the equipped monster if at least 1 of the results is heads, then if the result was 2 heads, you can add this card to your hand. If \"Heavy Metal Raiders\" is in your Field Zone, you can treat both results as heads. You can only use each effect of \"Metalmorphed Blast Sphere\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588744502338650145"
+}

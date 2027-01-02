@@ -1,0 +1,6 @@
+{
+  "card_id": 210418104,
+  "database": "Darkness.cdb",
+  "text": "**Darkness Chimera**\n**Type:** Fiend/Effect\n**Attribute:** DARK | **Level:** 5\n**ATK:** 2090 | **DEF:** 1900\n\n**Card Effect:**\nYou can Normal Set this card without Tributing. You can only use each of the following effects of \"Darkness Chimera\" once per turn.\n● When a card or effect is activated that targets this face-down card (Quick Effect): You can change this card to face-up Defense Position, and if you do, take from your Deck or GY, 1 DARK monster whose ATK or DEF is not a multiple of 50, except \"Darkness Chimera\", and Special Summon it in face-down Defense Position, then you can return this card to your hand.\n● If this card is sent from the field to the GY: You can target 1 face-up card on the field; destroy it.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588744924713717961"
+}

@@ -1,0 +1,6 @@
+{
+  "card_id": 210443009,
+  "database": "DDM.cdb",
+  "text": "**Diamond Cleaver**\n**Type:** Equip Spell\n\n**Card Effect:**\nEquip only to a monster that requires a die roll. You can banish 2 Spells from your GY, or, if “Dice Dungeon” is on the field, you can send 2 Spells that require a die roll from your Deck to the GY instead; the equipped monster gains 1000 ATK (even if this card leaves the field). You can use this effect a number of times per turn up to the number of dice rolled by the equipped monster’s effects this turn. If the equipped monster destroys an opponent’s monster by battle: You can roll a six-sided die, draw cards equal to the result +1, then place cards from your hand on the bottom of the Deck in any order equal to the result. You can only activate 1 “Diamond Cleaver” per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588746534726668331"
+}
