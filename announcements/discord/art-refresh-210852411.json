@@ -1,0 +1,6 @@
+{
+  "card_id": 210852411,
+  "database": "Red-Eyes.cdb",
+  "text": "**Red-Eyes Black Flame Swordsman**\n**Type:** Warrior/Effect\n**Attribute:** DARK | **Level:** 5\n**ATK:** 1800 | **DEF:** 1600\n\n**Card Effect:**\nGains 600 ATK for each Equip Card equipped to it. Once per turn, if an Equip Card(s) is equipped to a monster you control: You can target 1 \"Red-Eyes\" monster in your GY; equip it to this card. Once per turn (Quick Effect): You can target 1 other monster on the field; destroy 1 Equip Card equipped to this card, and if you do, that monster gains 600 ATK.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588771364519813123"
+}

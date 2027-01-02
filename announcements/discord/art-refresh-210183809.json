@@ -1,0 +1,6 @@
+{
+  "card_id": 210183809,
+  "database": "Psychic-Armor.cdb",
+  "text": "**Psychic Armor Jet Gauntlet**\n**Type:** Machine/Effect\n**Attribute:** EARTH | **Level:** 4\n**ATK:** 0 | **DEF:** 1500\n\n**Card Effect:**\nYou can only control 1 \"Psychic Armor Jet Gauntlet\". If this card is in your hand: You can target 1 \"Psychic Armor Head\" you control; equip this card to it. While this card is equipped to a monster it gains 1500 DEF. Once per turn, when an attack is declared involving the equipped monster: You can target 1 card your opponent controls; send it to the GY, and if you do, destroy this card. If this card is destroyed by the effect of a \"Psychic Armor\" card: You can target 1 card your opponent controls; destroy it.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588767686521786429"
+}

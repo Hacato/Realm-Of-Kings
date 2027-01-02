@@ -1,0 +1,6 @@
+{
+  "card_id": 210858002,
+  "database": "Red-Eyes.cdb",
+  "text": "**Inferno Dive Bomb**\n**Type:** Quick-Play Spell\n\n**Card Effect:**\n(This card is always treated as a \"Red-Eyes\" card.)\nApply these effects in sequence, depending on this card's Chain Link number.\n● 1+: Add 1 \"Lord of the Red\" or \"Red-Eyes Transmigration\" from your Deck to your hand. If \"Red-Eyes Black Dragon\" is on the field or in the GY, you can add both instead.\n● 2+: Target 1 \"Red-Eyes\" monster or \"Lord of the Red\" you control; it is unaffected by your opponent's card effects until the end of this turn, also it cannot be destroyed by battle.\n● 3+: Destroy all cards on the field, except \"Red-Eyes\" cards and \"Lord of the Red\".\n● 4+: Negate the activations of your opponent's Spell/Trap Cards and monster effects activated before this card in this Chain, and if you do, destroy them.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588771761392984165"
+}

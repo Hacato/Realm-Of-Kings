@@ -1,0 +1,6 @@
+{
+  "card_id": 210183812,
+  "database": "Psychic-Armor.cdb",
+  "text": "**Double Cloth Psychic Armor**\n**Type:** Machine/Effect\n**Attribute:** EARTH | **Level:** 6\n**ATK:** 0 | **DEF:** 0\n\n**Card Effect:**\nThe activation and effects of this Tribute Summoned monster cannot be negated. If this card battles an opponent's monster, before damage calculation: Inflict damage to your opponent equal to that monster's ATK, then destroy that monster, also, destroy this card. If this card is destroyed by the effect of a \"Psychic Armor\" card: You can Set 1 \"Psychic Armor\" Spell/Trap from your Deck to your field. You can only use this effect of \"Double Cloth Psychic Armor\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588767723419340961"
+}

@@ -1,0 +1,6 @@
+{
+  "card_id": 210183806,
+  "database": "Psychic-Armor.cdb",
+  "text": "**Psychic Armor Burning Knuckle**\n**Type:** Machine/Effect\n**Attribute:** EARTH | **Level:** 3\n**ATK:** 0 | **DEF:** 1000\n\n**Card Effect:**\nYou can only control 1 \"Psychic Armor Burning Knuckle\". If this card is in your hand: You can target 1 \"Psychic Armor Head\" you control; equip this card to it. While this card is an Equip Card, the equipped monster gains 1000 DEF, and 400 ATK for each \"Psychic Armor\" card you control, also, if the equipped monster would be destroyed by battle, destroy this card instead. If this card is destroyed by the effect of a \"Psychic Armor\" card: All monsters your opponent currently controls lose 400 ATK/DEF for each \"Psychic Armor\" monster you control and in your GY with a different name.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588767648664256522"
+}

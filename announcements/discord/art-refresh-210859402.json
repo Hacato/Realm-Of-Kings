@@ -1,0 +1,6 @@
+{
+  "card_id": 210859402,
+  "database": "Roids.cdb",
+  "text": "**Zweiroid**\n**Type:** Machine/Effect\n**Attribute:** EARTH | **Level:** 2\n**ATK:** 700 | **DEF:** 1000\n\n**Card Effect:**\nYou can discard 1 card, then target 1 \"roid\" monster you control; it gains 1000 ATK/DEF until the end of this turn. If this card is sent to the GY: \"roid\" monsters you currently control gain 1000 ATK/DEF, then, if this card was destroyed by battle, \"roid\" monsters you control gain 1000 ATK/DEF. These changes last until the end of this turn. You can only use this effect of \"Zweiroid\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588772773940039840"
+}
