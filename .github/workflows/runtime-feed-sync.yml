@@ -1,0 +1,27 @@
+name: Verify runtime synchronization
+on:
+  push:
+    branches: [rok-runtime-feed-proof]
+permissions:
+  contents: write
+concurrency:
+  group: realm-runtime-feed-beta
+  cancel-in-progress: false
+jobs:
+  sync-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            .github
+          sparse-checkout-cone-mode: false
+      - name: Fetch current main and isolated runtime heads
+        run: |
+          git config user.name 'Realm of Kings CI'
+          git config user.email 'actions@users.noreply.github.com'
+          git fetch --depth=1 --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main' '+refs/heads/rok-player-runtime-beta:refs/remotes/origin/rok-player-runtime-beta'
+      - name: Verify exact parity and update beta only if source gameplay differs
+        run: python3 .github/scripts/runtime-feed-sync.py
