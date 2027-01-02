@@ -1,0 +1,6 @@
+{
+  "card_id": 210644006,
+  "database": "Fiend.cdb",
+  "text": "**Volcano Golem**\n**Type:** Fiend/Effect\n**Attribute:** FIRE | **Level:** 8\n**ATK:** 3500 | **DEF:** 3000\n\n**Card Effect:**\nCannot be Normal Summoned/Set. Must be Special Summoned by a card effect. If this card is in your hand: You can Tribute monsters from either field whose combined ATK & DEF is 3000 or more, and if you do, Special Summon this card to that side of the field. During your Standby Phase: Pay 500 LP; Special Summon 1 Fiend monster from your GY or take 1000 damage. You can pay LP in multiples of 100 (max. 3000); apply 1 of these effects.\n● Add 1 FIRE Fiend monster from your Deck to your hand with ATK equal to the amount of LP paid.\n● Inflict damage to your opponent equal to the amount of LP paid.\nYou can only use each effect of \"Volcano Golem\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588751180014690347"
+}

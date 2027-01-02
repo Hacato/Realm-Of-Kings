@@ -1,0 +1,6 @@
+{
+  "card_id": 210644013,
+  "database": "Fiend.cdb",
+  "text": "**Mask of Gilfer**\n**Type:** Equip Spell\n\n**Card Effect:**\nIf this card is equipped to a Fiend monster, it gains 500 ATK, also, each turn, the first time you pay LP to activate its effect, you gain LP equal to amount of LP paid. If this card is equipped to a non-Fiend monster, it loses 500 ATK, also, each turn, the first time it would activate its effect, its controller must pay LP equal to its original ATK. If this face-up card is sent from the field to the GY: You can pay 500 LP and send 1 Fiend Normal Monster from your Deck to the GY, then choose its ATK or DEF; add 1 Fiend monster from your Deck to your hand, whose ATK or DEF is the same as chosen value. You can only use this effect of \"Mask of Gilfer\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588751275107950782"
+}
