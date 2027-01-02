@@ -1,5 +1,5 @@
 {
-  "source_commit": "381876341cf1de2b167b76bdd55f46c615149960",
+  "source_commit": "6f1ea111a15c0f5043ff5339f5677e2916df44e5",
   "runtime_fingerprint": "09240a1f73a0a62e8b7e37417f6714209ca45ad803746bd58dfd1eac7bc9c272",
   "purpose": "Realm of Kings player runtime; artwork remains in main.",
   "filename_compatibility": "When both variants exist, retain script/c800000062.lua byte-for-byte and omit the obsolete uppercase alias only."
