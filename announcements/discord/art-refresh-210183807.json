@@ -1,6 +1,0 @@
-{
-  "card_id": 210183807,
-  "database": "Psychic-Armor.cdb",
-  "text": "**Psychic Armor Buster Knuckle**\n**Type:** Machine/Effect\n**Attribute:** EARTH | **Level:** 3\n**ATK:** 0 | **DEF:** 0\n\n**Card Effect:**\nYou can only control 1 \"Psychic Armor Buster Knuckle\". If this card is in your hand: You can target 1 \"Psychic Armor Head\" you control; equip this card to it. While this card is equipped to a monster, the equipped monster gains 400 ATK for each \"Psychic Armor\" card you control, also, if it attacks a Defense Position monster, inflict double piercing battle damage to your opponent. When the equipped monster attacks and destroys an opponent's monster by battle: You can activate this effect; the attacking monster can make a second attack in a row, also destroy this card. If this card is destroyed by the effect of a \"Psychic Armor\" card: You can target 1 \"Psychic Armor Head\" you control, until the end of this turn, it gains 1000 ATK, also if it battles an opponent's monster, any battle damage it inflicts is doubled.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588767659674042501"
-}

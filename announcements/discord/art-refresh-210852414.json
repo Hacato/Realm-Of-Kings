@@ -1,6 +1,0 @@
-{
-  "card_id": 210852414,
-  "database": "Red-Eyes.cdb",
-  "text": "**Red-Eyes Legendary Fisherman**\n**Type:** Warrior/Effect\n**Attribute:** DARK | **Level:** 7\n**ATK:** 2500 | **DEF:** 2000\n\n**Card Effect:**\n\"Red-Eyes\" monsters you control are unaffected by your opponent's Spell effects. Once per turn: You can declare a Level from 1 to 12; equip 1 \"Red-Eyes\" monster from your Deck with the declared Level to this card (max. 1) as an Equip Spell that gives all \"Red-Eyes\" monsters on the field 200 ATK, and if you do, this turn, the Level of all \"Red-Eyes\" monsters in your hand and field become the declared Level. Once per turn: You can return as many of your banished \"Red-Eyes\" cards as possible to the GY, and if you do, the first battle or effect damage your opponent takes this turn becomes doubled. If this card is sent to the GY: You can add 1 \"Red-Eyes\" monster from your Deck to your hand. You can only use this effect of \"Red-Eyes Legendary Fisherman\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588771411122589797"
-}

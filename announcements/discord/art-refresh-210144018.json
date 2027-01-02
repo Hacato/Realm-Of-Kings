@@ -1,6 +1,0 @@
-{
-  "card_id": 210144018,
-  "database": "Undertale.cdb",
-  "text": "**Undyne the Underground Heroine**\n**Type:** Fish/Effect\n**Attribute:** WATER | **Level:** 7\n**ATK:** 2800 | **DEF:** 1000\n\n**Card Effect:**\nWhen a \"the Underground\" monster you control, except an \"Undyne\" monster, is targeted for an attack: You can Special Summon this card from your hand in Defense Position, and if you do, shuffle that attack target into the Deck, or if you control \"Frisk the Human\", return it to your hand instead. If Summoned this way: This card's DEF becomes 0. If this Defense Position monster is destroyed by battle the turn it is Summoned: You can Special Summon 1 \"Undyne the Undying\" from your hand, Deck, or GY. If this card is targeted for an attack by \"Frisk the Human\", place 7 LV Counters on that monster. If this face-up card would be destroyed by battle or card effect, you can have this card lose exactly 500 DEF instead.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588784741039997048"
-}

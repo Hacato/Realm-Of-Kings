@@ -1,6 +1,0 @@
-{
-  "card_id": 210144050,
-  "database": "Undertale.cdb",
-  "text": "**KARMA**\n**Type:** Continuous Spell\n\n**Card Effect:**\n(This card is always treated as a \"the Underground\" card.)\nAt the start of the Battle Phase: You can make all monsters your opponent controls lose 200 ATK for each \"the Underground\" monster in your GY. If you control \"Sans\", they lose 400 ATK for each \"the Underground\" monster in your GY instead. At the end of the Battle Phase, if you control \"Sans\" and your opponent controls no monsters: Your opponent's LP become 100. If this card in your possession is destroyed by an opponent's card effect: The ATK of all monsters your opponent controls becomes 100.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588785088924094697"
-}

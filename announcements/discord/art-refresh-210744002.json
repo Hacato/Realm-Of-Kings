@@ -1,6 +1,0 @@
-{
-  "card_id": 210744002,
-  "database": "Guardian.cdb",
-  "text": "**Guardian Summoner**\n**Type:** Spellcaster/Effect\n**Attribute:** WIND | **Level:** 4\n**ATK:** 1600 | **DEF:** 1600\n\n**Card Effect:**\nOnce per turn (Quick Effect): You can discard 1 card; equip 1 Equip Spell from your Deck or GY to this card. You can target 1 Equip Card you control that is equipped to this card; Special Summon from your hand, Deck, or GY, 1 \"Guardian\" monster that specifically lists that card in its text, and if you do, equip it to that monster, also while it is face-up on the field, you cannot Special Summon monsters from the Extra Deck. All Equip effects that subtract ATK/DEF from \"Guardian\" monsters now add that ATK/DEF instead.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588754867495768114"
-}

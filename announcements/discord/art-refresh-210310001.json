@@ -1,6 +1,0 @@
-{
-  "card_id": 210310001,
-  "database": "Poker.cdb",
-  "text": "**Ace's Knight**\n**Type:** Warrior/Effect\n**Attribute:** LIGHT | **Level:** 1\n**ATK:** 0 | **DEF:** 0\n\n**Card Effect:**\nYou can only control 1 “Ace’s Knight”. If you control “Queen’s Knight”, “King’s Knight”, or “Jack’s Knight”, you can Special Summon this card (from your hand). You can only Special Summon “Ace’s Knight” once per turn this way. The ATK/DEF of this card are equal to the combined original ATK/DEF of all monsters with different names you control whose original name is “Queen’s Knight”, “King’s Knight”, or “Jack’s Knight”. During the End Phase, if this card is in your GY: You can target 1 LIGHT Warrior monster in your GY; shuffle it into the Deck, and if you do, add this card to your hand. You can only use this effect of “Ace’s Knight” once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588766903273398274"
-}

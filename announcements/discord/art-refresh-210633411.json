@@ -1,6 +1,0 @@
-{
-  "card_id": 210633411,
-  "database": "Madoka2.cdb",
-  "text": "**Connect**\n**Type:** Quick-Play Spell\n\n**Card Effect:**\nIf this card was Set by the effect of a \"Puella Magi\" card, you can activate it the turn it was Set. Remove 1 Spell Counter from a \"Puella Magi\" card you control, then target 1 face-up monster on the field; apply this effect, depending on the name of the card you removed a Spell Counter from.\n● \"Puella Magi Madoka Kaname\": It loses 1000 ATK until the end of this turn.\n● \"Puella Magi Mami Tomoe\": It gain 1000 ATK until the end of this turn.\n● \"Puella Magi Kyoko Sakura\": This turn, its effect activations and effects cannot be negated.\n● \"Puella Magi Homura Akemi\":  Banish it until the End Phase of this turn.\n● \"Puella Magi Sayaka Miki\": This turn, it cannot be destroyed by battle.\n● \"Puella Magi Nagisa Momoe\": This turn, it cannot be destroyed by card effects.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588760681929384008"
-}

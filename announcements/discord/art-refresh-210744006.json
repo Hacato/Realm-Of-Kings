@@ -1,6 +1,0 @@
-{
-  "card_id": 210744006,
-  "database": "Guardian.cdb",
-  "text": "**Guardian Sword of Sealing**\n**Type:** Equip Spell\n\n**Card Effect:**\nSend 1 card from your hand to the GY; equip this card to a monster. If the equipped monster is a “Guardian” monster, double its original ATK, but it cannot attack directly. If not, it cannot attack, and its effects are negated. If this card is sent to the GY because the equipped monster was destroyed: You can target 1 “Guardian” monster you control; equip this card to it.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588754910265212988"
-}

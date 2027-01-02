@@ -1,5 +1,0 @@
-{
-  "card_id": 99870080,
-  "database": "C.Studios.cdb",
-  "text": "**New card: ZLS Franchouchou**\nCreator: XyLeS09 (Custom Card Studios, ZLS-008, 2021)\nWhen this card is activated: Send the top 7 cards of your Deck to the GY. If all your Main Monster Zones are occupied, you can place \"ZLS\" monsters face-up in your Spell & Trap Zone as Continuous Traps instead of Special Summoning them. \"ZLS\" monsters you control gain 500 ATK/DEF for each \"ZLS Zombie\" card you control with a different name. Each time a face-up \"ZLS\" monster you control is sent to the GY, draw 1 card. You cannot Special Summon monsters, except Zombie monsters. You can only control 7 \"ZLS Zombie\" cards. While you control 7 \"ZLS Zombie\" cards with different names, face-up cards you control cannot be targeted by your opponent's card effects, and this card is unaffected by your opponent's card effects. You can only activate 1 \"ZLS Franchouchou\" per turn.\nTested and added to Realm of Kings.\nEDOPro compatibility: overflow placement is supported by the ZLS summon effects; generic revival cards still require their usual open Monster Zone."
-}

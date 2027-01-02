@@ -1,6 +1,0 @@
-{
-  "card_id": 210320014,
-  "database": "Crystal-Beast.cdb",
-  "text": "**Crystal Topaz Bite**\n**Type:** Normal Trap\n\n**Card Effect:**\nSend 1 \"Crystal Beast\" monster from your Deck to the GY, then target 1 monster your opponent controls; halve its original ATK, or, if you sent a \"Topaz Tiger\" monster to activate this effect, its ATK becomes 0. If the ATK of a \"Crystal Beast\" monster you control is different from its original ATK, even during the Damage Step, while this card is in your GY: You can Set this card to your field. You can only use each effect of \"Crystal Topaz Bite\" once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588741012870664252"
-}

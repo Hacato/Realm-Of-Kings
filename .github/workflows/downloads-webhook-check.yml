@@ -1,0 +1,44 @@
+name: Verify approved downloads webhook destination
+on:
+  push:
+    branches: [rok-downloads-webhook-check-2027-01-02]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read webhook metadata without posting
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.parse, urllib.request, urllib.error
+          value=os.environ.get('DISCORD_WEBHOOK','').strip()
+          if not value:
+              print("No saved webhook is configured.")
+              raise SystemExit(1)
+          p=urllib.parse.urlsplit(value)
+          if p.scheme != 'https' or p.hostname not in {'discord.com','discordapp.com','www.discord.com','www.discordapp.com'} or p.username or p.password or p.query or p.fragment or not re.fullmatch(r'/api/(?:v\d+/)?webhooks/\d+/[A-Za-z0-9_.-]+/?',p.path):
+              print("Saved credential is not a valid expected Discord webhook URL; no request sent.")
+              raise SystemExit(1)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          try:
+              response=urllib.request.build_opener(NoRedirect).open(urllib.request.Request(value,headers={'User-Agent':'Realm-of-Kings-Approved-Webhook-Check'},method='GET'),timeout=20)
+              obj=json.loads(response.read(65536))
+          except urllib.error.HTTPError as e:
+              print("Webhook metadata check returned HTTP",e.code)
+              raise SystemExit(1)
+          except Exception:
+              print("Webhook metadata could not be read; no posting performed.")
+              raise SystemExit(1)
+          match=str(obj.get('guild_id'))=='888948355345055824' and str(obj.get('channel_id'))=='888983135382020126'
+          print("Exact approved Downloads channel match:",str(match).lower())
+          if not match:
+              print("The saved webhook belongs to another channel or server. No message was posted.")
+              raise SystemExit(1)
+          print("Verified Downloads destination; no message was posted.")
+          PY

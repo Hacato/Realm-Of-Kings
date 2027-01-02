@@ -1,6 +1,0 @@
-{
-  "card_id": 210455906,
-  "database": "Neos.cdb",
-  "text": "**Neo-Spacian Black Panther**\n**Type:** Beast/Fusion/Effect\n**Attribute:** DARK | **Level:** 4\n**ATK:** 1300 | **DEF:** 800\n\n**Card Effect:**\n(This card’s name is always treated as “Neo-Spacian Dark Panther”.)\nMust be Special Summoned with “NEX”. Once per turn: You can target 1 other monster on the field or in the GY; until the End Phase, this card’s name and original ATK/DEF become that monster’s name and original ATK/DEF, also replace this effect with that monster’s original effects (if any).\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588764959964143676"
-}

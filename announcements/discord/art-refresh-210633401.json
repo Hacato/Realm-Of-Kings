@@ -1,6 +1,0 @@
-{
-  "card_id": 210633401,
-  "database": "Madoka2.cdb",
-  "text": "**Puella Magi Nagisa Momoe**\n**Type:** Spellcaster/Pendulum/Effect\n**Attribute:** DARK | **Level:** 7\n**ATK:** 1800 | **DEF:** 2100\n**Pendulum Scales:** 8 / 8\n\n**Card Effect:**\n[ Pendulum Effect ]\nWhen this card is activated: Place 1 Spell Counter on it (max. 1). While you control another \"Puella Magi\" card, when a Spell/Trap Card or effect that was activated by your opponent resolves, remove 1 Spell Counter from this card, then negate that effect. If this card has no Spell Counters on it: You can destroy this card.\n-------------------\n[ Monster Effect ]\nIf this card is Pendulum Summoned: Place 1 Spell Counter on it (max. 2). Gains 300 ATK/DEF for each Spell Counter on it. If a card(s) you control would be destroyed by an opponent's card effect, you can remove 1 Spell Counter from this card instead. If this card is destroyed by battle or card effect: You can Set 1 Spell/Trap directly from your Deck, that specifically lists \"Puella Magi Nagisa Momoe\" in its text.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
-  "message_id": "1588760562215428218"
-}
