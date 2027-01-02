@@ -1,0 +1,6 @@
+{
+  "card_id": 210144020,
+  "database": "Undertale.cdb",
+  "text": "**Mettaton EX the Underground Star**\n**Type:** Machine/Effect\n**Attribute:** LIGHT | **Level:** 7\n**ATK:** 2800 | **DEF:** 1000\n\n**Card Effect:**\nYou can only control 1 \"Mettaton\" monster. This card gains effects based on the number of monsters on the field. ● 1+: If this face-up card would be destroyed by battle or card effect, you can have this card lose exactly 500 DEF instead. ● 2+: If this card is targeted for an attack by \"Frisk the Human\", place 7 LV Counters on that monster. ● 3+: Gains 200 ATK for each monster on the field. ● 4+: Unaffected by your opponent's activated effects that do not target this card. ● 5+: Your opponent cannot target monsters for attacks or with card effects, except \"Mettaton EX the Underground Star\".\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588784763194577006"
+}

@@ -1,0 +1,6 @@
+{
+  "card_id": 210144067,
+  "database": "Undertale.cdb",
+  "text": "**Real Knife**\n**Type:** Equip Spell\n\n**Card Effect:**\n(This card is always treated a \"Weapon of the Underground\" card.)\nEquip only to \"Frisk the Human\" or \"Chara the Fallen One\". It gains 1500 ATK. If you equip another \"Weapon of the Underground\" card to the equipped monster: Destroy this card. At the start of the Battle Phase, if this card is in your GY: You can target 1 \"Frisk the Human\" or \"Chara the Fallen One\" you control; equip this card to that target. You can only use this effect of \"Real Knife\" once per turn. Apply the appropriate effect, depending on the name of the equipped monster.\n● \"Frisk the Human\": When the equipped monster declares an attack: Place 5 LV counters on it.\n● \"Chara the Fallen One\": If the equipped monster battles an opponent's monster, during damage calculation: You can banish 1 card from your hand and send this card to the GY; it gains 9900 ATK during that damage calculation only.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588785277982474300"
+}

@@ -1,0 +1,6 @@
+{
+  "card_id": 210144057,
+  "database": "Undertale.cdb",
+  "text": "**Weapon of the Underground - Tough Glove**\n**Type:** Equip Spell\n\n**Card Effect:**\nEquip only to \"Frisk the Human\". It gains 500 ATK. At the end of the Damage Step, if the equipped monster attacked a monster: You can activate this effect; it can attack again in a row. If you equip another \"Weapon of the Underground\" card to the equipped monster: Destroy this card. During your Main Phase, except the turn this card was sent to the GY: You can shuffle this card into the Deck; add 1 \"Weapon of the Underground\" Equip Spell from your Deck to your hand, except \"Weapon of the Underground - Tough Glove\".\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588785169077374998"
+}

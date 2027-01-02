@@ -1,0 +1,6 @@
+{
+  "card_id": 210924002,
+  "database": "Silent.cdb",
+  "text": "**Silent Golem**\n**Type:** Spellcaster/Effect\n**Attribute:** DARK | **Level:** 4\n**ATK:** 0 | **DEF:** 2000\n\n**Card Effect:**\nIf this card is Normal Summoned: You can add to your hand or Special Summon 1 monster that has \"Silent Swordsman\" or \"Silent Magician\" in its text from your GY, except \"Silent Golem\", ignoring its Summoning conditions. Once per turn, when another monster activates its effect (Quick Effect): Destroy all other cards in this card's column. If this card is destroyed by battle, or if this card in its owner's control is destroyed by an opponent's card effect: You can Special Summon this card to your opponent's field, and if you do, you can add up to 2 monsters with different Types that have \"Silent Swordsman\" or \"Silent Magician\" in their text from your Deck to your hand, except \"Silent Golem\".\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588774223906603119"
+}
