@@ -1,0 +1,6 @@
+{
+  "card_id": 210385303,
+  "database": "Chemicals.cdb",
+  "text": "**Liquid Oxygeddon**\n**Type:** Dinosaur/Effect\n**Attribute:** WATER | **Level:** 4\n**ATK:** 1800 | **DEF:** 800\n\n**Card Effect:**\nThis card’s name becomes “Oxygeddon” while in the hand or GY. If this card battles a FIRE monster or Pyro monster, its ATK is doubled during the Damage Step only. (Quick Effect): You can discard this card, then target 1 FIRE monster, Dinosaur monster, or Pyro monster on the field; destroy it, and if you do, both players take 800 damage, also, after that, you can add 1 “Bonding” Spell/Trap from your Deck to your hand, then you can add 1 monster from your Deck to your hand that is listed in the added card’s text. You can only use this effect of “Liquid Oxygeddon” once per turn.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588740024734847097"
+}
