@@ -1,0 +1,6 @@
+{
+  "card_id": 210770012,
+  "database": "Labyrinth.cdb",
+  "text": "**Labyrinth Field**\n**Type:** Field Spell\n\n**Card Effect:**\nAll monsters on the field, except \"Sanga of the Thunder\", \"Kazejin\", and \"Suijin\", AND monsters that specifically list any of those cards in their text, cannot target monsters in a different column for attacks, also they cannot target monsters in a different column for card effects. If \"Gate Guardian\" or a monster that specifically lists \"Gate Guardian\" in its text battles an opponent's monster, during damage calculation: You can target 1 \"Sanga of the Thunder\", \"Kazejin\", \"Suijin\" on your field or in your GY; return that target to the hand, and if you do, that opponent's monster ATK becomes 0 during damage calculation only. Once per turn, during your End Phase, if you do not control \"Sanga of the Thunder\", \"Kazejin\", or \"Suijin\", OR a monster that specifically lists any of those cards in its text: Destroy this card.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588757251001163928"
+}

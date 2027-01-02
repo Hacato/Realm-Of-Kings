@@ -1,0 +1,6 @@
+{
+  "card_id": 210633303,
+  "database": "Madoka.cdb",
+  "text": "**Puella Magi Sayaka Miki**\n**Type:** Spellcaster/Pendulum/Effect\n**Attribute:** WATER | **Level:** 7\n**ATK:** 1900 | **DEF:** 2400\n**Pendulum Scales:** 8 / 8\n\n**Card Effect:**\n[ Pendulum Effect ]\nWhen this card is activated: Place 1 Spell Counter on it (max. 1). You can remove 1 Spell Counter from this card; Special Summon 1 “Puella Magi” Pendulum Monster from your hand or GY, except “Puella Magi Sayaka Miki”, and if you do, place up to 3 Spell Counters on that monster. If this card has no Spell Counters on it: You can destroy this card.\n----------------------------------------\n[ Monster Effect ]\nIf this card is Pendulum Summoned: Place 1 Spell Counter on it (max. 2). Gains 300 ATK/DEF for each Spell Counter on it. Twice per turn: You can remove 1 Spell Counter from this card, then target 1 \"Puella Magi\" card that you can place a Spell Counter on, except \"Puella Magi Sayaka Miki\"; place up to 3 Spell Counters on it. If this card is destroyed by battle or card effect: You can Set 1 Spell/Trap directly from your Deck, that specifically lists \"Puella Magi Sayaka Miki\" in its text.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588759477367345302"
+}

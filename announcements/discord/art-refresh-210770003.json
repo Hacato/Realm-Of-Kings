@@ -1,0 +1,6 @@
+{
+  "card_id": 210770003,
+  "database": "Labyrinth.cdb",
+  "text": "**Labyrinth Spider**\n**Type:** Insect/Effect\n**Attribute:** EARTH | **Level:** 4\n**ATK:** 2200 | **DEF:** 100\n\n**Card Effect:**\nCannot attack unless you have \"Sanga of the Thunder\", \"Kazejin\", or \"Suijin\", OR another card that specifically lists any of those cards in its text on the field. Negate the effects of your opponent's monsters in this card's column with less ATK than this card's ATK. Once per turn: You can move this card to another of your Main Monster Zones, and if a monster is already in the zone it moves to, move that monster to the zone this card was in. This is a Quick Effect if \"Labyrinth Field\" is in your Field Zone.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588757142217957469"
+}

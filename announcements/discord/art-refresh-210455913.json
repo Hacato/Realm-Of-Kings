@@ -1,0 +1,6 @@
+{
+  "card_id": 210455913,
+  "database": "Neos.cdb",
+  "text": "**Elemental HERO Celestial Neos**\n**Type:** Warrior/Fusion/Effect\n**Attribute:** LIGHT | **Level:** 9\n**ATK:** 3000 | **DEF:** 2500\n\n**Card Effect:**\n“Elemental HERO Neos” + “Neo-Spacian Glow Moss” + “Neo-Spacian Air Hummingbird”\nMust first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use “Polymerization”.) If this card is Special Summoned from the Extra Deck: Gain 500 LP for each card in your opponent’s hand and they control, and if you do, this card gains that same amount of ATK, then destroy 1 card on the field. Once per turn, during the End Phase: Shuffle this card into the Extra Deck, and if you do, the ATK of all monsters on the field becomes 0.\n\nSource: Leafbladie card archive • Restoration and implementation: Maren Vale\nCustom card • Realm of Kings",
+  "message_id": "1588765042726150154"
+}
